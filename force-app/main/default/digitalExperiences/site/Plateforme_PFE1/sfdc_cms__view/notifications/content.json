@@ -19,6 +19,12 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:portalNotifications",
+              "id" : "44444444-0001-4000-8000-000000000007",
+              "type" : "component"
+            } ],
             "id" : "44444444-0001-4000-8000-000000000002",
             "name" : "col1",
             "title" : "Column 1",

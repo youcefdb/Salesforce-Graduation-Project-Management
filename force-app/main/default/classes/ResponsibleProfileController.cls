@@ -105,32 +105,65 @@ public with sharing class ResponsibleProfileController {
             : currentUser.SmallPhotoUrl;
     }
 
+    private without sharing class SelfProfileReader {
+        public List<Responsable_c__c> findResponsablesByUserId(Id userId) {
+            return Database.queryWithBinds(
+                'SELECT Id, Name, Academic_Year__c, Academic_Year__r.Name, Department__c, Department__r.Name, Type_responsable__c ' +
+                'FROM Responsable_c__c ' +
+                'WHERE User__c = :userId ' +
+                'ORDER BY CreatedDate DESC ' +
+                'LIMIT 2',
+                new Map<String, Object>{ 'userId' => userId },
+                AccessLevel.SYSTEM_MODE
+            );
+        }
+
+        public List<Enseignant__c> findTeachersByUserId(Id userId) {
+            return Database.queryWithBinds(
+                'SELECT Id, Prenom__c, Nom__c, Email__c, Grade__c, Date_Recrutement__c ' +
+                'FROM Enseignant__c ' +
+                'WHERE Utilisateur_Salesforce__c = :userId ' +
+                'ORDER BY CreatedDate DESC ' +
+                'LIMIT 2',
+                new Map<String, Object>{ 'userId' => userId },
+                AccessLevel.SYSTEM_MODE
+            );
+        }
+
+        public List<Teacher_Department__c> findTeacherDepartments(Id teacherId) {
+            return Database.queryWithBinds(
+                'SELECT Id, Department__c, Department__r.Name ' +
+                'FROM Teacher_Department__c ' +
+                'WHERE Enseignant__c = :teacherId AND Department__c != null ' +
+                'ORDER BY Department__r.Name ASC',
+                new Map<String, Object>{ 'teacherId' => teacherId },
+                AccessLevel.SYSTEM_MODE
+            );
+        }
+    }
+
     private static void loadResponsibleInfo(Id currentUserId, ResponsibleProfileDTO dto) {
-        if (!Schema.sObjectType.Responsable_c__c.isAccessible()) {
-            dto.warnings.add('You do not have access to Responsible records.');
+        if (
+            !Schema.sObjectType.Responsable_c__c.isAccessible() ||
+            !Schema.sObjectType.Responsable_c__c.fields.User__c.isAccessible()
+        ) {
+            dto.isResponsible = false;
+            dto.userRole = 'Teacher';
             return;
         }
 
-        List<Responsable_c__c> responsables = [
-            SELECT Id, Name, Academic_Year__c, Academic_Year__r.Name
-            FROM Responsable_c__c
-            WHERE User__c = :currentUserId
-            WITH USER_MODE
-            ORDER BY CreatedDate DESC
-            LIMIT 2
-        ];
+        List<Responsable_c__c> raw = new SelfProfileReader().findResponsablesByUserId(currentUserId);
+        SObjectAccessDecision decision = Security.stripInaccessible(AccessType.READABLE, raw);
+        List<Responsable_c__c> responsables = (List<Responsable_c__c>) decision.getRecords();
 
         if (responsables.isEmpty()) {
             dto.isResponsible = false;
-            dto.userRole = null;
-            dto.warnings.add(
-                'No Responsible record is linked to your user account. Please contact the administration.'
-            );
+            dto.userRole = 'Teacher';
             return;
         }
 
         dto.isResponsible = true;
-        dto.userRole = 'Responsible';
+        dto.userRole = 'Teacher · Responsible';
 
         if (responsables.size() > 1) {
             dto.hasMultipleResponsibleRecords = true;
@@ -140,25 +173,29 @@ public with sharing class ResponsibleProfileController {
         }
 
         Responsable_c__c resp = responsables[0];
-        if (resp.Academic_Year__r != null) {
-            dto.academicYear = resp.Academic_Year__r.Name;
+        Academic_Year__c ay = (Academic_Year__c) resp.getSObject('Academic_Year__r');
+        if (ay != null && ay.isSet('Name')) {
+            dto.academicYear = ay.Name;
+        }
+        Department__c respDept = (Department__c) resp.getSObject('Department__r');
+        if (respDept != null && respDept.isSet('Name') && String.isNotBlank(respDept.Name)) {
+            dto.departments.add(respDept.Name);
+            dto.hasDepartments = true;
         }
     }
 
     private static void loadTeacherAndDepartments(Id currentUserId, ResponsibleProfileDTO dto) {
-        if (!Schema.sObjectType.Enseignant__c.isAccessible()) {
+        if (
+            !Schema.sObjectType.Enseignant__c.isAccessible() ||
+            !Schema.sObjectType.Enseignant__c.fields.Utilisateur_Salesforce__c.isAccessible()
+        ) {
             dto.warnings.add('You do not have access to Teacher records.');
             return;
         }
 
-        List<Enseignant__c> teachers = [
-            SELECT Id, Grade__c, Date_Recrutement__c
-            FROM Enseignant__c
-            WHERE Utilisateur_Salesforce__c = :currentUserId
-            WITH USER_MODE
-            ORDER BY CreatedDate DESC
-            LIMIT 2
-        ];
+        List<Enseignant__c> raw = new SelfProfileReader().findTeachersByUserId(currentUserId);
+        SObjectAccessDecision decision = Security.stripInaccessible(AccessType.READABLE, raw);
+        List<Enseignant__c> teachers = (List<Enseignant__c>) decision.getRecords();
 
         if (teachers.isEmpty()) {
             dto.hasTeacherRecord = false;
@@ -178,8 +215,24 @@ public with sharing class ResponsibleProfileController {
         }
 
         Enseignant__c teacher = teachers[0];
-        dto.grade = teacher.Grade__c;
-        dto.recruitmentDate = teacher.Date_Recrutement__c;
+        dto.grade = teacher.isSet('Grade__c') ? teacher.Grade__c : null;
+        dto.recruitmentDate = teacher.isSet('Date_Recrutement__c') ? teacher.Date_Recrutement__c : null;
+
+        if (String.isBlank(dto.firstName) && teacher.isSet('Prenom__c') && String.isNotBlank(teacher.Prenom__c)) {
+            dto.firstName = teacher.Prenom__c;
+        }
+        if (String.isBlank(dto.lastName) && teacher.isSet('Nom__c') && String.isNotBlank(teacher.Nom__c)) {
+            dto.lastName = teacher.Nom__c;
+        }
+        if (String.isBlank(dto.fullName) && (String.isNotBlank(dto.firstName) || String.isNotBlank(dto.lastName))) {
+            dto.fullName = ((dto.firstName != null ? dto.firstName : '') +
+                ' ' +
+                (dto.lastName != null ? dto.lastName : ''))
+                .trim();
+        }
+        if (String.isBlank(dto.email) && teacher.isSet('Email__c') && String.isNotBlank(teacher.Email__c)) {
+            dto.email = teacher.Email__c;
+        }
 
         loadDepartments(teacher.Id, dto);
     }
@@ -193,18 +246,15 @@ public with sharing class ResponsibleProfileController {
             return;
         }
 
-        List<Teacher_Department__c> teacherDepts = [
-            SELECT Id, Department__c, Department__r.Name
-            FROM Teacher_Department__c
-            WHERE Enseignant__c = :teacherId AND Department__c != null
-            WITH USER_MODE
-            ORDER BY Department__r.Name ASC
-        ];
+        List<Teacher_Department__c> rawDepts = new SelfProfileReader().findTeacherDepartments(teacherId);
+        SObjectAccessDecision decision = Security.stripInaccessible(AccessType.READABLE, rawDepts);
+        List<Teacher_Department__c> teacherDepts = (List<Teacher_Department__c>) decision.getRecords();
 
-        Set<String> uniqueDepartments = new Set<String>();
+        Set<String> uniqueDepartments = new Set<String>(dto.departments);
         for (Teacher_Department__c td : teacherDepts) {
-            if (td.Department__r != null && String.isNotBlank(td.Department__r.Name)) {
-                uniqueDepartments.add(td.Department__r.Name);
+            Department__c dept = (Department__c) td.getSObject('Department__r');
+            if (dept != null && dept.isSet('Name') && String.isNotBlank(dept.Name)) {
+                uniqueDepartments.add(dept.Name);
             }
         }
 

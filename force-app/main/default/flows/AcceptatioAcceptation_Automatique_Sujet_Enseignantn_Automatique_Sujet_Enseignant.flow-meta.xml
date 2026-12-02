@@ -12,7 +12,7 @@
             <assignToReference>$Record.Validation_Encadrant__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>accepte</stringValue>
+                <stringValue>Approuvé</stringValue>
             </value>
         </assignmentItems>
         <connector>

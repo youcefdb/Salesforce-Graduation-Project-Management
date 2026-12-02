@@ -1,0 +1,411 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <!-- ═══════════════  LOADING STATE  ═══════════════ -->
+            <template lwc:if={isLoading}>
+                <div class="mp-card td-state-card">
+                    <div class="td-loading-box">
+                        <lightning-spinner
+                            alternative-text="Loading Teacher Dashboard"
+                            size="medium"
+                        ></lightning-spinner>
+                        <p class="td-loading-text">Loading your dashboard&hellip;</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ═══════════════  ERROR STATE  ═══════════════ -->
+            <template lwc:elseif={errorMessage}>
+                <div class="mp-card td-error-card" role="alert">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="small"
+                        class="td-error-icon"
+                    ></lightning-icon>
+                    <div class="td-error-body">
+                        <h2 class="td-error-title">Unable to load Teacher Dashboard</h2>
+                        <p class="td-error-message">{errorMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ═══════════════  DASHBOARD CONTENT  ═══════════════ -->
+            <template lwc:else>
+                <!-- Subtle Warnings -->
+                <template lwc:if={hasWarnings}>
+                    <div class="td-warning-banner" role="status">
+                        <lightning-icon
+                            icon-name="utility:warning"
+                            size="x-small"
+                            class="td-warning-icon"
+                        ></lightning-icon>
+                        <div class="td-warning-list">
+                            <template for:each={warnings} for:item="warn">
+                                <p key={warn} class="td-warning-text">{warn}</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ───────  A. WELCOME SECTION  ─────── -->
+                <section class="mp-card td-welcome-card" aria-label="Welcome">
+                    <div class="td-welcome-body">
+                        <div class="td-welcome-left">
+                            <div class="td-avatar">
+                                <template lwc:if={showPhoto}>
+                                    <img
+                                        src={photoUrl}
+                                        alt={teacherName}
+                                        class="td-avatar-img"
+                                    />
+                                </template>
+                                <template lwc:else>
+                                    <div class="td-avatar-placeholder" aria-label="Default avatar">
+                                        <span class="td-avatar-initials">{initials}</span>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <div class="td-welcome-text">
+                                <div class="td-welcome-title-row">
+                                    <h1 class="td-welcome-title">Welcome back, {teacherName}</h1>
+                                    <template lwc:if={academicGrade}>
+                                        <span class="mp-badge mp-badge-accent">{academicGrade}</span>
+                                    </template>
+                                </div>
+                                <p class="td-welcome-subtitle">
+                                    Here is an overview of your supervised PFE projects, submitted subject proposals, and recent notifications.
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="td-refresh-btn"
+                            title="Refresh dashboard"
+                            onclick={handleRefresh}
+                            disabled={isRefreshing}
+                        >
+                            <lightning-icon
+                                icon-name="utility:refresh"
+                                size="xx-small"
+                                class="td-refresh-icon"
+                            ></lightning-icon>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ───────  B. STATISTICS CARDS  ─────── -->
+                <section class="td-stats-grid" aria-label="Dashboard Statistics">
+                    <article class="mp-card td-stat-card">
+                        <div class="td-stat-top">
+                            <span class="td-stat-label">Supervised Projects</span>
+                            <div class="td-stat-icon-wrap td-stat-icon-navy">
+                                <lightning-icon
+                                    icon-name="utility:case"
+                                    size="x-small"
+                                    class="td-stat-icon-primary"
+                                ></lightning-icon>
+                            </div>
+                        </div>
+                        <p class="td-stat-value">{supervisedProjectsCount}</p>
+                        <p class="td-stat-caption">Total assigned PFE projects</p>
+                    </article>
+
+                    <article class="mp-card td-stat-card">
+                        <div class="td-stat-top">
+                            <span class="td-stat-label">Proposed Projects</span>
+                            <div class="td-stat-icon-wrap td-stat-icon-blue">
+                                <lightning-icon
+                                    icon-name="utility:knowledge_base"
+                                    size="x-small"
+                                    class="td-stat-icon-accent"
+                                ></lightning-icon>
+                            </div>
+                        </div>
+                        <p class="td-stat-value">{proposedSubjectsCount}</p>
+                        <p class="td-stat-caption">Submitted subject proposals</p>
+                    </article>
+
+                    <article class="mp-card td-stat-card">
+                        <div class="td-stat-top">
+                            <span class="td-stat-label">Active Projects</span>
+                            <div class="td-stat-icon-wrap td-stat-icon-green">
+                                <lightning-icon
+                                    icon-name="utility:clock"
+                                    size="x-small"
+                                    class="td-stat-icon-success"
+                                ></lightning-icon>
+                            </div>
+                        </div>
+                        <p class="td-stat-value">{activeProjectsCount}</p>
+                        <p class="td-stat-caption">Projects currently in progress</p>
+                    </article>
+
+                    <article class="mp-card td-stat-card">
+                        <div class="td-stat-top">
+                            <span class="td-stat-label">Unread Notifications</span>
+                            <div class="td-stat-icon-wrap td-stat-icon-amber">
+                                <lightning-icon
+                                    icon-name="utility:notification"
+                                    size="x-small"
+                                    class="td-stat-icon-warning"
+                                ></lightning-icon>
+                            </div>
+                        </div>
+                        <p class="td-stat-value">{unreadNotificationsCount}</p>
+                        <p class="td-stat-caption">Awaiting your review</p>
+                    </article>
+                </section>
+
+                <!-- ───────  C. MY SUPERVISED PROJECTS  ─────── -->
+                <section class="mp-card" aria-label="My Supervised Projects">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon
+                                icon-name="utility:case"
+                                size="x-small"
+                                class="mp-card-header-icon"
+                            ></lightning-icon>
+                            <h2 class="mp-card-title">My Supervised Projects</h2>
+                        </div>
+                        <button
+                            type="button"
+                            class="td-view-all-btn"
+                            onclick={handleViewAllProjects}
+                        >
+                            <span>View All Projects</span>
+                            <lightning-icon
+                                icon-name="utility:chevronright"
+                                size="xx-small"
+                                class="td-view-all-icon"
+                            ></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="mp-card-body">
+                        <template lwc:if={hasProjects}>
+                            <div class="td-list">
+                                <template for:each={projects} for:item="proj">
+                                    <div key={proj.id} class="td-list-item">
+                                        <div class="td-item-main">
+                                            <div class="td-item-title-row">
+                                                <span class="td-item-title">{proj.title}</span>
+                                                <span class={proj.statusClass}>{proj.statusLabel}</span>
+                                            </div>
+                                            <div class="td-item-meta">
+                                                <span class="td-meta-chip">
+                                                    <lightning-icon
+                                                        icon-name="utility:record"
+                                                        size="xx-small"
+                                                        class="td-meta-icon"
+                                                    ></lightning-icon>
+                                                    <span>{proj.projectNumber}</span>
+                                                </span>
+                                                <template lwc:if={proj.groupDisplay}>
+                                                    <span class="td-meta-chip">
+                                                        <lightning-icon
+                                                            icon-name="utility:groups"
+                                                            size="xx-small"
+                                                            class="td-meta-icon"
+                                                        ></lightning-icon>
+                                                        <span>{proj.groupDisplay}</span>
+                                                    </span>
+                                                </template>
+                                                <template lwc:if={proj.dateDisplay}>
+                                                    <span class="td-meta-chip">
+                                                        <lightning-icon
+                                                            icon-name="utility:date_input"
+                                                            size="xx-small"
+                                                            class="td-meta-icon"
+                                                        ></lightning-icon>
+                                                        <span>{proj.dateDisplay}</span>
+                                                    </span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <div class="td-empty-state">
+                                <lightning-icon
+                                    icon-name="utility:case"
+                                    size="small"
+                                    class="td-empty-icon"
+                                ></lightning-icon>
+                                <p class="td-empty-title">No supervised projects yet</p>
+                                <p class="td-empty-desc">
+                                    Projects assigned to you as supervisor will appear here.
+                                </p>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- ───────  TWO-COLUMN LOWER GRID: PROPOSALS & NOTIFICATIONS  ─────── -->
+                <div class="td-two-col">
+                    <!-- ───────  D. MY PROPOSED SUBJECTS  ─────── -->
+                    <section class="mp-card" aria-label="My Proposed Subjects">
+                        <div class="mp-card-header">
+                            <div class="mp-card-header-left">
+                                <lightning-icon
+                                    icon-name="utility:knowledge_base"
+                                    size="x-small"
+                                    class="mp-card-header-icon"
+                                ></lightning-icon>
+                                <h2 class="mp-card-title">My Proposed Subjects</h2>
+                            </div>
+                            <button
+                                type="button"
+                                class="td-view-all-btn"
+                                onclick={handleViewAllSubjects}
+                            >
+                                <span>View All Subjects</span>
+                                <lightning-icon
+                                    icon-name="utility:chevronright"
+                                    size="xx-small"
+                                    class="td-view-all-icon"
+                                ></lightning-icon>
+                            </button>
+                        </div>
+
+                        <div class="mp-card-body">
+                            <template lwc:if={hasProposals}>
+                                <div class="td-list">
+                                    <template for:each={proposals} for:item="prop">
+                                        <div key={prop.id} class="td-list-item">
+                                            <div class="td-item-main">
+                                                <div class="td-item-title-row">
+                                                    <span class="td-item-title">{prop.title}</span>
+                                                    <span class={prop.statusClass}>{prop.reviewStatusLabel}</span>
+                                                </div>
+                                                <template lwc:if={prop.description}>
+                                                    <p class="td-item-desc">{prop.description}</p>
+                                                </template>
+                                                <template lwc:if={prop.responsibleComment}>
+                                                    <div class="td-comment-box">
+                                                        <span class="td-comment-label">Responsible comment:</span>
+                                                        <span class="td-comment-text">{prop.responsibleComment}</span>
+                                                    </div>
+                                                </template>
+                                                <div class="td-item-meta">
+                                                    <span class="td-meta-chip">
+                                                        <lightning-icon
+                                                            icon-name="utility:date_input"
+                                                            size="xx-small"
+                                                            class="td-meta-icon"
+                                                        ></lightning-icon>
+                                                        <span>Submitted: {prop.submissionDateDisplay}</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="td-empty-state">
+                                    <lightning-icon
+                                        icon-name="utility:knowledge_base"
+                                        size="small"
+                                        class="td-empty-icon"
+                                    ></lightning-icon>
+                                    <p class="td-empty-title">No subject proposals submitted</p>
+                                    <p class="td-empty-desc">
+                                        Subject proposals you submit for Responsible review will appear here.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- ───────  E. RECENT NOTIFICATIONS  ─────── -->
+                    <section class="mp-card" aria-label="Recent Notifications">
+                        <div class="mp-card-header">
+                            <div class="mp-card-header-left">
+                                <lightning-icon
+                                    icon-name="utility:notification"
+                                    size="x-small"
+                                    class="mp-card-header-icon"
+                                ></lightning-icon>
+                                <h2 class="mp-card-title">Recent Notifications</h2>
+                            </div>
+                            <button
+                                type="button"
+                                class="td-view-all-btn"
+                                onclick={handleViewAllNotifications}
+                            >
+                                <span>View All Notifications</span>
+                                <lightning-icon
+                                    icon-name="utility:chevronright"
+                                    size="xx-small"
+                                    class="td-view-all-icon"
+                                ></lightning-icon>
+                            </button>
+                        </div>
+
+                        <div class="mp-card-body">
+                            <template lwc:if={hasNotifications}>
+                                <div class="td-list">
+                                    <template for:each={notifications} for:item="notif">
+                                        <div key={notif.id} class={notif.rowClass}>
+                                            <div class="td-item-main">
+                                                <div class="td-item-title-row">
+                                                    <div class="td-notif-title-wrap">
+                                                        <template lwc:if={notif.isUnread}>
+                                                            <span
+                                                                class="td-unread-dot"
+                                                                title="Unread"
+                                                                aria-label="Unread"
+                                                            ></span>
+                                                        </template>
+                                                        <span class="td-item-title">{notif.title}</span>
+                                                    </div>
+                                                    <span class={notif.readBadgeClass}>{notif.readLabel}</span>
+                                                </div>
+                                                <template lwc:if={notif.message}>
+                                                    <p class="td-item-desc">{notif.message}</p>
+                                                </template>
+                                                <div class="td-item-meta">
+                                                    <template lwc:if={notif.notificationType}>
+                                                        <span class="mp-badge mp-badge-neutral">
+                                                            {notif.notificationType}
+                                                        </span>
+                                                    </template>
+                                                    <span class="td-meta-chip">
+                                                        <lightning-icon
+                                                            icon-name="utility:clock"
+                                                            size="xx-small"
+                                                            class="td-meta-icon"
+                                                        ></lightning-icon>
+                                                        <span>{notif.dateDisplay}</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <div class="td-empty-state">
+                                    <lightning-icon
+                                        icon-name="utility:notification"
+                                        size="small"
+                                        class="td-empty-icon"
+                                    ></lightning-icon>
+                                    <p class="td-empty-title">No notifications</p>
+                                    <p class="td-empty-desc">
+                                        You are all caught up. New notifications will appear here.
+                                    </p>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

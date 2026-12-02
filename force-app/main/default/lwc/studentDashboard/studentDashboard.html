@@ -1,0 +1,92 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <template lwc:if={isLoading}>
+                <div class="mp-card mp-state-card">
+                    <div class="mp-loading-box">
+                        <lightning-spinner alternative-text="Loading Student Dashboard" size="medium"></lightning-spinner>
+                        <p class="mp-loading-text">Loading Student Dashboard&hellip;</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="mp-card mp-error-card" role="alert">
+                    <lightning-icon icon-name="utility:error" size="small" class="mp-error-icon"></lightning-icon>
+                    <div>
+                        <h2 class="mp-error-title">Unable to Load Student Dashboard</h2>
+                        <p class="mp-error-message">{errorMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <header class="sd-hero-row">
+                    <div class="mp-page-header">
+                        <div class="mp-page-icon-wrap">
+                            <lightning-icon icon-name="utility:home" size="small" class="mp-page-icon"></lightning-icon>
+                        </div>
+                        <div>
+                            <h1 class="mp-page-title">Welcome, {studentName}</h1>
+                            <template lwc:if={metaLine}>
+                                <p class="mp-page-subtitle">{metaLine}</p>
+                            </template>
+                        </div>
+                    </div>
+                    <button type="button" class="sd-btn" onclick={handleOpenMyPfe}>
+                        View My PFE
+                    </button>
+                </header>
+
+                <template lwc:if={hasWarnings}>
+                    <div class="mp-warning-banner" role="status">
+                        <lightning-icon icon-name="utility:warning" size="x-small" class="mp-warning-icon"></lightning-icon>
+                        <div class="mp-warning-list">
+                            <template for:each={warnings} for:item="warn">
+                                <p key={warn} class="mp-warning-text">{warn}</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <section class="sd-kpi-grid">
+                    <div class="mp-card sd-kpi">
+                        <span class="sd-kpi-label">Available PFE Subjects</span>
+                        <strong class="sd-kpi-value">{availableSubjectsCount}</strong>
+                    </div>
+                    <div class="mp-card sd-kpi">
+                        <span class="sd-kpi-label">My Proposals</span>
+                        <strong class="sd-kpi-value">{myProposalsCount}</strong>
+                    </div>
+                    <div class="mp-card sd-kpi">
+                        <span class="sd-kpi-label">Unread Notifications</span>
+                        <strong class="sd-kpi-value">{unreadNotificationsCount}</strong>
+                    </div>
+                </section>
+
+                <section class="mp-card">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon icon-name="utility:education" size="x-small" class="mp-card-header-icon"></lightning-icon>
+                            <h2 class="mp-card-title">Current PFE Status</h2>
+                        </div>
+                    </div>
+                    <div class="mp-card-body">
+                        <template lwc:if={hasActivePfe}>
+                            <p class="sd-pfe-title">{dashboardData.activePfeTitle}</p>
+                            <p class="sd-pfe-meta">
+                                Status: {dashboardData.activePfeStatus}
+                                <template lwc:if={dashboardData.supervisorName}>
+                                    <span> &middot; Supervisor: {dashboardData.supervisorName}</span>
+                                </template>
+                            </p>
+                        </template>
+                        <template lwc:else>
+                            <p class="sd-muted">No active PFE project is assigned to your group yet.</p>
+                        </template>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </div>
+</template>

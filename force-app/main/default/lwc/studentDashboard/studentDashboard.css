@@ -1,0 +1,58 @@
+@import 'c/profileDesignTokens';
+
+.sd-hero-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.sd-btn {
+    background-color: var(--mp-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--mp-radius-sm);
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.sd-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.sd-kpi {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sd-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mp-text-secondary);
+}
+
+.sd-kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--mp-primary);
+}
+
+.sd-pfe-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--mp-text-main);
+}
+
+.sd-pfe-meta,
+.sd-muted {
+    margin: 4px 0 0;
+    color: var(--mp-text-secondary);
+    font-size: 13.5px;
+}

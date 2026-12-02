@@ -1,0 +1,285 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+            <header class="mp-page-header pg-header-split">
+                <div class="pg-header-left">
+                    <div class="mp-page-icon-wrap">
+                        <lightning-icon
+                            icon-name="utility:knowledge_base"
+                            size="small"
+                            class="mp-page-icon"
+                        ></lightning-icon>
+                    </div>
+                    <div>
+                        <h1 class="mp-page-title">My PFE Subjects</h1>
+                        <p class="mp-page-subtitle">
+                            Follow your submitted PFE subject proposals and track their review progress
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    class="pg-create-btn"
+                    onclick={handleOpenCreateFlow}
+                >
+                    <lightning-icon
+                        icon-name="utility:add"
+                        size="xx-small"
+                        class="pg-create-icon"
+                    ></lightning-icon>
+                    <span>Create New Subject</span>
+                </button>
+            </header>
+
+            <!-- ═══════════════  STATISTICS PLACEHOLDERS  ═══════════════ -->
+            <section class="pg-stats-grid pg-stats-4" aria-label="Proposals Summary">
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Total Proposals</span>
+                        <div class="pg-stat-icon-wrap pg-icon-navy">
+                            <lightning-icon
+                                icon-name="utility:knowledge_base"
+                                size="x-small"
+                                class="pg-ic-primary"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{totalCount}</p>
+                    <p class="pg-stat-caption">All submitted proposals</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Accepted</span>
+                        <div class="pg-stat-icon-wrap pg-icon-green">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="pg-ic-success"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{acceptedCount}</p>
+                    <p class="pg-stat-caption">Approved for catalog</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Pending Review</span>
+                        <div class="pg-stat-icon-wrap pg-icon-blue">
+                            <lightning-icon
+                                icon-name="utility:clock"
+                                size="x-small"
+                                class="pg-ic-accent"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{pendingCount}</p>
+                    <p class="pg-stat-caption">Awaiting Responsible decision</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Rejected / Mod. Requested</span>
+                        <div class="pg-stat-icon-wrap pg-icon-amber">
+                            <lightning-icon
+                                icon-name="utility:warning"
+                                size="x-small"
+                                class="pg-ic-warning"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{attentionCount}</p>
+                    <p class="pg-stat-caption">Requires attention or closed</p>
+                </article>
+            </section>
+
+            <!-- ═══════════════  SEARCH & FILTERS  ═══════════════ -->
+            <section class="mp-card pg-filter-card" aria-label="Search and Filters">
+                <div class="pg-filter-grid pg-filter-3">
+                    <div class="pg-field">
+                        <label for="subject-search" class="pg-field-label">Search</label>
+                        <div class="pg-search-wrap">
+                            <lightning-icon
+                                icon-name="utility:search"
+                                size="xx-small"
+                                class="pg-search-icon"
+                            ></lightning-icon>
+                            <input
+                                id="subject-search"
+                                type="search"
+                                class="pg-input pg-input-search"
+                                placeholder="Search by subject title..."
+                                aria-label="Search by subject title"
+                                value={searchTerm}
+                                oninput={handleSearchChange}
+                            />
+                        </div>
+                    </div>
+
+                    <div class="pg-field">
+                        <label for="subject-status" class="pg-field-label">Review Status</label>
+                        <select
+                            id="subject-status"
+                            class="pg-select"
+                            aria-label="Filter by review status"
+                            onchange={handleStatusChange}
+                        >
+                            <option value="">All Review Statuses</option>
+                            <option value="En attente">En attente</option>
+                            <option value="Acceptée">Acceptée</option>
+                            <option value="Modification demandée">Modification demandée</option>
+                            <option value="Refusée">Refusée</option>
+                        </select>
+                    </div>
+
+                    <div class="pg-field">
+                        <label for="subject-year" class="pg-field-label">Academic Year</label>
+                        <select
+                            id="subject-year"
+                            class="pg-select"
+                            aria-label="Filter by academic year"
+                        >
+                            <option value="">All Academic Years</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════════════  SUBJECTS DISPLAY AREA  ═══════════════ -->
+            <section class="mp-card" aria-label="Submitted Subject Proposals">
+                <div class="mp-card-header">
+                    <div class="mp-card-header-left">
+                        <lightning-icon
+                            icon-name="utility:list"
+                            size="x-small"
+                            class="mp-card-header-icon"
+                        ></lightning-icon>
+                        <h2 class="mp-card-title">Submitted Subject Proposals</h2>
+                    </div>
+                    <span class="mp-badge mp-badge-neutral">{totalCount} Proposals</span>
+                </div>
+
+                <div class="mp-card-body">
+                    <template lwc:if={isLoading}>
+                        <div class="pg-empty-state">
+                            <lightning-spinner alternative-text="Loading proposals" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:elseif={errorMessage}>
+                        <div class="pg-empty-state" role="alert">
+                            <h3 class="pg-empty-title">Unable to Load Proposals</h3>
+                            <p class="pg-empty-desc">{errorMessage}</p>
+                        </div>
+                    </template>
+                    <template lwc:elseif={hasProposals}>
+                        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                            <template for:each={filteredProposals} for:item="prop">
+                                <article key={prop.id} style="border:1px solid #e2e8f0;border-radius:10px;padding:0.9rem 1rem;">
+                                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+                                        <div>
+                                            <strong style="color:#0f172a;font-size:0.95rem;">{prop.title}</strong>
+                                            <p style="margin:0.25rem 0 0;color:#64748b;font-size:0.8125rem;">
+                                                <template lwc:if={prop.specialtyName}>
+                                                    <span>{prop.specialtyName}</span>
+                                                </template>
+                                                <template lwc:if={prop.submissionDate}>
+                                                    <span> &middot; Submitted {prop.submissionDate}</span>
+                                                </template>
+                                            </p>
+                                        </div>
+                                        <span class="mp-badge mp-badge-neutral">{prop.reviewStatus}</span>
+                                    </div>
+                                    <template lwc:if={prop.description}>
+                                        <p style="margin:0.5rem 0 0;color:#334155;font-size:0.875rem;">{prop.description}</p>
+                                    </template>
+                                    <template lwc:if={prop.responsibleComment}>
+                                        <p style="margin:0.4rem 0 0;color:#1e40af;font-size:0.8125rem;">Responsible Comment: {prop.responsibleComment}</p>
+                                    </template>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="pg-empty-state">
+                            <div class="pg-empty-icon-wrap">
+                                <lightning-icon
+                                    icon-name="utility:knowledge_base"
+                                    size="medium"
+                                    class="pg-empty-icon"
+                                ></lightning-icon>
+                            </div>
+                            <h3 class="pg-empty-title">No subject proposals yet</h3>
+                            <p class="pg-empty-desc">
+                                Click &ldquo;Create New Subject&rdquo; above to submit a new PFE subject proposal.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+
+        <!-- ═══════════════  CREATE SUBJECT FLOW MODAL  ═══════════════ -->
+        <template lwc:if={isFlowModalOpen}>
+            <div
+                class="pg-modal-backdrop"
+                role="presentation"
+                onclick={handleCloseFlowModal}
+            ></div>
+
+            <div
+                class="pg-modal-wrapper"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="flow-modal-title"
+            >
+                <div class="pg-modal-card">
+                    <div class="pg-modal-header">
+                        <div class="pg-modal-header-left">
+                            <lightning-icon
+                                icon-name="utility:knowledge_base"
+                                size="x-small"
+                                class="mp-card-header-icon"
+                            ></lightning-icon>
+                            <h2 id="flow-modal-title" class="pg-modal-title">
+                                Create New Subject
+                            </h2>
+                        </div>
+                        <button
+                            type="button"
+                            class="pg-modal-close"
+                            aria-label="Close modal"
+                            onclick={handleCloseFlowModal}
+                        >
+                            <lightning-icon
+                                icon-name="utility:close"
+                                size="x-small"
+                                class="pg-close-icon"
+                            ></lightning-icon>
+                        </button>
+                    </div>
+
+                    <div class="pg-modal-body">
+                        <template lwc:if={flowErrorMessage}>
+                            <div class="pg-flow-error" role="alert">
+                                <lightning-icon
+                                    icon-name="utility:error"
+                                    size="x-small"
+                                    class="pg-flow-error-icon"
+                                ></lightning-icon>
+                                <span>{flowErrorMessage}</span>
+                            </div>
+                        </template>
+
+                        <lightning-flow
+                            flow-api-name={flowApiName}
+                            onstatuschange={handleFlowStatusChange}
+                        ></lightning-flow>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

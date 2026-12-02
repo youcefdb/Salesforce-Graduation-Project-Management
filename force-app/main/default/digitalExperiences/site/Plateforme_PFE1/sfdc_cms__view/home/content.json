@@ -19,6 +19,12 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:teacherDashboard",
+              "id" : "77777777-0001-4000-8000-000000000001",
+              "type" : "component"
+            } ],
             "id" : "ec2f9ba7-95f5-41c5-acec-24105b5921e1",
             "name" : "col1",
             "title" : "Column 1",

@@ -1,19 +1,21 @@
 <template>
     <header class="ph-header" role="banner">
         <div class="ph-left">
-            <button
-                type="button"
-                class="ph-menu-toggle"
-                aria-label="Toggle navigation menu"
-                aria-expanded={isMobileMenuOpen}
-                onclick={handleToggleMenu}
-            >
-                <lightning-icon
-                    icon-name="utility:rows"
-                    size="small"
-                    class="ph-icon-slate"
-                ></lightning-icon>
-            </button>
+            <template lwc:if={showPortalActions}>
+                <button
+                    type="button"
+                    class="ph-menu-toggle"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded={isMobileMenuOpen}
+                    onclick={handleToggleMenu}
+                >
+                    <lightning-icon
+                        icon-name="utility:rows"
+                        size="small"
+                        class="ph-icon-slate"
+                    ></lightning-icon>
+                </button>
+            </template>
 
             <button
                 type="button"
@@ -34,26 +36,28 @@
         </div>
 
         <div class="ph-right">
-            <button
-                type="button"
-                class="ph-icon-btn"
-                title="Notifications"
-                aria-label="Notifications"
-                onclick={handleNotificationsClick}
-            >
-                <lightning-icon
-                    icon-name="utility:notification"
-                    size="small"
-                    class="ph-icon-slate"
-                ></lightning-icon>
-            </button>
+            <template lwc:if={showPortalActions}>
+                <button
+                    type="button"
+                    class="ph-icon-btn"
+                    title="Notifications"
+                    aria-label="Notifications"
+                    onclick={handleNotificationsClick}
+                >
+                    <lightning-icon
+                        icon-name="utility:notification"
+                        size="small"
+                        class="ph-icon-slate"
+                    ></lightning-icon>
+                </button>
 
-            <div class="ph-divider" aria-hidden="true"></div>
+                <div class="ph-divider" aria-hidden="true"></div>
+            </template>
 
             <button
                 type="button"
                 class="ph-user-trigger"
-                title="View My Profile"
+                title="Account"
                 onclick={handleProfileClick}
             >
                 <div class="ph-avatar">

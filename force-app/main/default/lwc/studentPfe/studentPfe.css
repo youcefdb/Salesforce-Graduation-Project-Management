@@ -1,0 +1,40 @@
+@import 'c/profileDesignTokens';
+
+.sp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sp-item {
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: 14px 16px;
+    background-color: var(--mp-bg);
+}
+
+.sp-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.sp-item-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--mp-text-main);
+}
+
+.sp-meta,
+.sp-muted {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.sp-desc {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--mp-secondary);
+}

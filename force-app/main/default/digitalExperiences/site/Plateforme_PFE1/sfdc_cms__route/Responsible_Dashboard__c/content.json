@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Responsible Dashboard",
+  "contentBody" : {
+    "activeViewId" : "responsibleDashboard",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-responsible-dashboard",
+    "urlPrefix" : "responsible-dashboard"
+  },
+  "urlName" : "responsible-dashboard"
+}

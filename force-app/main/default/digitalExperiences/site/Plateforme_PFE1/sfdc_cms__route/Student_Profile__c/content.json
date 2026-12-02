@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Student Profile",
+  "contentBody" : {
+    "activeViewId" : "studentProfile",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-student-profile",
+    "urlPrefix" : "student-profile"
+  },
+  "urlName" : "student-profile"
+}

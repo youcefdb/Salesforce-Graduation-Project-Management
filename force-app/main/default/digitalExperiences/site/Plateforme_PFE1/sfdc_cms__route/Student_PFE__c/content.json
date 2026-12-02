@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "My PFE",
+  "contentBody" : {
+    "activeViewId" : "studentPfe",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-student-pfe",
+    "urlPrefix" : "student-pfe"
+  },
+  "urlName" : "student-pfe"
+}

@@ -1,3 +1,34 @@
+const STUDENT_NAVIGATION = [
+    {
+        id: 'student-dashboard',
+        label: 'Dashboard',
+        pageName: 'Student_Dashboard__c',
+        slug: 'student-dashboard',
+        iconName: 'utility:home'
+    },
+    {
+        id: 'student-pfe',
+        label: 'My PFE',
+        pageName: 'Student_PFE__c',
+        slug: 'student-pfe',
+        iconName: 'utility:education'
+    },
+    {
+        id: 'notifications',
+        label: 'Notifications',
+        pageName: 'Notifications__c',
+        slug: 'notifications',
+        iconName: 'utility:notification'
+    },
+    {
+        id: 'student-profile',
+        label: 'My Profile',
+        pageName: 'Student_Profile__c',
+        slug: 'student-profile',
+        iconName: 'utility:user'
+    }
+];
+
 const TEACHER_NAVIGATION = [
     {
         id: 'dashboard',
@@ -36,20 +67,34 @@ const TEACHER_NAVIGATION = [
     }
 ];
 
-const STUDENT_NAVIGATION = [
+const RESPONSIBLE_NAVIGATION = [
     {
-        id: 'dashboard',
-        label: 'Dashboard',
-        pageName: 'Home',
-        slug: '',
+        id: 'responsible-dashboard',
+        label: 'Responsible Dashboard',
+        pageName: 'Responsible_Dashboard__c',
+        slug: 'responsible-dashboard',
         iconName: 'utility:home'
     },
     {
-        id: 'my-pfe',
-        label: 'My PFE',
-        pageName: 'My_PFE__c',
-        slug: 'my-pfe',
-        iconName: 'utility:education'
+        id: 'responsible-proposals',
+        label: 'Subject Proposals',
+        pageName: 'Responsible_Proposals__c',
+        slug: 'responsible-proposals',
+        iconName: 'utility:approval'
+    },
+    {
+        id: 'supervised-projects',
+        label: 'My Supervised Projects',
+        pageName: 'My_Supervised_Projects__c',
+        slug: 'my-supervised-projects',
+        iconName: 'utility:case'
+    },
+    {
+        id: 'pfe-subjects',
+        label: 'My PFE Subjects',
+        pageName: 'My_PFE_Subjects__c',
+        slug: 'my-pfe-subjects',
+        iconName: 'utility:knowledge_base'
     },
     {
         id: 'notifications',
@@ -68,38 +113,64 @@ const STUDENT_NAVIGATION = [
 ];
 
 const ROLE_NAV_MAP = {
+    student: STUDENT_NAVIGATION,
     teacher: TEACHER_NAVIGATION,
-    student: STUDENT_NAVIGATION
+    responsible: RESPONSIBLE_NAVIGATION
 };
 
-export function getNavigationItems(role = 'teacher') {
-    const items = ROLE_NAV_MAP[role] || TEACHER_NAVIGATION;
+const SLUG_TO_PAGE_NAME = [
+    { slug: '/my-supervised-projects', pageName: 'My_Supervised_Projects__c' },
+    { slug: '/my-pfe-subjects', pageName: 'My_PFE_Subjects__c' },
+    { slug: '/my-profile', pageName: 'My_Profile__c' },
+    { slug: '/notifications', pageName: 'Notifications__c' },
+    { slug: '/student-dashboard', pageName: 'Student_Dashboard__c' },
+    { slug: '/student-pfe', pageName: 'Student_PFE__c' },
+    { slug: '/student-profile', pageName: 'Student_Profile__c' },
+    { slug: '/responsible-dashboard', pageName: 'Responsible_Dashboard__c' },
+    { slug: '/responsible-proposals', pageName: 'Responsible_Proposals__c' },
+    { slug: '/teacher-dashboard', pageName: 'Teacher_Dashboard__c' }
+];
+
+/**
+ * Returns a copy of the navigation items strictly for the resolved portal type.
+ * Never defaults to Teacher or Responsible when unresolved or internal_admin.
+ */
+export function getNavigationItems(portalType) {
+    const items = ROLE_NAV_MAP[portalType];
+    if (!items) {
+        return [];
+    }
     return items.map((item) => ({ ...item }));
 }
 
-export function resolveActiveNavId(pageReference, pathname, items = TEACHER_NAVIGATION) {
+export function resolveCurrentPageName(pageReference, pathname) {
     const namedPage = pageReference?.attributes?.name;
     if (namedPage) {
-        const byName = items.find((item) => item.pageName === namedPage);
-        if (byName) {
-            return byName.id;
-        }
-        if (namedPage === 'Teacher_Dashboard__c') {
-            return 'dashboard';
-        }
+        return namedPage;
     }
 
     if (pathname) {
-        const normalizedPath = pathname.toLowerCase();
-        const bySlug = items.find(
-            (item) => item.slug && normalizedPath.includes(`/${item.slug}`)
-        );
-        if (bySlug) {
-            return bySlug.id;
+        const normalized = pathname.toLowerCase();
+        const match = SLUG_TO_PAGE_NAME.find((entry) => normalized.includes(entry.slug));
+        if (match) {
+            return match.pageName;
         }
-        const hasDashboard = items.some((item) => item.id === 'dashboard');
-        if (hasDashboard) {
-            return 'dashboard';
+        return 'Home';
+    }
+
+    return '';
+}
+
+export function resolveActiveNavId(pageReference, pathname, items = []) {
+    if (!items || items.length === 0) {
+        return '';
+    }
+
+    const currentPageName = resolveCurrentPageName(pageReference, pathname);
+    if (currentPageName) {
+        const byName = items.find((item) => item.pageName === currentPageName);
+        if (byName) {
+            return byName.id;
         }
     }
 

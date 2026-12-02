@@ -15,11 +15,6 @@
                 <label>Professeur</label>
             </value>
             <value>
-                <fullName>Doctorant</fullName>
-                <default>false</default>
-                <label>Doctorant</label>
-            </value>
-            <value>
                 <fullName>MCA</fullName>
                 <default>false</default>
                 <label>MCA</label>
@@ -30,14 +25,9 @@
                 <label>MCB</label>
             </value>
             <value>
-                <fullName>MAA</fullName>
+                <fullName>MA</fullName>
                 <default>false</default>
-                <label>MAA</label>
-            </value>
-            <value>
-                <fullName>MAB</fullName>
-                <default>false</default>
-                <label>MAB</label>
+                <label>MA</label>
             </value>
         </valueSetDefinition>
     </valueSet>

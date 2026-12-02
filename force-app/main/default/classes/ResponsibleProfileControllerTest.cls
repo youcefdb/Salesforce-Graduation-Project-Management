@@ -65,8 +65,16 @@ private class ResponsibleProfileControllerTest {
 
         Enseignant__c teacher = createTeacher(respUser.Id, '1001', 'MCA');
 
-        Department__c deptCs = new Department__c(Name = 'Computer Science');
-        Department__c deptMath = new Department__c(Name = 'Mathematics');
+        Department__c deptCs = new Department__c(
+            Name = 'Computer Science',
+            Description__c = 'CS Department',
+            Status__c = 'Actif'
+        );
+        Department__c deptMath = new Department__c(
+            Name = 'Mathematics',
+            Description__c = 'Math Department',
+            Status__c = 'Actif'
+        );
         insert new List<Department__c>{ deptCs, deptMath };
 
         insert new List<Teacher_Department__c>{
@@ -89,7 +97,7 @@ private class ResponsibleProfileControllerTest {
         System.assertEquals('+213555010101', dto.phone);
 
         System.assertEquals(true, dto.isResponsible);
-        System.assertEquals('Responsible', dto.userRole);
+        System.assertEquals('Teacher · Responsible', dto.userRole);
         System.assertEquals('2025-2026', dto.academicYear);
         System.assertEquals(false, dto.hasMultipleResponsibleRecords);
 
@@ -118,10 +126,10 @@ private class ResponsibleProfileControllerTest {
 
         System.assertEquals(plainUser.Id, dto.userId);
         System.assertEquals(false, dto.isResponsible);
-        System.assertEquals(null, dto.userRole);
+        System.assertEquals('Teacher', dto.userRole);
         System.assertEquals(false, dto.hasTeacherRecord);
         System.assertEquals(false, dto.hasDepartments);
-        System.assert(dto.warnings.size() >= 2, 'Warnings should explain missing Responsible and Teacher records');
+        System.assert(dto.warnings.size() >= 1, 'Warnings should explain missing Teacher record');
     }
 
     @IsTest
@@ -160,7 +168,11 @@ private class ResponsibleProfileControllerTest {
 
         insert new Responsable_c__c(Name = 'Resp B', User__c = userB.Id, Academic_Year__c = ay.Id);
         Enseignant__c teacherB = createTeacher(userB.Id, '3001', 'MCB');
-        Department__c deptB = new Department__c(Name = 'Physics');
+        Department__c deptB = new Department__c(
+            Name = 'Physics',
+            Description__c = 'Physics Department',
+            Status__c = 'Actif'
+        );
         insert deptB;
         insert new Teacher_Department__c(Enseignant__c = teacherB.Id, Department__c = deptB.Id);
 

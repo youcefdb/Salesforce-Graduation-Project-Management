@@ -92,7 +92,13 @@ export default class ResponsibleProfile extends LightningElement {
     }
 
     get userRole() {
-        return this.profileData?.isResponsible ? this.profileData?.userRole || 'Responsible' : '';
+        if (!this.profileData) {
+            return '';
+        }
+        if (this.profileData.userRole) {
+            return this.profileData.userRole;
+        }
+        return this.profileData.isResponsible ? 'Teacher · Responsible' : 'Teacher';
     }
 
     get academicYear() {

@@ -19,6 +19,12 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:myPfeSubjects",
+              "id" : "33333333-0001-4000-8000-000000000007",
+              "type" : "component"
+            } ],
             "id" : "33333333-0001-4000-8000-000000000002",
             "name" : "col1",
             "title" : "Column 1",

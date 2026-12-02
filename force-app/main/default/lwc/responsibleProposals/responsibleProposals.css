@@ -1,0 +1,117 @@
+@import 'c/profileDesignTokens';
+
+.rp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rp-tab {
+    background-color: var(--mp-card-bg);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mp-text-secondary);
+    cursor: pointer;
+    transition: all var(--mp-transition);
+}
+
+.rp-tab-active {
+    background-color: var(--mp-primary);
+    border-color: var(--mp-primary);
+    color: #ffffff;
+}
+
+.rp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.rp-item {
+    padding: 18px 20px;
+}
+
+.rp-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.rp-item-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--mp-text-main);
+}
+
+.rp-item-meta {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.rp-desc {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    color: var(--mp-secondary);
+}
+
+.rp-tech,
+.rp-comment {
+    margin: 6px 0 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.rp-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.rp-btn-primary {
+    background-color: var(--mp-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--mp-radius-sm);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 8px;
+}
+
+.rp-btn-secondary {
+    background-color: var(--mp-bg);
+    color: var(--mp-text-main);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-sm);
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.rp-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--mp-text-secondary);
+}
+
+.rp-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rp-decision-form {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}

@@ -1,0 +1,167 @@
+import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getProposalsAndCatalogue from '@salesforce/apex/ResponsiblePortalController.getProposalsAndCatalogue';
+import submitProposalDecision from '@salesforce/apex/ResponsiblePortalController.submitProposalDecision';
+
+export default class ResponsibleProposals extends LightningElement {
+    wiredResult;
+    pageData;
+    errorMessage = '';
+    isLoading = true;
+    activeTab = 'pending';
+
+    selectedProposal = null;
+    decisionValue = 'Acceptée';
+    decisionComment = '';
+    isSubmitting = false;
+
+    decisionOptions = [
+        { label: 'Accept Proposal (Add to Catalogue)', value: 'Acceptée' },
+        { label: 'Request Modification', value: 'Modification demandée' },
+        { label: 'Reject Proposal', value: 'Refusée' }
+    ];
+
+    @wire(getProposalsAndCatalogue)
+    wiredProposals(result) {
+        this.wiredResult = result;
+        const { data, error } = result;
+        if (data) {
+            this.pageData = data;
+            this.errorMessage = '';
+            this.isLoading = false;
+        } else if (error) {
+            this.pageData = undefined;
+            this.errorMessage =
+                error?.body?.message ||
+                error?.message ||
+                'Unable to load subject proposals.';
+            this.isLoading = false;
+        }
+    }
+
+    get isPendingTab() {
+        return this.activeTab === 'pending';
+    }
+
+    get isReviewedTab() {
+        return this.activeTab === 'reviewed';
+    }
+
+    get isCatalogueTab() {
+        return this.activeTab === 'catalogue';
+    }
+
+    get pendingTabClass() {
+        return this.isPendingTab ? 'rp-tab rp-tab-active' : 'rp-tab';
+    }
+
+    get reviewedTabClass() {
+        return this.isReviewedTab ? 'rp-tab rp-tab-active' : 'rp-tab';
+    }
+
+    get catalogueTabClass() {
+        return this.isCatalogueTab ? 'rp-tab rp-tab-active' : 'rp-tab';
+    }
+
+    get allProposals() {
+        return this.pageData?.proposals || [];
+    }
+
+    get pendingProposals() {
+        return this.allProposals.filter((p) => p.decision === 'En attente');
+    }
+
+    get reviewedProposals() {
+        return this.allProposals.filter((p) => p.decision && p.decision !== 'En attente');
+    }
+
+    get catalogueSubjects() {
+        return this.pageData?.catalogueSubjects || [];
+    }
+
+    get displayedProposals() {
+        return this.isPendingTab ? this.pendingProposals : this.reviewedProposals;
+    }
+
+    get hasDisplayedProposals() {
+        return this.displayedProposals.length > 0;
+    }
+
+    get hasCatalogueSubjects() {
+        return this.catalogueSubjects.length > 0;
+    }
+
+    get warnings() {
+        return this.pageData?.warnings || [];
+    }
+
+    get hasWarnings() {
+        return this.warnings.length > 0;
+    }
+
+    get isModalOpen() {
+        return Boolean(this.selectedProposal);
+    }
+
+    get canDecideSelected() {
+        return this.selectedProposal?.decision === 'En attente';
+    }
+
+    handleTabClick(event) {
+        const tab = event.currentTarget.dataset.tab;
+        if (tab) {
+            this.activeTab = tab;
+        }
+    }
+
+    handleOpenProposal(event) {
+        const id = event.currentTarget.dataset.id;
+        const found = this.allProposals.find((p) => p.id === id);
+        if (found) {
+            this.selectedProposal = found;
+            this.decisionValue = 'Acceptée';
+            this.decisionComment = found.comment || '';
+        }
+    }
+
+    handleCloseModal() {
+        this.selectedProposal = null;
+        this.decisionComment = '';
+    }
+
+    handleDecisionChange(event) {
+        this.decisionValue = event.detail.value;
+    }
+
+    handleCommentChange(event) {
+        this.decisionComment = event.detail.value;
+    }
+
+    async handleSubmitDecision() {
+        if (!this.selectedProposal) {
+            return;
+        }
+        this.isSubmitting = true;
+        try {
+            await submitProposalDecision({
+                proposalId: this.selectedProposal.id,
+                decision: this.decisionValue,
+                comment: this.decisionComment
+            });
+            this.showToast('Decision Saved', `Proposal marked as ${this.decisionValue}.`, 'success');
+            this.selectedProposal = null;
+            this.decisionComment = '';
+            await refreshApex(this.wiredResult);
+        } catch (err) {
+            const msg = err?.body?.message || err?.message || 'Unable to save decision.';
+            this.showToast('Action Failed', msg, 'error');
+        } finally {
+            this.isSubmitting = false;
+        }
+    }
+
+    showToast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}

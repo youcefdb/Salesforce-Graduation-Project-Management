@@ -1,0 +1,312 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+            <header class="mp-page-header">
+                <div class="mp-page-icon-wrap">
+                    <lightning-icon
+                        icon-name="utility:user"
+                        size="small"
+                        class="mp-page-icon"
+                    ></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">My Profile</h1>
+                    <p class="mp-page-subtitle">
+                        View your student academic profile and manage your profile photo
+                    </p>
+                </div>
+            </header>
+
+            <template lwc:if={isLoading}>
+                <div class="mp-card sp-state-card">
+                    <div class="sp-loading-box">
+                        <lightning-spinner
+                            alternative-text="Loading your profile"
+                            size="medium"
+                        ></lightning-spinner>
+                        <p class="sp-loading-text">Loading profile information&hellip;</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="mp-card sp-error-card" role="alert">
+                    <lightning-icon
+                        icon-name="utility:error"
+                        size="small"
+                        class="sp-error-icon"
+                    ></lightning-icon>
+                    <div>
+                        <h2 class="sp-error-title">Unable to load profile</h2>
+                        <p class="sp-error-message">{errorMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <template lwc:if={hasWarnings}>
+                    <div class="sp-warning-banner" role="status">
+                        <lightning-icon
+                            icon-name="utility:warning"
+                            size="x-small"
+                            class="sp-warning-icon"
+                        ></lightning-icon>
+                        <div class="sp-warning-list">
+                            <template for:each={warnings} for:item="warn">
+                                <p key={warn} class="sp-warning-text">{warn}</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ───────  A. PROFILE OVERVIEW  ─────── -->
+                <section class="mp-card sp-overview-card" aria-label="Profile Overview">
+                    <div class="sp-overview-body">
+                        <c-profile-photo-upload
+                            overview-mode
+                            photo-url={displayedPhotoUrl}
+                            has-custom-photo={displayedHasCustomPhoto}
+                            full-name={fullName}
+                            onphotochange={handlePhotoChange}
+                        >
+                            <div class="sp-overview-meta">
+                                <h2 class="sp-overview-name">{fullName}</h2>
+
+                                <div class="sp-overview-badges">
+                                    <span class="mp-badge mp-badge-primary">
+                                        <lightning-icon
+                                            icon-name="utility:education"
+                                            size="xx-small"
+                                            class="sp-badge-icon-light"
+                                        ></lightning-icon>
+                                        <span>Student</span>
+                                    </span>
+
+                                    <template lwc:if={studentType}>
+                                        <span class="mp-badge mp-badge-accent">{studentType}</span>
+                                    </template>
+
+                                    <template lwc:if={matricule}>
+                                        <span class="mp-badge mp-badge-neutral">{matricule}</span>
+                                    </template>
+                                </div>
+
+                                <p class="sp-overview-email">{emailDisplay}</p>
+                            </div>
+                        </c-profile-photo-upload>
+                    </div>
+                </section>
+
+                <!-- ───────  B. PERSONAL INFORMATION (READ-ONLY)  ─────── -->
+                <section class="mp-card" aria-label="Personal Information">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon
+                                icon-name="utility:identity"
+                                size="x-small"
+                                class="mp-card-header-icon"
+                            ></lightning-icon>
+                            <h2 class="mp-card-title">Personal Information</h2>
+                        </div>
+                        <span class="mp-readonly-pill">
+                            <lightning-icon
+                                icon-name="utility:lock"
+                                size="xx-small"
+                                class="mp-readonly-icon"
+                            ></lightning-icon>
+                            <span>Read Only</span>
+                        </span>
+                    </div>
+
+                    <div class="mp-card-body">
+                        <div class="mp-info-grid">
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:user"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>First Name</span>
+                                </div>
+                                <p class={firstNameClass}>{firstNameDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:user"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Last Name</span>
+                                </div>
+                                <p class={lastNameClass}>{lastNameDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:email"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Email</span>
+                                </div>
+                                <p class={emailClass}>{emailDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:call"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Phone</span>
+                                </div>
+                                <p class={phoneClass}>{phoneDisplay}</p>
+                            </div>
+                        </div>
+
+                        <div class="mp-admin-notice">
+                            <lightning-icon
+                                icon-name="utility:info_alt"
+                                size="xx-small"
+                                class="mp-admin-notice-icon"
+                            ></lightning-icon>
+                            <span>
+                                Your personal information is managed by the administration. Please contact the administrator if any information needs to be updated.
+                            </span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ───────  C. ACADEMIC INFORMATION (READ-ONLY)  ─────── -->
+                <section class="mp-card" aria-label="Academic Information">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon
+                                icon-name="utility:education"
+                                size="x-small"
+                                class="mp-card-header-icon"
+                            ></lightning-icon>
+                            <h2 class="mp-card-title">Academic Information</h2>
+                        </div>
+                        <span class="mp-readonly-pill">
+                            <lightning-icon
+                                icon-name="utility:lock"
+                                size="xx-small"
+                                class="mp-readonly-icon"
+                            ></lightning-icon>
+                            <span>Read Only</span>
+                        </span>
+                    </div>
+
+                    <div class="mp-card-body">
+                        <div class="mp-info-grid">
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:record"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Matricule</span>
+                                </div>
+                                <p class={matriculeClass}>{matriculeDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:education"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Program Type</span>
+                                </div>
+                                <p class={studentTypeClass}>{studentTypeDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:knowledge_base"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Specialty</span>
+                                </div>
+                                <p class={specialtyClass}>{specialtyDisplay}</p>
+                            </div>
+
+                            <div class="mp-info-item">
+                                <div class="mp-info-label">
+                                    <lightning-icon
+                                        icon-name="utility:chart"
+                                        size="xx-small"
+                                        class="mp-info-icon"
+                                    ></lightning-icon>
+                                    <span>Overall Average</span>
+                                </div>
+                                <p class={moyenneGeneraleClass}>{moyenneGeneraleDisplay}</p>
+                            </div>
+
+                            <template lwc:if={isMaster}>
+                                <div class="mp-info-item">
+                                    <div class="mp-info-label">
+                                        <lightning-icon
+                                            icon-name="utility:chart"
+                                            size="xx-small"
+                                            class="mp-info-icon"
+                                        ></lightning-icon>
+                                        <span>M1 Average</span>
+                                    </div>
+                                    <p class="mp-info-value">{moyenneM1Display}</p>
+                                </div>
+                            </template>
+
+                            <template lwc:if={isIngenieur}>
+                                <div class="mp-info-item">
+                                    <div class="mp-info-label">
+                                        <lightning-icon
+                                            icon-name="utility:chart"
+                                            size="xx-small"
+                                            class="mp-info-icon"
+                                        ></lightning-icon>
+                                        <span>3rd Year Average</span>
+                                    </div>
+                                    <p class="mp-info-value">{moyenne3emeDisplay}</p>
+                                </div>
+                                <div class="mp-info-item">
+                                    <div class="mp-info-label">
+                                        <lightning-icon
+                                            icon-name="utility:chart"
+                                            size="xx-small"
+                                            class="mp-info-icon"
+                                        ></lightning-icon>
+                                        <span>4th Year Average</span>
+                                    </div>
+                                    <p class="mp-info-value">{moyenne4emeDisplay}</p>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="mp-admin-notice">
+                            <lightning-icon
+                                icon-name="utility:info_alt"
+                                size="xx-small"
+                                class="mp-admin-notice-icon"
+                            ></lightning-icon>
+                            <span>
+                                Your academic records are managed by the administration. Please contact the administrator if any updates are required.
+                            </span>
+                        </div>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Role-based Permission Set Group for PFE Teacher Responsables.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PFE Responsable</label>
+    <permissionSets>PFE_Responsable_Access</permissionSets>
+</PermissionSetGroup>

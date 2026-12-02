@@ -4,10 +4,13 @@ import PORTAL_LOGO from '@salesforce/resourceUrl/portalLogo';
 export default class PortalHeader extends LightningElement {
     @api platformName = 'PFE Platform';
     @api userName = '';
-    @api roleLabel = 'Teacher';
+    @api roleLabel = '';
     @api photoUrl = '';
     @api hasCustomPhoto = false;
     @api isMobileMenuOpen = false;
+    @api homePageName = '';
+    @api profilePageName = '';
+    @api showPortalActions = false;
 
     logoUrl = PORTAL_LOGO;
 
@@ -33,15 +36,21 @@ export default class PortalHeader extends LightningElement {
     }
 
     handleLogoClick() {
-        this.dispatchNavigate('Home');
+        if (this.homePageName) {
+            this.dispatchNavigate(this.homePageName);
+        }
     }
 
     handleNotificationsClick() {
-        this.dispatchNavigate('Notifications__c');
+        if (this.showPortalActions) {
+            this.dispatchNavigate('Notifications__c');
+        }
     }
 
     handleProfileClick() {
-        this.dispatchNavigate('My_Profile__c');
+        if (this.profilePageName) {
+            this.dispatchNavigate(this.profilePageName);
+        }
     }
 
     handleLogoutClick() {
