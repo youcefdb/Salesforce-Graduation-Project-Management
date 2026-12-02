@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "My Supervised Projects",
+  "contentBody" : {
+    "activeViewId" : "mySupervisedProjects",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-my-supervised-projects",
+    "urlPrefix" : "my-supervised-projects"
+  },
+  "urlName" : "my-supervised-projects"
+}

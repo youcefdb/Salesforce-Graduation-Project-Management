@@ -1,0 +1,39 @@
+<template>
+    <template lwc:if={isGuest}>
+        <main class="pl-guest-main">
+            <slot></slot>
+        </main>
+    </template>
+
+    <template lwc:else>
+        <div class="pl-shell">
+            <c-portal-header
+                platform-name="PFE Platform"
+                user-name={displayName}
+                role-label={roleLabel}
+                photo-url={photoUrl}
+                has-custom-photo={hasCustomPhoto}
+                is-mobile-menu-open={isMobileMenuOpen}
+                ontogglemenu={handleToggleMenu}
+                onnavigate={handleNavigate}
+                onlogout={handleLogout}
+            ></c-portal-header>
+
+            <div class="pl-body">
+                <c-portal-sidebar
+                    navigation-items={navigationItems}
+                    active-nav-id={activeNavId}
+                    is-mobile-open={isMobileMenuOpen}
+                    section-label={sidebarSectionLabel}
+                    onnavigate={handleNavigate}
+                    onlogout={handleLogout}
+                    onclosedrawer={handleCloseDrawer}
+                ></c-portal-sidebar>
+
+                <main class="pl-main" role="main">
+                    <slot></slot>
+                </main>
+            </div>
+        </div>
+    </template>
+</template>

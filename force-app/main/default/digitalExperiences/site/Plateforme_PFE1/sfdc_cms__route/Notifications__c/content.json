@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Notifications",
+  "contentBody" : {
+    "activeViewId" : "notifications",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-notifications",
+    "urlPrefix" : "notifications"
+  },
+  "urlName" : "notifications"
+}

@@ -60,7 +60,7 @@
       "type" : "component"
     },
     "dataProviders" : [ ],
-    "themeLayoutType" : "Inner",
+    "themeLayoutType" : "Portal",
     "viewType" : "custom-my-profile"
   },
   "urlName" : "my-profile"

@@ -1,0 +1,13 @@
+{
+  "type" : "sfdc_cms__themeLayout",
+  "title" : "Portal Global Layout",
+  "contentBody" : {
+    "component" : {
+      "attributes" : { },
+      "definition" : "c:portalLayout",
+      "id" : "a1b2c3d4-0001-4000-8000-000000000001",
+      "type" : "component"
+    }
+  },
+  "urlName" : "portal-global-layout"
+}

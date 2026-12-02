@@ -1,0 +1,68 @@
+<template>
+    <template lwc:if={isMobileOpen}>
+        <div
+            class="ps-backdrop"
+            aria-hidden="true"
+            onclick={handleCloseDrawer}
+        ></div>
+    </template>
+
+    <aside class={sidebarClass} aria-label="Portal Navigation">
+        <div class="ps-mobile-header">
+            <span class="ps-mobile-title">{sectionLabel}</span>
+            <button
+                type="button"
+                class="ps-close-btn"
+                aria-label="Close navigation menu"
+                onclick={handleCloseDrawer}
+            >
+                <lightning-icon
+                    icon-name="utility:close"
+                    size="x-small"
+                    class="ps-close-icon"
+                ></lightning-icon>
+            </button>
+        </div>
+
+        <nav class="ps-nav" aria-label="Primary">
+            <div class="ps-section-label">{sectionLabel}</div>
+
+            <ul class="ps-nav-list">
+                <template for:each={computedItems} for:item="item">
+                    <li key={item.id} class="ps-nav-li">
+                        <button
+                            type="button"
+                            class={item.itemClass}
+                            data-id={item.id}
+                            data-page={item.pageName}
+                            aria-current={item.ariaCurrent}
+                            onclick={handleNavClick}
+                        >
+                            <lightning-icon
+                                icon-name={item.iconName}
+                                size="x-small"
+                                class={item.iconClass}
+                            ></lightning-icon>
+                            <span class="ps-nav-label">{item.label}</span>
+                        </button>
+                    </li>
+                </template>
+            </ul>
+        </nav>
+
+        <div class="ps-footer">
+            <button
+                type="button"
+                class="ps-logout-btn"
+                onclick={handleLogoutClick}
+            >
+                <lightning-icon
+                    icon-name="utility:logout"
+                    size="x-small"
+                    class="ps-logout-icon"
+                ></lightning-icon>
+                <span>Log Out</span>
+            </button>
+        </div>
+    </aside>
+</template>

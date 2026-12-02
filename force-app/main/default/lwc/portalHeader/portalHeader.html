@@ -1,0 +1,95 @@
+<template>
+    <header class="ph-header" role="banner">
+        <div class="ph-left">
+            <button
+                type="button"
+                class="ph-menu-toggle"
+                aria-label="Toggle navigation menu"
+                aria-expanded={isMobileMenuOpen}
+                onclick={handleToggleMenu}
+            >
+                <lightning-icon
+                    icon-name="utility:rows"
+                    size="small"
+                    class="ph-icon-slate"
+                ></lightning-icon>
+            </button>
+
+            <button
+                type="button"
+                class="ph-brand"
+                onclick={handleLogoClick}
+                aria-label="Go to Dashboard"
+            >
+                <img
+                    src={logoUrl}
+                    alt="PFE Platform Logo"
+                    class="ph-logo"
+                />
+                <div class="ph-brand-text">
+                    <span class="ph-platform-name">{platformName}</span>
+                    <span class="ph-portal-tag">Academic Portal</span>
+                </div>
+            </button>
+        </div>
+
+        <div class="ph-right">
+            <button
+                type="button"
+                class="ph-icon-btn"
+                title="Notifications"
+                aria-label="Notifications"
+                onclick={handleNotificationsClick}
+            >
+                <lightning-icon
+                    icon-name="utility:notification"
+                    size="small"
+                    class="ph-icon-slate"
+                ></lightning-icon>
+            </button>
+
+            <div class="ph-divider" aria-hidden="true"></div>
+
+            <button
+                type="button"
+                class="ph-user-trigger"
+                title="View My Profile"
+                onclick={handleProfileClick}
+            >
+                <div class="ph-avatar">
+                    <template lwc:if={showUserPhoto}>
+                        <img
+                            src={photoUrl}
+                            alt={displayName}
+                            class="ph-avatar-img"
+                        />
+                    </template>
+                    <template lwc:else>
+                        <span class="ph-avatar-initials">{initials}</span>
+                    </template>
+                </div>
+
+                <div class="ph-user-info">
+                    <span class="ph-user-name">{displayName}</span>
+                    <template lwc:if={roleLabel}>
+                        <span class="ph-user-role">{roleLabel}</span>
+                    </template>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                class="ph-logout-btn"
+                title="Log Out"
+                aria-label="Log Out"
+                onclick={handleLogoutClick}
+            >
+                <lightning-icon
+                    icon-name="utility:logout"
+                    size="x-small"
+                    class="ph-icon-logout"
+                ></lightning-icon>
+            </button>
+        </div>
+    </header>
+</template>

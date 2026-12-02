@@ -1,0 +1,5 @@
+{
+  "apiName" : "portalThemeLayout",
+  "type" : "sfdc_cms__themeLayout",
+  "path" : "themeLayouts"
+}

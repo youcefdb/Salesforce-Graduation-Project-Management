@@ -1,0 +1,240 @@
+@import 'c/profileDesignTokens';
+
+.ph-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 64px;
+    width: 100%;
+    background-color: var(--mp-card-bg);
+    border-bottom: 1px solid var(--mp-border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-sizing: border-box;
+}
+
+.ph-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ph-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--mp-radius-sm);
+    border: 1px solid var(--mp-border);
+    background-color: var(--mp-card-bg);
+    cursor: pointer;
+    transition: background-color var(--mp-transition);
+}
+
+.ph-menu-toggle:hover {
+    background-color: var(--mp-border-subtle);
+}
+
+.ph-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: none;
+    background: transparent;
+    padding: 4px 6px 4px 0;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+}
+
+.ph-logo {
+    height: 36px;
+    width: auto;
+    max-width: 110px;
+    object-fit: contain;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.ph-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ph-platform-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--mp-primary);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ph-portal-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--mp-text-secondary);
+    line-height: 1.2;
+}
+
+.ph-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.ph-icon-btn,
+.ph-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--mp-radius-sm);
+    border: 1px solid transparent;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--mp-transition), border-color var(--mp-transition);
+}
+
+.ph-icon-btn:hover {
+    background-color: var(--mp-border-subtle);
+    border-color: var(--mp-border);
+}
+
+.ph-logout-btn:hover {
+    background-color: var(--mp-error-soft);
+    border-color: #fecaca;
+}
+
+.ph-icon-slate {
+    --slds-c-icon-color-foreground-default: var(--mp-secondary);
+}
+
+.ph-icon-logout {
+    --slds-c-icon-color-foreground-default: var(--mp-text-secondary);
+}
+
+.ph-logout-btn:hover .ph-icon-logout {
+    --slds-c-icon-color-foreground-default: var(--mp-error);
+}
+
+.ph-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--mp-border);
+}
+
+.ph-user-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color var(--mp-transition), border-color var(--mp-transition);
+}
+
+.ph-user-trigger:hover {
+    background-color: var(--mp-bg);
+    border-color: var(--mp-border);
+}
+
+.ph-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--mp-border);
+    background-color: var(--mp-accent-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ph-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ph-avatar-initials {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mp-primary);
+}
+
+.ph-user-info {
+    display: flex;
+    flex-direction: column;
+    max-width: 180px;
+}
+
+.ph-user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mp-text-main);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ph-user-role {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--mp-text-secondary);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+    .ph-header {
+        padding: 0 14px;
+    }
+
+    .ph-menu-toggle {
+        display: inline-flex;
+    }
+
+    .ph-user-info,
+    .ph-divider,
+    .ph-logout-btn {
+        display: none;
+    }
+
+    .ph-user-trigger {
+        padding: 2px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ph-portal-tag {
+        display: none;
+    }
+
+    .ph-logo {
+        height: 30px;
+    }
+
+    .ph-platform-name {
+        font-size: 15px;
+    }
+}

@@ -10,6 +10,9 @@
     }, {
       "layoutId" : "scopedHeaderAndFooter",
       "layoutType" : "Inner"
+    }, {
+      "layoutId" : "portalThemeLayout",
+      "layoutType" : "Portal"
     } ]
   },
   "urlName" : "build-your-own-lwr"

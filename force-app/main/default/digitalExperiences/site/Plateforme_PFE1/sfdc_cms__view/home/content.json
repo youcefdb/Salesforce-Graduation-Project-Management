@@ -1,6 +1,6 @@
 {
   "type" : "sfdc_cms__view",
-  "title" : "Home",
+  "title" : "Teacher Dashboard",
   "contentBody" : {
     "component" : {
       "children" : [ {
@@ -19,15 +19,6 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
-            "children" : [ {
-              "attributes" : {
-                "imageInfos" : "",
-                "richTextValue" : "<div style=\"display: flex; justify-content: center; align-items: center; margin: 50px 0; flex-direction: column; text-align: center;\"><div style=\"background-image: url(assets/img/desert.svg) !important; background-size: cover; background-position: center; height: 300px; width: 100%; max-width: 600px; min-width: 300px;\"></div><h1 class=\"slds-text-heading_medium slds-p-bottom_x-small\">Start Building Your Page</h1> <div>Drag and drop a component into the content slots.</div></div>"
-              },
-              "definition" : "community_builder:htmlEditor",
-              "id" : "e9994ddb-b54a-4eb3-ae8c-2b5c96a8f8b1",
-              "type" : "component"
-            } ],
             "id" : "ec2f9ba7-95f5-41c5-acec-24105b5921e1",
             "name" : "col1",
             "title" : "Column 1",
@@ -46,7 +37,7 @@
           "attributes" : {
             "customHeadTags" : "",
             "description" : "",
-            "pageTitle" : "Home",
+            "pageTitle" : "Teacher Dashboard",
             "recordId" : "{!recordId}"
           },
           "definition" : "community_builder:seoAssistant",
@@ -63,7 +54,7 @@
       "type" : "component"
     },
     "dataProviders" : [ ],
-    "themeLayoutType" : "Inner",
+    "themeLayoutType" : "Portal",
     "viewType" : "home"
   },
   "urlName" : "home"

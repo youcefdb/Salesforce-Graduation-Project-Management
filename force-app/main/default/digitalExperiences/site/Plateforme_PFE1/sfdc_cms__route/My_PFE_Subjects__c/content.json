@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "My PFE Subjects",
+  "contentBody" : {
+    "activeViewId" : "myPfeSubjects",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-my-pfe-subjects",
+    "urlPrefix" : "my-pfe-subjects"
+  },
+  "urlName" : "my-pfe-subjects"
+}

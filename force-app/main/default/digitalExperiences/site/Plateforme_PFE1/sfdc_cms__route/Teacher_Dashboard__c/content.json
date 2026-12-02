@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Teacher Dashboard",
+  "contentBody" : {
+    "activeViewId" : "teacherDashboard",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-teacher-dashboard",
+    "urlPrefix" : "teacher-dashboard"
+  },
+  "urlName" : "teacher-dashboard"
+}
