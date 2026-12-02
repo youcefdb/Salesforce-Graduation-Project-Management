@@ -1,0 +1,94 @@
+<template>
+    <div class={containerClass}>
+        <!-- Circular Profile Picture (single avatar on page) -->
+        <div class={previewShellClass}>
+            <div class={previewClass}>
+                <template lwc:if={showPhotoImage}>
+                    <img
+                        src={effectivePhotoUrl}
+                        alt={photoAltText}
+                        class="photo-img"
+                    />
+                </template>
+                <template lwc:else>
+                    <div class="photo-placeholder" aria-label="Default profile avatar">
+                        <template lwc:if={initials}>
+                            <span class={initialsClass}>{initials}</span>
+                        </template>
+                        <template lwc:else>
+                            <lightning-icon
+                                icon-name="utility:user"
+                                size="large"
+                                class="placeholder-icon"
+                            ></lightning-icon>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <template lwc:if={isLoading}>
+                <div class="photo-spinner-overlay" aria-live="polite">
+                    <lightning-spinner
+                        alternative-text="Updating profile photo"
+                        size="small"
+                    ></lightning-spinner>
+                </div>
+            </template>
+        </div>
+
+        <!-- Right-hand content: slotted Overview details (if overviewMode) + Photo actions -->
+        <div class="photo-right-col">
+            <template lwc:if={overviewMode}>
+                <div class="photo-slotted-meta">
+                    <slot></slot>
+                </div>
+            </template>
+            <template lwc:else>
+                <p class="photo-description">
+                    Upload a clear, professional headshot. Your photo is visible across the university PFE platform.
+                </p>
+            </template>
+
+            <div class="photo-actions-row">
+                <input
+                    class="hidden-input"
+                    type="file"
+                    accept=".png,.jpg,.jpeg"
+                    onchange={handleFileChange}
+                />
+
+                <button
+                    type="button"
+                    class="btn-upload"
+                    onclick={handleChooseFile}
+                    disabled={isLoading}
+                >
+                    <lightning-icon
+                        icon-name="utility:upload"
+                        size="xx-small"
+                        class="btn-icon-light"
+                    ></lightning-icon>
+                    <span>Upload Photo</span>
+                </button>
+
+                <template lwc:if={effectiveHasCustomPhoto}>
+                    <button
+                        type="button"
+                        class="btn-remove"
+                        onclick={handleDeletePhoto}
+                        disabled={isLoading}
+                    >
+                        <lightning-icon
+                            icon-name="utility:delete"
+                            size="xx-small"
+                            class="btn-icon-danger"
+                        ></lightning-icon>
+                        <span>Remove Photo</span>
+                    </button>
+                </template>
+
+                <span class="photo-hint-inline">JPG or PNG &middot; Max 3 MB</span>
+            </div>
+        </div>
+    </div>
+</template>

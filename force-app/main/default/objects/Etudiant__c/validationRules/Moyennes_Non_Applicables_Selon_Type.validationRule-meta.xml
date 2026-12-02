@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Moyennes_Non_Applicables_Selon_Type</fullName>
+    <active>true</active>
+    <errorConditionFormula>OR(
+ AND(ISPICKVAL(Type_Etudiant__c, &quot;Master&quot;),
+  OR(NOT(ISBLANK(Moyenne_3eme_Annee__c)), NOT(ISBLANK(Moyenne_4eme_Annee__c)))),
+ AND(ISPICKVAL(Type_Etudiant__c, &quot;Ingenieur&quot;),
+  NOT(ISBLANK(Moyenne_M1__c)))
+)</errorConditionFormula>
+    <errorMessage>Master : Moyenne M1 uniquement. Ingénieur : moyennes de 3ème et 4ème année uniquement.</errorMessage>
+</ValidationRule>

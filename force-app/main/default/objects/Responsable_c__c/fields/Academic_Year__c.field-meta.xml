@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Academic_Year__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Academic Year</label>
+    <referenceTo>Academic_Year__c</referenceTo>
+    <relationshipLabel>Responsables</relationshipLabel>
+    <relationshipName>ResponsablesByAcademicYear</relationshipName>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

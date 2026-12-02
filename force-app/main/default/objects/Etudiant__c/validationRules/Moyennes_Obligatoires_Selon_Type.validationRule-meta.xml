@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Moyennes_Obligatoires_Selon_Type</fullName>
+    <active>true</active>
+    <description>Vérifier que les moyennes nécessaires sont renseignées selon le type d&apos;étudiant.</description>
+    <errorConditionFormula>IF(
+    ISPICKVAL(Type_Etudiant__c, &quot;Master&quot;),
+    ISBLANK(Moyenne_M1__c),
+    AND(
+        ISPICKVAL(Type_Etudiant__c, &quot;Ingenieur&quot;),
+        OR(
+            ISBLANK(Moyenne_3eme_Annee__c),
+            ISBLANK(Moyenne_4eme_Annee__c)
+        )
+    )
+)</errorConditionFormula>
+    <errorMessage>Veuillez renseigner les moyennes obligatoires selon le type d&apos;étudiant.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,141 @@
+@import 'c/profileDesignTokens';
+
+/* ── Loading & Error States ── */
+.mp-state-card {
+    padding: 48px 24px;
+}
+
+.mp-loading-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-height: 96px;
+}
+
+.mp-loading-text {
+    margin: 56px 0 0;
+    font-size: 14px;
+    color: var(--mp-text-secondary);
+}
+
+.mp-error-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 24px;
+    border-color: #fecaca;
+    background-color: var(--mp-error-soft);
+}
+
+.mp-error-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-error);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.mp-error-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mp-error);
+}
+
+.mp-error-message {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--mp-text-main);
+    line-height: 1.5;
+}
+
+/* ── Warning Banner ── */
+.mp-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: var(--mp-radius-md);
+    background-color: var(--mp-warning-soft);
+    border: 1px solid #fde68a;
+}
+
+.mp-warning-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-warning);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.mp-warning-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mp-warning-text {
+    margin: 0;
+    font-size: 13px;
+    color: #92400e;
+    line-height: 1.45;
+}
+
+/* ── Profile Overview Card ── */
+.mp-overview-card {
+    border-top: 4px solid var(--mp-primary);
+}
+
+.mp-overview-body {
+    padding: 28px;
+}
+
+.mp-overview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mp-overview-name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--mp-text-main);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.mp-overview-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.mp-badge-icon-light {
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+
+.mp-badge-icon-accent {
+    --slds-c-icon-color-foreground-default: var(--mp-primary);
+}
+
+.mp-badge-icon-neutral {
+    --slds-c-icon-color-foreground-default: var(--mp-secondary);
+}
+
+.mp-overview-email {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mp-text-secondary);
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+    .mp-overview-body {
+        padding: 22px 18px;
+    }
+
+    .mp-overview-name {
+        font-size: 20px;
+    }
+}

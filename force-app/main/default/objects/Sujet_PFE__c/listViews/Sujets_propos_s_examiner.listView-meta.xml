@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sujets_propos_s_examiner</fullName>
+    <columns>NAME</columns>
+    <columns>Specialite__c</columns>
+    <columns>Type_de_proposition__c</columns>
+    <columns>Etudiant_proposant__c</columns>
+    <columns>Encadrant__c</columns>
+    <columns>Date_de_proposition__c</columns>
+    <columns>Statut__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>D_cision_responsable__c</field>
+        <operation>equals</operation>
+        <value>En attente</value>
+    </filters>
+    <label>Sujets proposés à examiner</label>
+</ListView>

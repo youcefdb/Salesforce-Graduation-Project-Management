@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Shared Design Tokens & Layout Primitives for Unified My Profile System
+   Compatible with Experience Cloud (LWR & Aura) and future Student/Teacher/Responsible roles
+   ========================================================================== */
+
+:host {
+    --mp-primary: #172554;
+    --mp-secondary: #334155;
+    --mp-accent: #3b82f6;
+    --mp-accent-soft: #eff6ff;
+    --mp-bg: #f8fafc;
+    --mp-card-bg: #ffffff;
+    --mp-text-main: #0f172a;
+    --mp-text-secondary: #64748b;
+    --mp-border: #e2e8f0;
+    --mp-border-subtle: #f1f5f9;
+    --mp-success: #16a34a;
+    --mp-success-soft: #f0fdf4;
+    --mp-error: #dc2626;
+    --mp-error-soft: #fef2f2;
+    --mp-warning: #d97706;
+    --mp-warning-soft: #fffbeb;
+
+    --mp-radius-lg: 16px;
+    --mp-radius-md: 12px;
+    --mp-radius-sm: 8px;
+    --mp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
+    --mp-shadow-md: 0 4px 14px rgba(15, 23, 42, 0.06);
+    --mp-transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    display: block;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    color: var(--mp-text-main);
+}
+
+.mp-page {
+    background-color: var(--mp-bg);
+    min-height: 100%;
+    padding: 32px 24px 56px;
+    box-sizing: border-box;
+}
+
+.mp-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* ── Page Header ── */
+.mp-page-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 8px;
+}
+
+.mp-page-icon-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--mp-radius-md);
+    background-color: var(--mp-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--mp-shadow-sm);
+}
+
+.mp-page-icon {
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+
+.mp-page-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--mp-primary);
+}
+
+.mp-page-subtitle {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--mp-text-secondary);
+    line-height: 1.4;
+}
+
+/* ── Card System ── */
+.mp-card {
+    background-color: var(--mp-card-bg);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-lg);
+    box-shadow: var(--mp-shadow-sm);
+    overflow: hidden;
+    transition: box-shadow var(--mp-transition);
+}
+
+.mp-card:hover {
+    box-shadow: var(--mp-shadow-md);
+}
+
+.mp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--mp-border-subtle);
+}
+
+.mp-card-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mp-card-header-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-accent);
+    flex-shrink: 0;
+}
+
+.mp-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mp-text-main);
+    letter-spacing: -0.01em;
+}
+
+.mp-readonly-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background-color: var(--mp-border-subtle);
+    color: var(--mp-text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.mp-readonly-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-text-secondary);
+}
+
+.mp-card-body {
+    padding: 24px;
+}
+
+/* ── Info Grid ── */
+.mp-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 32px;
+}
+
+.mp-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-bg);
+    border: 1px solid var(--mp-border-subtle);
+}
+
+.mp-info-item-full {
+    grid-column: 1 / -1;
+}
+
+.mp-info-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mp-text-secondary);
+}
+
+.mp-info-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-accent);
+    flex-shrink: 0;
+}
+
+.mp-info-value {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--mp-text-main);
+    word-break: break-word;
+    line-height: 1.45;
+}
+
+.mp-info-value-muted {
+    color: var(--mp-text-secondary);
+    font-weight: 400;
+    font-style: italic;
+}
+
+/* ── Badges / Pills ── */
+.mp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.mp-badge-primary {
+    background-color: var(--mp-primary);
+    color: #ffffff;
+}
+
+.mp-badge-accent {
+    background-color: var(--mp-accent-soft);
+    color: var(--mp-primary);
+    border: 1px solid #bfdbfe;
+}
+
+.mp-badge-neutral {
+    background-color: var(--mp-border-subtle);
+    color: var(--mp-secondary);
+    border: 1px solid var(--mp-border);
+}
+
+.mp-badge-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ── Administrative Notice ── */
+.mp-admin-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px 16px;
+    border-radius: var(--mp-radius-sm);
+    background-color: var(--mp-bg);
+    border: 1px solid var(--mp-border);
+    color: var(--mp-text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.mp-admin-notice-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-text-secondary);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .mp-page {
+        padding: 20px 14px 40px;
+    }
+
+    .mp-card-header {
+        padding: 16px 18px;
+    }
+
+    .mp-card-body {
+        padding: 18px;
+    }
+
+    .mp-info-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mp-page-title {
+        font-size: 22px;
+    }
+
+    .mp-card-header {
+        flex-wrap: wrap;
+    }
+}

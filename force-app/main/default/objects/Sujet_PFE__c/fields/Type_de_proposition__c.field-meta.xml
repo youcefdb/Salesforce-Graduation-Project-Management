@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_de_proposition__c</fullName>
+    <description>Indique si le sujet PFE est proposé par un enseignant ou par un étudiant.</description>
+    <inlineHelpText>Précise l&apos;origine de la proposition du sujet PFE.</inlineHelpText>
+    <label>Type de proposition</label>
+    <required>true</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Enseignant</fullName>
+                <default>false</default>
+                <label>Enseignant</label>
+            </value>
+            <value>
+                <fullName>Étudiant</fullName>
+                <default>false</default>
+                <label>Étudiant</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

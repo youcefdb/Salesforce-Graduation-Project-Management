@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Moyenne_Generale__c</fullName>
+    <externalId>false</externalId>
+    <formula>IF(ISPICKVAL(Type_Etudiant__c, &quot;Master&quot;),
+   Moyenne_M1__c,
+   (Moyenne_3eme_Annee__c + Moyenne_4eme_Annee__c) / 2)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Moyenne Generale</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
