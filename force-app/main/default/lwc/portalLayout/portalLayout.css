@@ -5,7 +5,7 @@
     background-color: var(--mp-bg);
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .pl-body {
@@ -19,7 +19,7 @@
     flex: 1;
     min-width: 0;
     background-color: var(--mp-bg);
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 .pl-guest-main {

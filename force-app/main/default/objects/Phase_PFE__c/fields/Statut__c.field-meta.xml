@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Statut__c</fullName>
+    <label>Statut</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>A_venir</fullName>
+                <default>true</default>
+                <label>À venir</label>
+            </value>
+            <value>
+                <fullName>Ouverte</fullName>
+                <default>false</default>
+                <label>Ouverte</label>
+            </value>
+            <value>
+                <fullName>Cloturee</fullName>
+                <default>false</default>
+                <label>Clôturée</label>
+            </value>
+            <value>
+                <fullName>Annulee</fullName>
+                <default>false</default>
+                <label>Annulée</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

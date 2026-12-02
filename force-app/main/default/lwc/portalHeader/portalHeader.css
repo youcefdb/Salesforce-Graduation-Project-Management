@@ -4,7 +4,7 @@
     position: sticky;
     top: 0;
     z-index: 40;
-    height: 64px;
+    height: var(--mp-header-height, 64px);
     width: 100%;
     background-color: var(--mp-card-bg);
     border-bottom: 1px solid var(--mp-border);

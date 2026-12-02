@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <description>Affecter automatiquement le statut Accepté aux sujets proposés par les enseignants.</description>
+        <name>Accepter_Sujet_Enseignant</name>
+        <label>Accepter Sujet Enseignant</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Validation_Encadrant__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>accepte</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>END_ELEMENT_1</targetReference>
+        </connector>
+    </assignments>
+    <description>Ce flow accepte automatiquement les sujets PFE proposés par les enseignants sans passer par une validation de l&apos;encadrant. Les sujets proposés par les étudiants ne sont pas concernés.</description>
+    <ends>
+        <name>END_ELEMENT_1</name>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+    </ends>
+    <environments>Default</environments>
+    <interviewLabel>Acceptation Automatique Sujet Enseignant {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Acceptation Automatique Sujet Enseignant</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Accepter_Sujet_Enseignant</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type_de_proposition__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Enseignant</stringValue>
+            </value>
+        </filters>
+        <object>Sujet_PFE__c</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

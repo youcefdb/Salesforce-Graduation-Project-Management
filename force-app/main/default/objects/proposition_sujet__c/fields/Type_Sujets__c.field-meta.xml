@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_Sujets__c</fullName>
+    <label>Type_Sujets</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>classique</fullName>
+                <default>false</default>
+                <label>classique</label>
+            </value>
+            <value>
+                <fullName>startup</fullName>
+                <default>false</default>
+                <label>startup</label>
+            </value>
+            <value>
+                <fullName>label</fullName>
+                <default>false</default>
+                <label>label</label>
+            </value>
+            <value>
+                <fullName>brevet</fullName>
+                <default>false</default>
+                <label>brevet</label>
+            </value>
+            <value>
+                <fullName>stage d&apos;entreprise</fullName>
+                <default>false</default>
+                <label>stage d&apos;entreprise</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
