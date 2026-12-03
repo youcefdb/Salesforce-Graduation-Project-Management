@@ -57,12 +57,17 @@
     </networkAuthApiSettings>
     <networkMemberGroups>
         <permissionSet>Etudiant_PFE_Access</permissionSet>
+        <permissionSet>PFE_Responsable_Access</permissionSet>
+        <permissionSet>PFE_Student_Access</permissionSet>
+        <permissionSet>PFE_Teacher_Access</permissionSet>
         <profile>admin</profile>
-        <profile>responsablepfe</profile>
         <profile>enseignant</profile>
+        <profile>enseignant ext</profile>
+        <profile>responsablepfe</profile>
         <profile>external apps login user</profile>
         <profile>etudiant ext</profile>
         <profile>platformportal</profile>
+        <profile>responsablepfe_ext</profile>
     </networkMemberGroups>
     <networkPageOverrides>
         <changePasswordPageOverrideSetting>Standard</changePasswordPageOverrideSetting>

@@ -17,8 +17,11 @@
                 home-page-name={homePageName}
                 profile-page-name={profilePageName}
                 show-portal-actions={isRoleResolved}
+                can-switch-workspace={canSwitchWorkspace}
+                active-workspace={activeWorkspace}
                 ontogglemenu={handleToggleMenu}
                 onnavigate={handleNavigate}
+                onswitchworkspace={handleSwitchWorkspace}
                 onlogout={handleLogout}
             ></c-portal-header>
 
@@ -54,6 +57,54 @@
                 </main>
             </template>
 
+            <template lwc:elseif={showWorkspaceSelector}>
+                <main class="pl-notice-main" role="main">
+                    <div class="pl-workspace-card">
+                        <h1 class="pl-notice-title">Choose Your Workspace</h1>
+                        <p class="pl-notice-text">
+                            Your account has both Teacher and Responsible capabilities. Select which workspace you want to open now—you can switch at any time from the header.
+                        </p>
+                        <div class="pl-workspace-grid">
+                            <button
+                                type="button"
+                                class="pl-workspace-option"
+                                onclick={handleSelectTeacherWorkspace}
+                            >
+                                <div class="pl-workspace-icon-wrap">
+                                    <lightning-icon
+                                        icon-name="utility:user"
+                                        size="medium"
+                                        class="pl-workspace-icon"
+                                    ></lightning-icon>
+                                </div>
+                                <span class="pl-workspace-title">Teacher</span>
+                                <span class="pl-workspace-desc">
+                                    View supervised PFE projects, submit subject proposals, and manage your academic profile.
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="pl-workspace-option"
+                                onclick={handleSelectResponsibleWorkspace}
+                            >
+                                <div class="pl-workspace-icon-wrap">
+                                    <lightning-icon
+                                        icon-name="utility:approval"
+                                        size="medium"
+                                        class="pl-workspace-icon"
+                                    ></lightning-icon>
+                                </div>
+                                <span class="pl-workspace-title">Responsible</span>
+                                <span class="pl-workspace-desc">
+                                    Review and decide on PFE subject proposals, manage the catalogue, and oversee department PFE activity.
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </template>
+
             <template lwc:else>
                 <div class="pl-body">
                     <c-portal-sidebar
@@ -70,7 +121,55 @@
                         <template lwc:if={isCurrentPageAllowed}>
                             <slot></slot>
                         </template>
-                        <template lwc:else>
+                        <template lwc:elseif={showWorkspaceSelector}>
+                <main class="pl-notice-main" role="main">
+                    <div class="pl-workspace-card">
+                        <h1 class="pl-notice-title">Choose Your Workspace</h1>
+                        <p class="pl-notice-text">
+                            Your account has both Teacher and Responsible capabilities. Select which workspace you want to open now—you can switch at any time from the header.
+                        </p>
+                        <div class="pl-workspace-grid">
+                            <button
+                                type="button"
+                                class="pl-workspace-option"
+                                onclick={handleSelectTeacherWorkspace}
+                            >
+                                <div class="pl-workspace-icon-wrap">
+                                    <lightning-icon
+                                        icon-name="utility:user"
+                                        size="medium"
+                                        class="pl-workspace-icon"
+                                    ></lightning-icon>
+                                </div>
+                                <span class="pl-workspace-title">Teacher</span>
+                                <span class="pl-workspace-desc">
+                                    View supervised PFE projects, submit subject proposals, and manage your academic profile.
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="pl-workspace-option"
+                                onclick={handleSelectResponsibleWorkspace}
+                            >
+                                <div class="pl-workspace-icon-wrap">
+                                    <lightning-icon
+                                        icon-name="utility:approval"
+                                        size="medium"
+                                        class="pl-workspace-icon"
+                                    ></lightning-icon>
+                                </div>
+                                <span class="pl-workspace-title">Responsible</span>
+                                <span class="pl-workspace-desc">
+                                    Review and decide on PFE subject proposals, manage the catalogue, and oversee department PFE activity.
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </main>
+            </template>
+
+            <template lwc:else>
                             <div class="pl-notice-main">
                                 <div class="pl-notice-card" role="alert">
                                     <lightning-icon

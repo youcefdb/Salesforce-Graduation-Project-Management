@@ -4,4 +4,5 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Student</label>
     <permissionSets>PFE_Student_Access</permissionSets>
+    <status>Updated</status>
 </PermissionSetGroup>

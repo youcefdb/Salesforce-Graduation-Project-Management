@@ -11,8 +11,37 @@ export default class PortalHeader extends LightningElement {
     @api homePageName = '';
     @api profilePageName = '';
     @api showPortalActions = false;
+    @api canSwitchWorkspace = false;
+    @api activeWorkspace = '';
 
     logoUrl = PORTAL_LOGO;
+    isAccountMenuOpen = false;
+
+    get showWorkspaceSwitcher() {
+        return Boolean(
+            this.showPortalActions &&
+            this.canSwitchWorkspace &&
+            (this.activeWorkspace === 'TEACHER' || this.activeWorkspace === 'RESPONSIBLE')
+        );
+    }
+
+    get currentWorkspaceLabel() {
+        return this.activeWorkspace === 'RESPONSIBLE' ? 'Responsible' : 'Teacher';
+    }
+
+    get switchActionLabel() {
+        return this.activeWorkspace === 'RESPONSIBLE'
+            ? 'Switch to Teacher'
+            : 'Switch to Responsible';
+    }
+
+    get switchTargetWorkspace() {
+        return this.activeWorkspace === 'RESPONSIBLE' ? 'TEACHER' : 'RESPONSIBLE';
+    }
+
+    get switchActionIcon() {
+        return this.activeWorkspace === 'RESPONSIBLE' ? 'utility:user' : 'utility:approval';
+    }
 
     get displayName() {
         return this.userName || 'Portal User';
@@ -48,12 +77,37 @@ export default class PortalHeader extends LightningElement {
     }
 
     handleProfileClick() {
+        if (this.showWorkspaceSwitcher) {
+            this.isAccountMenuOpen = !this.isAccountMenuOpen;
+            return;
+        }
         if (this.profilePageName) {
             this.dispatchNavigate(this.profilePageName);
         }
     }
 
+    handleMenuProfileClick() {
+        this.isAccountMenuOpen = false;
+        if (this.profilePageName) {
+            this.dispatchNavigate(this.profilePageName);
+        }
+    }
+
+    handleSwitchWorkspaceClick() {
+        this.isAccountMenuOpen = false;
+        this.dispatchEvent(
+            new CustomEvent('switchworkspace', {
+                detail: { targetWorkspace: this.switchTargetWorkspace }
+            })
+        );
+    }
+
+    handleCloseAccountMenu() {
+        this.isAccountMenuOpen = false;
+    }
+
     handleLogoutClick() {
+        this.isAccountMenuOpen = false;
         this.dispatchEvent(new CustomEvent('logout'));
     }
 

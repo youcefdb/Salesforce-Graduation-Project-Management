@@ -4,4 +4,5 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Responsable</label>
     <permissionSets>PFE_Responsable_Access</permissionSets>
+    <status>Updated</status>
 </PermissionSetGroup>

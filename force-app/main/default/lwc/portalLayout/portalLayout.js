@@ -10,7 +10,10 @@ import SMALL_PHOTO_FIELD from '@salesforce/schema/User.SmallPhotoUrl';
 import IS_PHOTO_ACTIVE_FIELD from '@salesforce/schema/User.IsProfilePhotoActive';
 import getPortalUserContext from '@salesforce/apex/PortalContextController.getPortalUserContext';
 import {
+    WORKSPACE_TEACHER,
+    WORKSPACE_RESPONSIBLE,
     getNavigationItems,
+    getAllowedPagesForRole,
     resolveActiveNavId,
     resolveCurrentPageName
 } from 'c/portalNavigationConfig';
@@ -31,6 +34,7 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
     userRecord;
     portalContext;
     contextError = false;
+    activeWorkspace = '';
 
     @wire(CurrentPageReference)
     wiredPageReference(pageRef) {
@@ -50,16 +54,41 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         if (data) {
             this.portalContext = data;
             this.contextError = false;
+            this.initializeWorkspaceFromContext(data);
             this.isContextLoading = false;
             this.redirectNonTeacherFromRootIfNeeded();
         } else if (error) {
             this.portalContext = undefined;
+            this.activeWorkspace = '';
             this.contextError = true;
             this.isContextLoading = false;
         }
     }
 
+    get canSwitchWorkspace() {
+        return Boolean(
+            this.portalContext?.canSwitchWorkspace &&
+            this.portalContext?.hasTeacherRecord &&
+            this.portalContext?.isResponsible &&
+            !this.portalContext?.hasRoleConflict &&
+            !this.portalContext?.isStudent
+        );
+    }
+
+    get showWorkspaceSelector() {
+        return this.isRoleResolved && this.canSwitchWorkspace && !this.activeWorkspace;
+    }
+
     get portalRole() {
+        if (this.canSwitchWorkspace) {
+            if (this.activeWorkspace === WORKSPACE_TEACHER) {
+                return 'teacher';
+            }
+            if (this.activeWorkspace === WORKSPACE_RESPONSIBLE) {
+                return 'responsible';
+            }
+            return 'unresolved';
+        }
         return this.portalContext?.role || 'unresolved';
     }
 
@@ -93,6 +122,15 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
     }
 
     get homePageName() {
+        if (this.canSwitchWorkspace) {
+            if (this.activeWorkspace === WORKSPACE_TEACHER) {
+                return 'Home';
+            }
+            if (this.activeWorkspace === WORKSPACE_RESPONSIBLE) {
+                return 'Responsible_Dashboard__c';
+            }
+            return '';
+        }
         return this.portalContext?.homePageName || '';
     }
 
@@ -135,6 +173,9 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         if (!this.isRoleResolved) {
             return false;
         }
+        if (this.canSwitchWorkspace) {
+            return getAllowedPagesForRole(this.portalRole).includes(this.currentPageName);
+        }
         const allowed = this.portalContext?.allowedPages || [];
         return allowed.includes(this.currentPageName);
     }
@@ -156,10 +197,14 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         if (!this.portalContext) {
             return '';
         }
-        if (this.portalContext.academicGrade) {
-            return `${this.portalContext.roleLabel} · ${this.portalContext.academicGrade}`;
+        let baseLabel = this.portalContext.roleLabel || '';
+        if (this.canSwitchWorkspace && this.activeWorkspace) {
+            baseLabel = this.activeWorkspace === WORKSPACE_RESPONSIBLE ? 'Responsible' : 'Teacher';
         }
-        return this.portalContext.roleLabel || '';
+        if (this.portalContext.academicGrade) {
+            return `${baseLabel} · ${this.portalContext.academicGrade}`;
+        }
+        return baseLabel;
     }
 
     get photoUrl() {
@@ -174,6 +219,7 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         if (
             this.hasRedirectedHome ||
             !this.isRoleResolved ||
+            this.showWorkspaceSelector ||
             this.portalRole === 'teacher'
         ) {
             return;
@@ -183,6 +229,111 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
             this.hasRedirectedHome = true;
             this.navigateToPage(this.homePageName);
         }
+    }
+
+    getWorkspaceStorageKey() {
+        const uid = this.portalContext?.userId || this.userId;
+        return uid ? `pfe_active_workspace_${uid}` : '';
+    }
+
+    initializeWorkspaceFromContext(ctx) {
+        if (!ctx?.isRoleResolved) {
+            this.activeWorkspace = '';
+            return;
+        }
+        if (ctx.canSwitchWorkspace) {
+            const saved = this.readSavedWorkspace();
+            this.activeWorkspace =
+                saved === WORKSPACE_TEACHER || saved === WORKSPACE_RESPONSIBLE ? saved : '';
+            return;
+        }
+        this.activeWorkspace = ctx.hasTeacherRecord && !ctx.isStudent ? WORKSPACE_TEACHER : '';
+    }
+
+    readSavedWorkspace() {
+        try {
+            const key = this.getWorkspaceStorageKey();
+            if (key && typeof window !== 'undefined' && window.sessionStorage) {
+                return window.sessionStorage.getItem(key) || '';
+            }
+        } catch {
+            // Ignore storage access errors in restricted browsers
+        }
+        return '';
+    }
+
+    saveWorkspacePreference(workspace) {
+        try {
+            const key = this.getWorkspaceStorageKey();
+            if (key && typeof window !== 'undefined' && window.sessionStorage) {
+                window.sessionStorage.setItem(key, workspace);
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+
+    clearWorkspacePreference() {
+        try {
+            const key = this.getWorkspaceStorageKey();
+            if (key && typeof window !== 'undefined') {
+                if (window.sessionStorage) {
+                    window.sessionStorage.removeItem(key);
+                }
+                if (window.localStorage) {
+                    window.localStorage.removeItem(key);
+                }
+            }
+        } catch {
+            // Ignore storage access errors
+        }
+    }
+
+    handleSelectTeacherWorkspace() {
+        this.applyWorkspaceSelection(WORKSPACE_TEACHER);
+    }
+
+    handleSelectResponsibleWorkspace() {
+        this.applyWorkspaceSelection(WORKSPACE_RESPONSIBLE);
+    }
+
+    handleSwitchWorkspace(event) {
+        if (!this.canSwitchWorkspace) {
+            return;
+        }
+        const target = event.detail?.targetWorkspace;
+        if (target !== WORKSPACE_TEACHER && target !== WORKSPACE_RESPONSIBLE) {
+            return;
+        }
+        if (target === this.activeWorkspace) {
+            return;
+        }
+        if (this.hasOpenUnsavedForm() && typeof window !== 'undefined') {
+            const confirmed = window.confirm(
+                'You have an open form or unsaved changes. Switch workspace and discard unsaved changes?'
+            );
+            if (!confirmed) {
+                return;
+            }
+        }
+        this.applyWorkspaceSelection(target);
+    }
+
+    hasOpenUnsavedForm() {
+        if (typeof document === 'undefined') {
+            return false;
+        }
+        return Boolean(document.querySelector('.pg-modal-wrapper'));
+    }
+
+    applyWorkspaceSelection(workspace) {
+        this.activeWorkspace = workspace;
+        this.hasRedirectedHome = false;
+        this.isMobileMenuOpen = false;
+        this.saveWorkspacePreference(workspace);
+        const targetPage =
+            workspace === WORKSPACE_RESPONSIBLE ? 'Responsible_Dashboard__c' : 'Home';
+        this.navigateToPage(targetPage);
     }
 
     handleToggleMenu() {
@@ -228,6 +379,8 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
 
     handleLogout() {
         this.isMobileMenuOpen = false;
+        this.activeWorkspace = '';
+        this.clearWorkspacePreference();
 
         try {
             this[NavigationMixin.Navigate]({

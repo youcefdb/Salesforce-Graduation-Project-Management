@@ -46,6 +46,8 @@ private class PortalContextControllerTest {
         System.assertEquals(PortalContextController.ROLE_STUDENT, ctx.role);
         System.assertEquals(true, ctx.isStudent);
         System.assertEquals(false, ctx.isResponsible);
+        System.assertEquals(false, ctx.canSwitchWorkspace);
+        System.assertEquals(studentUser.Id, ctx.userId);
         System.assertEquals(false, ctx.hasTeacherRecord);
         System.assertEquals(true, ctx.isRoleResolved);
         System.assertEquals('Amine Ziani', ctx.displayName);
@@ -80,6 +82,7 @@ private class PortalContextControllerTest {
         System.assertEquals(PortalContextController.ROLE_TEACHER, ctx.role);
         System.assertEquals(true, ctx.hasTeacherRecord);
         System.assertEquals(false, ctx.isResponsible);
+        System.assertEquals(false, ctx.canSwitchWorkspace);
         System.assertEquals(false, ctx.isStudent);
         System.assertEquals('Karim Benali', ctx.displayName);
         System.assertEquals('Home', ctx.homePageName);
@@ -133,6 +136,8 @@ private class PortalContextControllerTest {
         System.assertEquals(PortalContextController.ROLE_TEACHER, ctx.academicIdentity);
         System.assertEquals(true, ctx.hasTeacherRecord);
         System.assertEquals(true, ctx.isResponsible);
+        System.assertEquals(true, ctx.canSwitchWorkspace);
+        System.assertEquals(respUser.Id, ctx.userId);
         System.assertEquals('MCA', ctx.academicGrade);
         System.assertEquals('LMD', ctx.responsibleType);
         System.assertEquals('Responsible_Dashboard__c', ctx.homePageName);

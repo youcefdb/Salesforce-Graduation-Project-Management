@@ -1,0 +1,36 @@
+{
+  "status": 0,
+  "result": {
+    "records": [
+      {
+        "attributes": {
+          "type": "Responsable_c__c",
+          "url": "/services/data/v68.0/sobjects/Responsable_c__c/a03g700000s1xi5AAA"
+        },
+        "Id": "a03g700000s1xi5AAA",
+        "Name": "Meriem Bey - 2026-2027",
+        "OwnerId": "005g700000GQLZBAA5",
+        "User__c": "005g700000GQLZBAA5",
+        "Academic_Year__c": "a04g7000005Q3x3AAC",
+        "Department__c": "a06g700000OT2evAAD",
+        "Type_responsable__c": "INGENIEUR"
+      },
+      {
+        "attributes": {
+          "type": "Responsable_c__c",
+          "url": "/services/data/v68.0/sobjects/Responsable_c__c/a03g700000v0HCzAAM"
+        },
+        "Id": "a03g700000v0HCzAAM",
+        "Name": "Mohamed Tadlaoui",
+        "OwnerId": "005g700000GQLZBAA5",
+        "User__c": "005g700000ItzQHAAZ",
+        "Academic_Year__c": "a04g7000005Q457AAC",
+        "Department__c": "a06g700000OT2evAAD",
+        "Type_responsable__c": "LMD"
+      }
+    ],
+    "totalSize": 2,
+    "done": true
+  },
+  "warnings": []
+}

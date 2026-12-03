@@ -6,6 +6,7 @@ public with sharing class PortalContextController {
     public static final String ROLE_UNRESOLVED = 'unresolved';
 
     public class PortalUserContextDTO {
+        @AuraEnabled public String userId;
         @AuraEnabled public String displayName;
         @AuraEnabled public String academicIdentity;
         @AuraEnabled public String portalType;
@@ -16,6 +17,7 @@ public with sharing class PortalContextController {
         @AuraEnabled public String studentType;
         @AuraEnabled public Boolean hasTeacherRecord;
         @AuraEnabled public Boolean isResponsible;
+        @AuraEnabled public Boolean canSwitchWorkspace;
         @AuraEnabled public Boolean isStudent;
         @AuraEnabled public Boolean isInternalUser;
         @AuraEnabled public Boolean isRoleResolved;
@@ -31,6 +33,7 @@ public with sharing class PortalContextController {
             this.roleLabel = '';
             this.hasTeacherRecord = false;
             this.isResponsible = false;
+            this.canSwitchWorkspace = false;
             this.isStudent = false;
             this.isInternalUser = false;
             this.isRoleResolved = false;
@@ -48,6 +51,7 @@ public with sharing class PortalContextController {
     public static PortalUserContextDTO getPortalUserContext() {
         Id currentUserId = UserInfo.getUserId();
         PortalUserContextDTO ctx = new PortalUserContextDTO();
+        ctx.userId = currentUserId;
 
         String userType = loadUserType(currentUserId, ctx);
         ctx.isInternalUser = (userType == 'Standard');
@@ -97,6 +101,7 @@ public with sharing class PortalContextController {
             ctx.academicIdentity = ROLE_TEACHER;
             ctx.isRoleResolved = true;
             if (hasResponsible) {
+                ctx.canSwitchWorkspace = true;
                 ctx.portalType = ROLE_RESPONSIBLE;
                 ctx.role = ROLE_RESPONSIBLE;
                 ctx.roleLabel = 'Teacher · Responsible';

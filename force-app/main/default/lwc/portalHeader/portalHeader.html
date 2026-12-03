@@ -54,32 +54,102 @@
                 <div class="ph-divider" aria-hidden="true"></div>
             </template>
 
-            <button
-                type="button"
-                class="ph-user-trigger"
-                title="Account"
-                onclick={handleProfileClick}
-            >
-                <div class="ph-avatar">
-                    <template lwc:if={showUserPhoto}>
-                        <img
-                            src={photoUrl}
-                            alt={displayName}
-                            class="ph-avatar-img"
-                        />
-                    </template>
-                    <template lwc:else>
-                        <span class="ph-avatar-initials">{initials}</span>
-                    </template>
-                </div>
+            <div class="ph-account-wrap">
+                <button
+                    type="button"
+                    class="ph-user-trigger"
+                    title="Account"
+                    aria-haspopup={showWorkspaceSwitcher}
+                    aria-expanded={isAccountMenuOpen}
+                    onclick={handleProfileClick}
+                >
+                    <div class="ph-avatar">
+                        <template lwc:if={showUserPhoto}>
+                            <img
+                                src={photoUrl}
+                                alt={displayName}
+                                class="ph-avatar-img"
+                            />
+                        </template>
+                        <template lwc:else>
+                            <span class="ph-avatar-initials">{initials}</span>
+                        </template>
+                    </div>
 
-                <div class="ph-user-info">
-                    <span class="ph-user-name">{displayName}</span>
-                    <template lwc:if={roleLabel}>
-                        <span class="ph-user-role">{roleLabel}</span>
+                    <div class="ph-user-info">
+                        <span class="ph-user-name">{displayName}</span>
+                        <template lwc:if={roleLabel}>
+                            <span class="ph-user-role">{roleLabel}</span>
+                        </template>
+                    </div>
+
+                    <template lwc:if={showWorkspaceSwitcher}>
+                        <lightning-icon
+                            icon-name="utility:chevrondown"
+                            size="xx-small"
+                            class="ph-chevron"
+                        ></lightning-icon>
                     </template>
-                </div>
-            </button>
+                </button>
+
+                <template lwc:if={isAccountMenuOpen}>
+                    <div
+                        class="ph-menu-backdrop"
+                        onclick={handleCloseAccountMenu}
+                        aria-hidden="true"
+                    ></div>
+                    <div class="ph-account-menu" role="menu">
+                        <div class="ph-menu-mode">
+                            <span class="ph-menu-mode-label">Current Mode</span>
+                            <span class="ph-menu-mode-value">{currentWorkspaceLabel}</span>
+                        </div>
+
+                        <div class="ph-menu-divider"></div>
+
+                        <button
+                            type="button"
+                            class="ph-menu-item ph-menu-switch"
+                            role="menuitem"
+                            onclick={handleSwitchWorkspaceClick}
+                        >
+                            <lightning-icon
+                                icon-name={switchActionIcon}
+                                size="x-small"
+                                class="ph-menu-icon"
+                            ></lightning-icon>
+                            <span>{switchActionLabel}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ph-menu-item"
+                            role="menuitem"
+                            onclick={handleMenuProfileClick}
+                        >
+                            <lightning-icon
+                                icon-name="utility:user"
+                                size="x-small"
+                                class="ph-menu-icon"
+                            ></lightning-icon>
+                            <span>My Profile</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="ph-menu-item ph-menu-logout"
+                            role="menuitem"
+                            onclick={handleLogoutClick}
+                        >
+                            <lightning-icon
+                                icon-name="utility:logout"
+                                size="x-small"
+                                class="ph-menu-icon"
+                            ></lightning-icon>
+                            <span>Log Out</span>
+                        </button>
+                    </div>
+                </template>
+            </div>
 
             <button
                 type="button"

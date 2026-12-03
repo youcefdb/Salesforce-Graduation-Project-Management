@@ -112,11 +112,38 @@ const RESPONSIBLE_NAVIGATION = [
     }
 ];
 
+export const WORKSPACE_TEACHER = 'TEACHER';
+export const WORKSPACE_RESPONSIBLE = 'RESPONSIBLE';
+
 const ROLE_NAV_MAP = {
     student: STUDENT_NAVIGATION,
     teacher: TEACHER_NAVIGATION,
     responsible: RESPONSIBLE_NAVIGATION
 };
+
+const ROLE_ALLOWED_PAGES_MAP = {
+    student: ['Student_Dashboard__c', 'Student_PFE__c', 'Notifications__c', 'Student_Profile__c'],
+    teacher: [
+        'Home',
+        'Teacher_Dashboard__c',
+        'My_Supervised_Projects__c',
+        'My_PFE_Subjects__c',
+        'Notifications__c',
+        'My_Profile__c'
+    ],
+    responsible: [
+        'Responsible_Dashboard__c',
+        'Responsible_Proposals__c',
+        'My_Supervised_Projects__c',
+        'My_PFE_Subjects__c',
+        'Notifications__c',
+        'My_Profile__c'
+    ]
+};
+
+export function getAllowedPagesForRole(portalType) {
+    return ROLE_ALLOWED_PAGES_MAP[portalType] || [];
+}
 
 const SLUG_TO_PAGE_NAME = [
     { slug: '/my-supervised-projects', pageName: 'My_Supervised_Projects__c' },
