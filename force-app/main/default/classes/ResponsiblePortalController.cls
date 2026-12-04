@@ -372,54 +372,46 @@ public with sharing class ResponsiblePortalController {
             }
         }
 
-        if (Schema.sObjectType.Notification__c.isCreateable()) {
+        Boolean decisionChanged = existing.Decision_Responsable__c != decision;
+        if (decisionChanged && Schema.sObjectType.Notification__c.isCreateable()) {
             Enseignant__c ens = (Enseignant__c) existing.getSObject('Enseignant__r');
             Etudiant__c etu = (Etudiant__c) existing.getSObject('Etudiant_Propose__r');
-            Id recipientUserId = (ens != null && ens.Utilisateur_Salesforce__c != null)
-                ? ens.Utilisateur_Salesforce__c
-                : (etu != null ? etu.Utilisateur_Salesforce__c : null);
+            Boolean isStudentProposal = etu != null && etu.Utilisateur_Salesforce__c != null;
+            Id recipientUserId = isStudentProposal
+                ? etu.Utilisateur_Salesforce__c
+                : (ens != null ? ens.Utilisateur_Salesforce__c : null);
 
             if (recipientUserId != null) {
+                String notifTitle;
+                String notifBody;
+                if (decision == DECISION_ACCEPTED) {
+                    notifTitle = 'PFE Subject Proposal Accepted';
+                    notifBody = 'Your PFE subject proposal "' + existing.Name + '" has been accepted.' +
+                        (String.isNotBlank(comment) ? ' ' + comment : '');
+                } else if (decision == DECISION_REJECTED) {
+                    notifTitle = 'PFE Subject Proposal Rejected';
+                    notifBody = 'Your PFE subject proposal "' + existing.Name + '" has been rejected.' +
+                        (String.isNotBlank(comment) ? ' Reason: ' + comment : '');
+                } else {
+                    notifTitle = 'PFE Subject Modification Requested';
+                    notifBody = 'Your PFE subject proposal "' + existing.Name + '" requires modifications.' +
+                        (String.isNotBlank(comment) ? ' Comment: ' + comment : '');
+                }
+                String targetRoute = isStudentProposal
+                    ? '/plateformePfevforcesite/student-pfe?recordId=' + existing.Id
+                    : '/plateformePfevforcesite/my-pfe-subjects?recordId=' + existing.Id;
+
                 Notification__c notif = new Notification__c(
                     Destinataire__c = recipientUserId,
-                    Titre__c = 'Proposal Decision: ' + decision,
-                    Message__c = 'Your PFE subject "' + existing.Name + '" has been marked as ' + decision +
-                        (String.isNotBlank(comment) ? ' — ' + comment : '.'),
+                    Titre__c = notifTitle,
+                    Message__c = notifBody,
                     Date_Notification__c = System.now(),
                     Lu__c = false,
-                    Lien_Record__c = existing.Id
+                    Type_Notification__c = 'Sujet',
+                    Lien_Record__c = targetRoute
                 );
                 reader.insertNotification(notif);
-                sendCustomDecisionNotification(
-                    recipientUserId,
-                    existing.Id,
-                    'Proposal Decision: ' + decision,
-                    'Your PFE subject "' + existing.Name + '" has been marked as ' + decision +
-                        (String.isNotBlank(comment) ? ' — ' + comment : '.')
-                );
             }
-        }
-    }
-
-    private static void sendCustomDecisionNotification(Id recipientUserId, Id targetRecordId, String title, String body) {
-        try {
-            List<CustomNotificationType> types = [
-                SELECT Id
-                FROM CustomNotificationType
-                WHERE DeveloperName = 'PFE_Subject_Decision'
-                LIMIT 1
-            ];
-            if (types.isEmpty()) {
-                return;
-            }
-            Messaging.CustomNotification cn = new Messaging.CustomNotification();
-            cn.setNotificationTypeId(types[0].Id);
-            cn.setTitle(title);
-            cn.setBody(body);
-            cn.setTargetId(targetRecordId);
-            cn.send(new Set<String>{ String.valueOf(recipientUserId) });
-        } catch (Exception ex) {
-            System.debug(LoggingLevel.WARN, 'CustomNotification send skipped: ' + ex.getMessage());
         }
     }
 

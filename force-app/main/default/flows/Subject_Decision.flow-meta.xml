@@ -1,146 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <actionCalls>
-        <name>Send_Notification_Accept</name>
-        <label>Send Notification - Accept</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>customNotificationAction</actionName>
-        <actionType>customNotificationAction</actionType>
-        <connector>
-            <targetReference>END_ELEMENT_2</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>customNotifTypeId</name>
-            <value>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-                <stringValue>0MLg7000001GsNFGA0</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientIds</name>
-            <value>
-                <elementReference>Recipient_User_IDs</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>title</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>PFE Subject Proposal Accepted</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>body</name>
-            <value>
-                <elementReference>Acceptance_Notification_Body</elementReference>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>targetId</name>
-            <value>
-                <elementReference>Get_Sujet_PFE.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
-        <name>Send_Notification_Reject</name>
-        <label>Send Notification - Reject</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>customNotificationAction</actionName>
-        <actionType>customNotificationAction</actionType>
-        <connector>
-            <targetReference>END_ELEMENT_4</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>customNotifTypeId</name>
-            <value>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-                <stringValue>0MLg7000001GsNFGA0</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientIds</name>
-            <value>
-                <elementReference>Recipient_User_IDs</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>title</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>PFE Subject Proposal Rejected</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>body</name>
-            <value>
-                <elementReference>Rejection_Notification_Body</elementReference>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>targetId</name>
-            <value>
-                <elementReference>Get_Sujet_PFE.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
-    <actionCalls>
-        <name>Send_Notification_Request_Modification</name>
-        <label>Send Notification - Request Modification</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>customNotificationAction</actionName>
-        <actionType>customNotificationAction</actionType>
-        <connector>
-            <targetReference>END_ELEMENT_3</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>customNotifTypeId</name>
-            <value>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-                <stringValue>0MLg7000001GsNFGA0</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientIds</name>
-            <value>
-                <elementReference>Recipient_User_IDs</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>title</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>PFE Subject Proposal – Modification Requested</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>body</name>
-            <value>
-                <elementReference>Rejection_Notification_Body_Modification</elementReference>
-                <inputConfiguratorMode>Resource</inputConfiguratorMode>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>targetId</name>
-            <value>
-                <elementReference>Get_Sujet_PFE.Id</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
@@ -270,24 +129,29 @@
         <name>Acceptance_Notification_Body</name>
         <dataType>String</dataType>
         <expression>&quot;Your PFE subject proposal has been accepted. &quot; &amp;
-BLANKVALUE({!Get_Sujet_PFE.Commentaire_responsable__c}, &quot;&quot;)</expression>
+BLANKVALUE({!Decision_Comment}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Rejection_Notification_Body</name>
         <dataType>String</dataType>
         <expression>&quot;Your PFE subject proposal has been rejected. Reason: &quot; &amp;
-{!Get_Sujet_PFE.Commentaire_responsable__c}</expression>
+BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Rejection_Notification_Body_Modification</name>
         <dataType>String</dataType>
-        <expression>&quot;Your PFE subject proposal requires your attention. Comment: &quot; &amp;
-{!Get_Sujet_PFE.Commentaire_responsable__c}</expression>
+        <expression>&quot;Your PFE subject proposal requires modifications. Comment: &quot; &amp;
+BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Student_User_ID</name>
         <dataType>String</dataType>
-        <expression>BLANKVALUE({!Get_Student_Email.Utilisateur_Salesforce__c}, {!Get_Student_User.Id})</expression>
+        <expression>BLANKVALUE({!Get_Student_Email.Utilisateur_Salesforce__c}, BLANKVALUE({!Get_Student_User.Id}, {!Get_Sujet_PFE.Encadrant__r.Utilisateur_Salesforce__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>Target_Portal_Url</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!Get_Sujet_PFE.Etudiant_proposant__c})), &quot;/plateformePfevforcesite/student-pfe?recordId=&quot; &amp; {!Get_Sujet_PFE.Id}, &quot;/plateformePfevforcesite/my-pfe-subjects?recordId=&quot; &amp; {!Get_Sujet_PFE.Id})</expression>
     </formulas>
     <interviewLabel>Subject Decision {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Subject Decision</label>
@@ -651,7 +515,127 @@ BLANKVALUE({!Get_Sujet_PFE.Commentaire_responsable__c}, &quot;&quot;)</expressio
             <targetReference>Get_Sujet_PFE</targetReference>
         </connector>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
+    <subflows>
+        <name>Send_Notification_Accept</name>
+        <label>Send Notification - Accept</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>END_ELEMENT_2</targetReference>
+        </connector>
+        <flowName>Create_Portal_Notification</flowName>
+        <inputAssignments>
+            <name>notificationMessage</name>
+            <value>
+                <elementReference>Acceptance_Notification_Body</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationTitle</name>
+            <value>
+                <stringValue>PFE Subject Proposal Accepted</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationType</name>
+            <value>
+                <stringValue>Sujet</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recipientUserId</name>
+            <value>
+                <elementReference>Student_User_ID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>targetUrl</name>
+            <value>
+                <elementReference>Target_Portal_Url</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
+        <name>Send_Notification_Reject</name>
+        <label>Send Notification - Reject</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>END_ELEMENT_4</targetReference>
+        </connector>
+        <flowName>Create_Portal_Notification</flowName>
+        <inputAssignments>
+            <name>notificationMessage</name>
+            <value>
+                <elementReference>Rejection_Notification_Body</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationTitle</name>
+            <value>
+                <stringValue>PFE Subject Proposal Rejected</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationType</name>
+            <value>
+                <stringValue>Sujet</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recipientUserId</name>
+            <value>
+                <elementReference>Student_User_ID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>targetUrl</name>
+            <value>
+                <elementReference>Target_Portal_Url</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
+        <name>Send_Notification_Request_Modification</name>
+        <label>Send Notification - Request Modification</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>END_ELEMENT_3</targetReference>
+        </connector>
+        <flowName>Create_Portal_Notification</flowName>
+        <inputAssignments>
+            <name>notificationMessage</name>
+            <value>
+                <elementReference>Rejection_Notification_Body_Modification</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationTitle</name>
+            <value>
+                <stringValue>PFE Subject Modification Requested</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>notificationType</name>
+            <value>
+                <stringValue>Sujet</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recipientUserId</name>
+            <value>
+                <elementReference>Student_User_ID</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>targetUrl</name>
+            <value>
+                <elementReference>Target_Portal_Url</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
     <variables>
         <name>Recipient_User_IDs</name>
         <dataType>String</dataType>

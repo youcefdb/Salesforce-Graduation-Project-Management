@@ -221,6 +221,10 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
+        <flow>Create_Portal_Notification</flow>
+    </flowAccesses>
+    <flowAccesses>
+        <enabled>true</enabled>
         <flow>Proposition_Sujet_PFE_Enseignant</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
