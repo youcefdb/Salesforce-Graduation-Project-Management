@@ -390,7 +390,36 @@ public with sharing class ResponsiblePortalController {
                     Lien_Record__c = existing.Id
                 );
                 reader.insertNotification(notif);
+                sendCustomDecisionNotification(
+                    recipientUserId,
+                    existing.Id,
+                    'Proposal Decision: ' + decision,
+                    'Your PFE subject "' + existing.Name + '" has been marked as ' + decision +
+                        (String.isNotBlank(comment) ? ' — ' + comment : '.')
+                );
             }
+        }
+    }
+
+    private static void sendCustomDecisionNotification(Id recipientUserId, Id targetRecordId, String title, String body) {
+        try {
+            List<CustomNotificationType> types = [
+                SELECT Id
+                FROM CustomNotificationType
+                WHERE DeveloperName = 'PFE_Subject_Decision'
+                LIMIT 1
+            ];
+            if (types.isEmpty()) {
+                return;
+            }
+            Messaging.CustomNotification cn = new Messaging.CustomNotification();
+            cn.setNotificationTypeId(types[0].Id);
+            cn.setTitle(title);
+            cn.setBody(body);
+            cn.setTargetId(targetRecordId);
+            cn.send(new Set<String>{ String.valueOf(recipientUserId) });
+        } catch (Exception ex) {
+            System.debug(LoggingLevel.WARN, 'CustomNotification send skipped: ' + ex.getMessage());
         }
     }
 

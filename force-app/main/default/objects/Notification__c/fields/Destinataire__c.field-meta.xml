@@ -4,8 +4,8 @@
     <deleteConstraint>SetNull</deleteConstraint>
     <label>Destinataire</label>
     <referenceTo>User</referenceTo>
-    <relationshipLabel>Notifications Recues</relationshipLabel>
-    <relationshipName>Notifications_Recues</relationshipName>
+    <relationshipLabel>Portal Notifications</relationshipLabel>
+    <relationshipName>PortalNotifications</relationshipName>
     <required>false</required>
     <trackTrending>false</trackTrending>
     <type>Lookup</type>

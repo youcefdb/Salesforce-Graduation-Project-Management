@@ -38,6 +38,12 @@
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>Get_Sujet_PFE.Id</elementReference>
+            </value>
+        </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
         <offset>0</offset>
     </actionCalls>
@@ -79,6 +85,12 @@
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
             </value>
         </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>Get_Sujet_PFE.Id</elementReference>
+            </value>
+        </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
         <offset>0</offset>
     </actionCalls>
@@ -118,6 +130,12 @@
             <value>
                 <elementReference>Rejection_Notification_Body_Modification</elementReference>
                 <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>targetId</name>
+            <value>
+                <elementReference>Get_Sujet_PFE.Id</elementReference>
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
@@ -269,7 +287,7 @@ BLANKVALUE({!Get_Sujet_PFE.Commentaire_responsable__c}, &quot;&quot;)</expressio
     <formulas>
         <name>Student_User_ID</name>
         <dataType>String</dataType>
-        <expression>{!Get_Student_User.Id}</expression>
+        <expression>BLANKVALUE({!Get_Student_Email.Utilisateur_Salesforce__c}, {!Get_Student_User.Id})</expression>
     </formulas>
     <interviewLabel>Subject Decision {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Subject Decision</label>
