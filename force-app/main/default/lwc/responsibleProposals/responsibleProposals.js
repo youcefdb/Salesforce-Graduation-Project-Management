@@ -4,6 +4,27 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getProposalsAndCatalogue from '@salesforce/apex/ResponsiblePortalController.getProposalsAndCatalogue';
 import submitProposalDecision from '@salesforce/apex/ResponsiblePortalController.submitProposalDecision';
 
+function decodeRichText(value) {
+    if (!value) {
+        return '';
+    }
+    const stripped = String(value)
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(p|div|li|h[1-6])>/gi, ' ')
+        .replace(/<[^>]*>/g, '');
+    return stripped
+        .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&apos;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export default class ResponsibleProposals extends LightningElement {
     wiredResult;
     pageData;
@@ -77,7 +98,15 @@ export default class ResponsibleProposals extends LightningElement {
     }
 
     get catalogueSubjects() {
-        return this.pageData?.catalogueSubjects || [];
+        const items = this.pageData?.catalogueSubjects || [];
+        return items.map((subj) => {
+            const objectives = decodeRichText(subj.objectives);
+            return {
+                ...subj,
+                objectives,
+                hasDetails: Boolean(objectives || subj.technologies)
+            };
+        });
     }
 
     get displayedProposals() {

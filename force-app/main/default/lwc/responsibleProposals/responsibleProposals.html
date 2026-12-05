@@ -81,8 +81,21 @@
                                     <template lwc:if={subj.description}>
                                         <p class="rp-desc">{subj.description}</p>
                                     </template>
-                                    <template lwc:if={subj.technologies}>
-                                        <p class="rp-tech">Technologies: {subj.technologies}</p>
+                                    <template lwc:if={subj.hasDetails}>
+                                        <div class="rp-details">
+                                            <template lwc:if={subj.objectives}>
+                                                <p class="rp-detail-row">
+                                                    <span class="rp-detail-label">Objectives:</span>
+                                                    <span>{subj.objectives}</span>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={subj.technologies}>
+                                                <p class="rp-detail-row">
+                                                    <span class="rp-detail-label">Technologies:</span>
+                                                    <span>{subj.technologies}</span>
+                                                </p>
+                                            </template>
+                                        </div>
                                     </template>
                                 </article>
                             </template>

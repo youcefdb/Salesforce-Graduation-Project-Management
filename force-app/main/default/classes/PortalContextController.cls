@@ -109,6 +109,7 @@ public with sharing class PortalContextController {
                 ctx.allowedPages = new List<String>{
                     'Responsible_Dashboard__c',
                     'Responsible_Proposals__c',
+                    'Responsible_Subjects__c',
                     'My_Supervised_Projects__c',
                     'My_PFE_Subjects__c',
                     'Notifications__c',

@@ -83,6 +83,13 @@ const RESPONSIBLE_NAVIGATION = [
         iconName: 'utility:approval'
     },
     {
+        id: 'responsible-subjects',
+        label: 'Subject Management',
+        pageName: 'Responsible_Subjects__c',
+        slug: 'responsible-subjects',
+        iconName: 'utility:knowledge_base'
+    },
+    {
         id: 'supervised-projects',
         label: 'My Supervised Projects',
         pageName: 'My_Supervised_Projects__c',
@@ -134,6 +141,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
     responsible: [
         'Responsible_Dashboard__c',
         'Responsible_Proposals__c',
+        'Responsible_Subjects__c',
         'My_Supervised_Projects__c',
         'My_PFE_Subjects__c',
         'Notifications__c',
@@ -155,6 +163,7 @@ const SLUG_TO_PAGE_NAME = [
     { slug: '/student-profile', pageName: 'Student_Profile__c' },
     { slug: '/responsible-dashboard', pageName: 'Responsible_Dashboard__c' },
     { slug: '/responsible-proposals', pageName: 'Responsible_Proposals__c' },
+    { slug: '/responsible-subjects', pageName: 'Responsible_Subjects__c' },
     { slug: '/teacher-dashboard', pageName: 'Teacher_Dashboard__c' }
 ];
 

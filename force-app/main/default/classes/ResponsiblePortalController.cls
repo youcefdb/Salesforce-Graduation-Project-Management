@@ -36,6 +36,7 @@ public with sharing class ResponsiblePortalController {
         @AuraEnabled public Id id;
         @AuraEnabled public String title;
         @AuraEnabled public String description;
+        @AuraEnabled public String objectives;
         @AuraEnabled public String technologies;
         @AuraEnabled public String specialtyName;
         @AuraEnabled public String proposerName;
@@ -53,6 +54,7 @@ public with sharing class ResponsiblePortalController {
         @AuraEnabled public Id id;
         @AuraEnabled public String title;
         @AuraEnabled public String description;
+        @AuraEnabled public String objectives;
         @AuraEnabled public String technologies;
         @AuraEnabled public String specialty;
         @AuraEnabled public String supervisorName;
@@ -146,7 +148,7 @@ public with sharing class ResponsiblePortalController {
 
         public List<Sujet_PFE__c> queryCatalogue(Integer rowLimit) {
             return Database.queryWithBinds(
-                'SELECT Id, Name, Description__c, Technologies_utilisees__c, ' +
+                'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, Technologies_utilisees__c, ' +
                 'Specialite__c, Statut__c, Type_de_proposition__c, Date_de_proposition__c, ' +
                 'Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c ' +
                 'FROM Sujet_PFE__c ' +
@@ -457,6 +459,7 @@ public with sharing class ResponsiblePortalController {
         item.id = s.Id;
         item.title = s.Name;
         item.description = s.isSet('Description__c') ? s.Description__c : null;
+        item.objectives = s.isSet('Objectifs_du_sujet__c') ? s.Objectifs_du_sujet__c : null;
         item.technologies = s.isSet('Technologies_utilisees__c') ? s.Technologies_utilisees__c : null;
         item.specialty = s.isSet('Specialite__c') ? s.Specialite__c : null;
         item.status = s.isSet('Statut__c') ? s.Statut__c : null;

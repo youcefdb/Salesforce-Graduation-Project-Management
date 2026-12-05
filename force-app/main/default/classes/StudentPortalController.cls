@@ -26,6 +26,7 @@ public with sharing class StudentPortalController {
         @AuraEnabled public Id id;
         @AuraEnabled public String title;
         @AuraEnabled public String description;
+        @AuraEnabled public String objectives;
         @AuraEnabled public String technologies;
         @AuraEnabled public String specialty;
         @AuraEnabled public String supervisorName;
@@ -109,7 +110,7 @@ public with sharing class StudentPortalController {
         public List<Sujet_PFE__c> findAvailableSubjects() {
             return [
                 SELECT
-                    Id, Name, Description__c, Technologies_utilisees__c, Specialite__c, Statut__c,
+                    Id, Name, Description__c, Objectifs_du_sujet__c, Technologies_utilisees__c, Specialite__c, Statut__c,
                     Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c
                 FROM Sujet_PFE__c
                 WHERE Statut__c = 'Disponible'
@@ -272,6 +273,7 @@ public with sharing class StudentPortalController {
                 item.id = subj.Id;
                 item.title = subj.Name;
                 item.description = subj.isSet('Description__c') ? subj.Description__c : null;
+                item.objectives = subj.isSet('Objectifs_du_sujet__c') ? subj.Objectifs_du_sujet__c : null;
                 item.technologies = subj.isSet('Technologies_utilisees__c') ? subj.Technologies_utilisees__c : null;
                 item.specialty = subj.isSet('Specialite__c') ? subj.Specialite__c : null;
                 item.status = subj.isSet('Statut__c') ? subj.Statut__c : null;

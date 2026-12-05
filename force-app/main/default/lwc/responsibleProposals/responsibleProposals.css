@@ -68,6 +68,28 @@
     color: var(--mp-text-secondary);
 }
 
+.rp-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mp-border);
+}
+
+.rp-detail-row {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--mp-text-secondary);
+}
+
+.rp-detail-label {
+    font-weight: 600;
+    color: var(--mp-text-main);
+    margin-right: 4px;
+}
+
 .rp-actions {
     display: flex;
     align-items: center;

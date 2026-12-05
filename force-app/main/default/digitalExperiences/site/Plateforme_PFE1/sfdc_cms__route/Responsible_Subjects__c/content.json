@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Subject Management",
+  "contentBody" : {
+    "activeViewId" : "responsibleSubjects",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-responsible-subjects",
+    "urlPrefix" : "responsible-subjects"
+  },
+  "urlName" : "responsible-subjects"
+}

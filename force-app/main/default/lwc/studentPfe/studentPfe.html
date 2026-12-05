@@ -118,6 +118,22 @@
                                         <template lwc:if={subj.description}>
                                             <p class="sp-desc">{subj.description}</p>
                                         </template>
+                                        <template lwc:if={subj.hasDetails}>
+                                            <div class="sp-details">
+                                                <template lwc:if={subj.objectives}>
+                                                    <p class="sp-detail-row">
+                                                        <span class="sp-detail-label">Objectives:</span>
+                                                        <span>{subj.objectives}</span>
+                                                    </p>
+                                                </template>
+                                                <template lwc:if={subj.technologies}>
+                                                    <p class="sp-detail-row">
+                                                        <span class="sp-detail-label">Technologies:</span>
+                                                        <span>{subj.technologies}</span>
+                                                    </p>
+                                                </template>
+                                            </div>
+                                        </template>
                                     </div>
                                 </template>
                             </div>

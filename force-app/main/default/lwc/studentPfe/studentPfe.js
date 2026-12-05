@@ -1,6 +1,27 @@
 import { LightningElement, wire } from 'lwc';
 import getStudentPfeData from '@salesforce/apex/StudentPortalController.getStudentPfeData';
 
+function decodeRichText(value) {
+    if (!value) {
+        return '';
+    }
+    const stripped = String(value)
+        .replace(/<br\s*\/?>/gi, ' ')
+        .replace(/<\/(p|div|li|h[1-6])>/gi, ' ')
+        .replace(/<[^>]*>/g, '');
+    return stripped
+        .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&apos;/gi, "'")
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 export default class StudentPfe extends LightningElement {
     pfeData;
     errorMessage = '';
@@ -35,7 +56,15 @@ export default class StudentPfe extends LightningElement {
     }
 
     get availableSubjects() {
-        return this.pfeData?.availableSubjects || [];
+        const items = this.pfeData?.availableSubjects || [];
+        return items.map((subj) => {
+            const objectives = decodeRichText(subj.objectives);
+            return {
+                ...subj,
+                objectives,
+                hasDetails: Boolean(objectives || subj.technologies)
+            };
+        });
     }
 
     get hasAvailableSubjects() {

@@ -143,6 +143,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Sujet_PFE__c.Objectifs_du_sujet__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Sujet_PFE__c.Specialite__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -181,10 +186,6 @@
         <field>proposition_sujet__c.Technologies__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <flowAccesses>
-        <enabled>true</enabled>
-        <flow>Proposition_Sujet_PFE_Etudiant</flow>
-    </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Student Access</label>
     <objectPermissions>
