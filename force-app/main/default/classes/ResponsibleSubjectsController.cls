@@ -8,6 +8,7 @@ public with sharing class ResponsibleSubjectsController {
     private static final String STATUS_RESERVE = 'Réservé';
     private static final String STATUS_AFFECTE = 'Affecté';
     private static final String STATUS_ARCHIVE = 'Archivé';
+    private static final String STATUS_REFUSE = 'Refusé';
     private static final String DECISION_REFUSE = resolveRefusedDecisionValue();
     private static final Integer QUERY_LIMIT = 200;
 
@@ -103,7 +104,7 @@ public with sharing class ResponsibleSubjectsController {
             );
         }
 
-        public List<Sujet_PFE__c> queryTrackSubjects(String studentTrack, Integer rowLimit) {
+        public List<Sujet_PFE__c> queryTrackSubjects(Id teacherId, String studentTrack, Integer rowLimit) {
             return Database.queryWithBinds(
                 'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, Probl_matique_du_sujet__c, ' +
                 'Technologies_utilisees__c, Specialite__c, Statut__c, Type_de_proposition__c, ' +
@@ -113,9 +114,17 @@ public with sharing class ResponsibleSubjectsController {
                 'Commentaire_responsable__c ' +
                 'FROM Sujet_PFE__c ' +
                 'WHERE (Etudiant_proposant__c = null OR Etudiant_proposant__r.Type_Etudiant__c = :studentTrack) ' +
+                'AND Statut__c != :statusRefuse ' +
+                'AND (Statut__c != :statusArchive OR Encadrant__c = :teacherId) ' +
                 'ORDER BY CreatedDate DESC ' +
                 'LIMIT :rowLimit',
-                new Map<String, Object>{ 'studentTrack' => studentTrack, 'rowLimit' => rowLimit },
+                new Map<String, Object>{
+                    'teacherId' => teacherId,
+                    'studentTrack' => studentTrack,
+                    'statusArchive' => STATUS_ARCHIVE,
+                    'statusRefuse' => STATUS_REFUSE,
+                    'rowLimit' => rowLimit
+                },
                 AccessLevel.SYSTEM_MODE
             );
         }
@@ -196,7 +205,11 @@ public with sharing class ResponsibleSubjectsController {
         }
 
         PrivilegedSubjectAccess access = new PrivilegedSubjectAccess();
-        List<Sujet_PFE__c> rawSubjects = access.queryTrackSubjects(ctx.allowedStudentTrack, QUERY_LIMIT);
+        List<Sujet_PFE__c> rawSubjects = access.queryTrackSubjects(
+            ctx.teacher.Id,
+            ctx.allowedStudentTrack,
+            QUERY_LIMIT
+        );
         List<Sujet_PFE__c> readableSubjects = (List<Sujet_PFE__c>) Security.stripInaccessible(
             AccessType.READABLE,
             rawSubjects
@@ -212,7 +225,7 @@ public with sharing class ResponsibleSubjectsController {
         String normalizedTeacherId = String.isNotBlank(teacherIdFilter) ? teacherIdFilter.trim() : null;
 
         for (Sujet_PFE__c s : readableSubjects) {
-            SubjectItem item = mapSubject(s);
+            SubjectItem item = mapSubject(s, ctx.teacher.Id);
 
             dto.totalCount++;
             if (item.status == STATUS_DISPONIBLE) {
@@ -290,7 +303,7 @@ public with sharing class ResponsibleSubjectsController {
             AccessType.READABLE,
             access.findSubjectById(subject.Id)
         ).getRecords();
-        return mapSubject(refreshed[0]);
+        return mapSubject(refreshed[0], ctx.teacher.Id);
     }
 
     @AuraEnabled
@@ -411,6 +424,11 @@ public with sharing class ResponsibleSubjectsController {
         }
 
         Sujet_PFE__c subject = found[0];
+        if (subject.Encadrant__c != ctx.teacher.Id) {
+            throw new AuraHandledException(
+                'Access denied: You can only manage PFE subjects that you own.'
+            );
+        }
         if (subject.Etudiant_proposant__c != null) {
             Etudiant__c student = (Etudiant__c) subject.getSObject('Etudiant_proposant__r');
             String track = student != null ? student.Type_Etudiant__c : null;
@@ -423,7 +441,7 @@ public with sharing class ResponsibleSubjectsController {
         return subject;
     }
 
-    private static SubjectItem mapSubject(Sujet_PFE__c s) {
+    private static SubjectItem mapSubject(Sujet_PFE__c s, Id currentTeacherId) {
         SubjectItem item = new SubjectItem();
         item.id = s.Id;
         item.title = s.Name;
@@ -457,13 +475,14 @@ public with sharing class ResponsibleSubjectsController {
             item.studentTrack = stu.isSet('Type_Etudiant__c') ? stu.Type_Etudiant__c : null;
         }
 
+        Boolean isOwner = (item.teacherId != null && item.teacherId == currentTeacherId);
         Boolean isArch = (item.status == STATUS_ARCHIVE);
         Boolean isLocked = (item.status == STATUS_RESERVE || item.status == STATUS_AFFECTE);
         item.isArchived = isArch;
-        item.canEdit = !isArch && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
-        item.canArchive = !isArch && !isLocked && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
-        item.canRestore = isArch && item.responsibleDecision != DECISION_REFUSE && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
-        item.canDelete = !isLocked && Schema.sObjectType.Sujet_PFE__c.isDeletable();
+        item.canEdit = isOwner && !isArch && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
+        item.canArchive = isOwner && !isArch && !isLocked && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
+        item.canRestore = isOwner && isArch && item.responsibleDecision != DECISION_REFUSE && Schema.sObjectType.Sujet_PFE__c.isUpdateable();
+        item.canDelete = isOwner && !isLocked && Schema.sObjectType.Sujet_PFE__c.isDeletable();
         return item;
     }
 

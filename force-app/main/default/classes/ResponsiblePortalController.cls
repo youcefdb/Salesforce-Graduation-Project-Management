@@ -115,7 +115,10 @@ public with sharing class ResponsiblePortalController {
         }
 
         public Integer countCatalogueSubjects() {
-            return Database.countQuery('SELECT COUNT() FROM Sujet_PFE__c', AccessLevel.SYSTEM_MODE);
+            return Database.countQuery(
+                'SELECT COUNT() FROM Sujet_PFE__c WHERE Statut__c != \'Archivé\'',
+                AccessLevel.SYSTEM_MODE
+            );
         }
 
         public Integer countUnreadNotifications(Id userId) {
@@ -152,6 +155,7 @@ public with sharing class ResponsiblePortalController {
                 'Specialite__c, Statut__c, Type_de_proposition__c, Date_de_proposition__c, ' +
                 'Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c ' +
                 'FROM Sujet_PFE__c ' +
+                'WHERE Statut__c != \'Archivé\' ' +
                 'ORDER BY CreatedDate DESC ' +
                 'LIMIT :rowLimit',
                 new Map<String, Object>{ 'rowLimit' => rowLimit },

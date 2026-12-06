@@ -1,7 +1,18 @@
 public with sharing class MyPFESubjectsController {
+    private static final String STATUS_DISPONIBLE = 'Disponible';
     private static final String STATUS_ARCHIVE = 'Archivé';
     private static final String STATUS_RESERVE = 'Réservé';
     private static final String STATUS_AFFECTE = 'Affecté';
+    private static final String DECISION_REFUSE = resolveRefusedDecisionValue();
+
+    private static String resolveRefusedDecisionValue() {
+        for (Schema.PicklistEntry entry : Sujet_PFE__c.D_cision_responsable__c.getDescribe().getPicklistValues()) {
+            if (entry.isActive() && entry.getValue() != null && entry.getValue().toLowerCase().startsWith('refus')) {
+                return entry.getValue();
+            }
+        }
+        return 'Refusé';
+    }
 
     @AuraEnabled(cacheable=true)
     public static List<Sujet_PFE__c> getMySubjects() {
@@ -31,6 +42,42 @@ public with sharing class MyPFESubjectsController {
             WHERE Encadrant__c = :teacherId
             AND (Statut__c = null OR Statut__c != :STATUS_ARCHIVE)
             ORDER BY CreatedDate DESC
+        ];
+
+        return (List<Sujet_PFE__c>) Security.stripInaccessible(
+            AccessType.READABLE,
+            subjects
+        ).getRecords();
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<Sujet_PFE__c> getArchivedSubjects() {
+        if (
+            !Schema.sObjectType.Enseignant__c.isAccessible() ||
+            !Schema.sObjectType.Sujet_PFE__c.isAccessible()
+        ) {
+            return new List<Sujet_PFE__c>();
+        }
+
+        Id teacherId = getCurrentTeacherId();
+        if (teacherId == null) {
+            return new List<Sujet_PFE__c>();
+        }
+
+        List<Sujet_PFE__c> subjects = [
+            SELECT Id,
+                   Name,
+                   Description__c,
+                   Specialite__c,
+                   Objectifs_du_sujet__c,
+                   Technologies_utilisees__c,
+                   Date_de_proposition__c,
+                   Encadrant__c,
+                   Statut__c
+            FROM Sujet_PFE__c
+            WHERE Encadrant__c = :teacherId
+            AND Statut__c = :STATUS_ARCHIVE
+            ORDER BY LastModifiedDate DESC
         ];
 
         return (List<Sujet_PFE__c>) Security.stripInaccessible(
@@ -106,6 +153,28 @@ public with sharing class MyPFESubjectsController {
         }
 
         update new Sujet_PFE__c(Id = subject.Id, Statut__c = STATUS_ARCHIVE);
+    }
+
+    @AuraEnabled
+    public static void unarchiveMySubject(Id subjectId) {
+        if (!Schema.sObjectType.Sujet_PFE__c.isUpdateable()) {
+            throw new AuraHandledException('You do not have permission to restore PFE subjects.');
+        }
+
+        Id teacherId = getCurrentTeacherId();
+        if (teacherId == null) {
+            throw new AuraHandledException('No Teacher record is associated with your account.');
+        }
+
+        Sujet_PFE__c subject = getOwnedSubject(subjectId, teacherId);
+        if (subject.Statut__c != STATUS_ARCHIVE) {
+            throw new AuraHandledException('Only archived subjects can be restored.');
+        }
+        if (subject.D_cision_responsable__c == DECISION_REFUSE) {
+            throw new AuraHandledException('Rejected subjects cannot be restored to Disponible.');
+        }
+
+        update new Sujet_PFE__c(Id = subject.Id, Statut__c = STATUS_DISPONIBLE);
     }
 
     @AuraEnabled
@@ -189,6 +258,7 @@ public with sharing class MyPFESubjectsController {
             SELECT Id,
                    Name,
                    Statut__c,
+                   D_cision_responsable__c,
                    Description__c,
                    Objectifs_du_sujet__c,
                    Technologies_utilisees__c

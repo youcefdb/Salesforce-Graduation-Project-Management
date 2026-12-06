@@ -21,17 +21,42 @@ private class StudentPortalControllerTest {
             Grade__c = 'MCA',
             Date_Recrutement__c = Date.today().addYears(-4)
         );
-        insert ens;
-
-        insert new Sujet_PFE__c(
-            Name = 'Available PFE Topic',
-            Description__c = 'Cloud security',
-            Type_de_proposition__c = 'Étudiant',
-            Etudiant_proposant__c = student.Id,
-            Encadrant__c = ens.Id,
-            Date_de_proposition__c = Date.today(),
-            Statut__c = 'Disponible'
+        Enseignant__c ens2 = new Enseignant__c(
+            Nom__c = 'Responsible',
+            Prenom__c = 'Nadia',
+            Matricule__c = 'TCH-6002',
+            Grade__c = 'Professeur',
+            Date_Recrutement__c = Date.today().addYears(-6)
         );
+        insert new List<Enseignant__c>{ ens, ens2 };
+
+        insert new List<Sujet_PFE__c>{
+            new Sujet_PFE__c(
+                Name = 'Available PFE Topic',
+                Description__c = 'Cloud security',
+                Type_de_proposition__c = 'Étudiant',
+                Etudiant_proposant__c = student.Id,
+                Encadrant__c = ens.Id,
+                Date_de_proposition__c = Date.today(),
+                Statut__c = 'Disponible'
+            ),
+            new Sujet_PFE__c(
+                Name = 'Second Active Topic',
+                Description__c = 'AI analytics',
+                Type_de_proposition__c = 'Enseignant',
+                Encadrant__c = ens2.Id,
+                Date_de_proposition__c = Date.today(),
+                Statut__c = 'Disponible'
+            ),
+            new Sujet_PFE__c(
+                Name = 'Archived Hidden Topic',
+                Description__c = 'Archived',
+                Type_de_proposition__c = 'Enseignant',
+                Encadrant__c = ens2.Id,
+                Date_de_proposition__c = Date.today(),
+                Statut__c = 'Archivé'
+            )
+        };
 
         Groupe_PFE__c grp = new Groupe_PFE__c(Chef_equipe__c = student.Id);
         insert grp;
@@ -49,8 +74,8 @@ private class StudentPortalControllerTest {
 
         System.assertEquals('Lina Mansouri', dash.studentName);
         System.assertEquals('Ingenieur', dash.studentType);
-        System.assertEquals(1, dash.availableSubjectsCount);
-        System.assertEquals(1, pfe.availableSubjects.size());
+        System.assertEquals(2, dash.availableSubjectsCount);
+        System.assertEquals(2, pfe.availableSubjects.size());
         System.assertEquals(true, pfe.hasActivePfe);
     }
 }

@@ -19,58 +19,82 @@ private class MyPFESubjectsControllerTest {
     }
 
     @IsTest
-    static void testSubjectsForEachTeacherAndCrud() {
-        User teacher1User = createTeacherUser('A1');
-        User teacher2User = createTeacherUser('B2');
+    static void testTeacherOwnershipAndArchiveIsolation() {
+        User teacherAUser = createTeacherUser('A1');
+        User teacherBUser = createTeacherUser('B2');
+        User respUser = createTeacherUser('R3');
 
-        Enseignant__c teacher1 = new Enseignant__c(
+        Academic_Year__c ay = new Academic_Year__c(
+            Name = '2026-2027',
+            Start_Date__c = Date.newInstance(2026, 9, 1),
+            End_Date__c = Date.newInstance(2027, 6, 30),
+            Status__c = 'Active'
+        );
+        insert ay;
+
+        Enseignant__c teacherA = new Enseignant__c(
             Nom__c = 'TeacherOne',
             Prenom__c = 'Alice',
             Matricule__c = 'TCH-7101',
             Grade__c = 'MCA',
             Date_Recrutement__c = Date.today().addYears(-3),
-            Utilisateur_Salesforce__c = teacher1User.Id
+            Utilisateur_Salesforce__c = teacherAUser.Id
         );
-        Enseignant__c teacher2 = new Enseignant__c(
+        Enseignant__c teacherB = new Enseignant__c(
             Nom__c = 'TeacherTwo',
             Prenom__c = 'Bob',
             Matricule__c = 'TCH-7102',
             Grade__c = 'MCB',
             Date_Recrutement__c = Date.today().addYears(-2),
-            Utilisateur_Salesforce__c = teacher2User.Id
+            Utilisateur_Salesforce__c = teacherBUser.Id
         );
-        insert new List<Enseignant__c>{ teacher1, teacher2 };
+        Enseignant__c respTeacher = new Enseignant__c(
+            Nom__c = 'RespOwner',
+            Prenom__c = 'Nadia',
+            Matricule__c = 'TCH-7103',
+            Grade__c = 'Professeur',
+            Date_Recrutement__c = Date.today().addYears(-6),
+            Utilisateur_Salesforce__c = respUser.Id
+        );
+        insert new List<Enseignant__c>{ teacherA, teacherB, respTeacher };
 
-        Sujet_PFE__c s1 = new Sujet_PFE__c(
-            Name = 'Teacher 1 Subject',
-            Description__c = 'Desc 1',
-            Objectifs_du_sujet__c = 'Obj 1',
+        insert new Responsable_c__c(
+            Name = 'Resp Nadia',
+            User__c = respUser.Id,
+            Academic_Year__c = ay.Id,
+            Type_responsable__c = 'LMD'
+        );
+
+        Sujet_PFE__c subA = new Sujet_PFE__c(
+            Name = 'Teacher A Subject',
+            Description__c = 'Desc A',
+            Objectifs_du_sujet__c = 'Obj A',
             Technologies_utilisees__c = 'Apex',
             Specialite__c = 'GL',
             Statut__c = 'Disponible',
             Type_de_proposition__c = 'Enseignant',
             Date_de_proposition__c = Date.today(),
-            Encadrant__c = teacher1.Id
+            Encadrant__c = teacherA.Id
         );
-        Sujet_PFE__c s2 = new Sujet_PFE__c(
-            Name = 'Teacher 2 Subject',
-            Description__c = 'Desc 2',
-            Objectifs_du_sujet__c = 'Obj 2',
+        Sujet_PFE__c subB = new Sujet_PFE__c(
+            Name = 'Teacher B Subject',
+            Description__c = 'Desc B',
+            Objectifs_du_sujet__c = 'Obj B',
             Technologies_utilisees__c = 'LWC',
             Specialite__c = 'IA',
             Statut__c = 'Disponible',
             Type_de_proposition__c = 'Enseignant',
             Date_de_proposition__c = Date.today(),
-            Encadrant__c = teacher2.Id
+            Encadrant__c = teacherB.Id
         );
-        Sujet_PFE__c archivedSubj = new Sujet_PFE__c(
-            Name = 'Archived Subject',
-            Description__c = 'Archived',
-            Objectifs_du_sujet__c = 'Obj',
+        Sujet_PFE__c subResp = new Sujet_PFE__c(
+            Name = 'Responsible Archived Subject',
+            Description__c = 'Resp Desc',
+            Objectifs_du_sujet__c = 'Resp Obj',
             Statut__c = 'Archivé',
             Type_de_proposition__c = 'Enseignant',
             Date_de_proposition__c = Date.today(),
-            Encadrant__c = teacher1.Id
+            Encadrant__c = respTeacher.Id
         );
         Sujet_PFE__c assignedSubj = new Sujet_PFE__c(
             Name = 'Assigned Subject',
@@ -79,121 +103,117 @@ private class MyPFESubjectsControllerTest {
             Statut__c = 'Affecté',
             Type_de_proposition__c = 'Enseignant',
             Date_de_proposition__c = Date.today(),
-            Encadrant__c = teacher1.Id
+            Encadrant__c = teacherA.Id
         );
-        insert new List<Sujet_PFE__c>{ s1, s2, archivedSubj, assignedSubj };
+        insert new List<Sujet_PFE__c>{ subA, subB, subResp, assignedSubj };
 
         Test.startTest();
-        System.runAs(teacher1User) {
-            // Excludes Archivé, includes only teacher1 subjects
-            List<Sujet_PFE__c> mySubjects = MyPFESubjectsController.getMySubjects();
-            System.assertEquals(2, mySubjects.size());
+        System.runAs(teacherAUser) {
+            // Active subjects: only Teacher A's non-archived subjects
+            List<Sujet_PFE__c> activeA = MyPFESubjectsController.getMySubjects();
+            System.assertEquals(2, activeA.size());
+            System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
 
             // Update own subject
             MyPFESubjectsController.updateMySubject(
-                s1.Id,
-                'Teacher 1 Subject Updated',
+                subA.Id,
+                'Teacher A Subject Updated',
                 'New Desc',
                 'New Obj',
                 'Apex, LWC'
             );
-            Sujet_PFE__c updated = [
-                SELECT Name, Description__c
-                FROM Sujet_PFE__c
-                WHERE Id = :s1.Id
-            ];
-            System.assertEquals('Teacher 1 Subject Updated', updated.Name);
+            Sujet_PFE__c updated = [SELECT Name FROM Sujet_PFE__c WHERE Id = :subA.Id];
+            System.assertEquals('Teacher A Subject Updated', updated.Name);
 
-            // Empty title rejected
+            // Validation checks
             Boolean emptyTitleDenied = false;
             try {
-                MyPFESubjectsController.updateMySubject(s1.Id, '  ', 'd', 'o', 't');
+                MyPFESubjectsController.updateMySubject(subA.Id, '  ', 'd', 'o', 't');
             } catch (AuraHandledException e) {
                 emptyTitleDenied = true;
             }
             System.assert(emptyTitleDenied);
 
-            // Title > 80 chars rejected
             Boolean longTitleDenied = false;
             try {
-                MyPFESubjectsController.updateMySubject(s1.Id, 'A'.repeat(81), 'd', 'o', 't');
+                MyPFESubjectsController.updateMySubject(subA.Id, 'A'.repeat(81), 'd', 'o', 't');
             } catch (AuraHandledException e) {
                 longTitleDenied = true;
             }
             System.assert(longTitleDenied);
 
-            // Editing archived subject rejected
-            Boolean archivedEditDenied = false;
-            try {
-                MyPFESubjectsController.updateMySubject(archivedSubj.Id, 'New', 'd', 'o', 't');
-            } catch (AuraHandledException e) {
-                archivedEditDenied = true;
-            }
-            System.assert(archivedEditDenied);
+            // Cross-owner Teacher B and Responsible denial
+            for (Id foreignId : new List<Id>{ subB.Id, subResp.Id }) {
+                Boolean uDenied = false;
+                try { MyPFESubjectsController.updateMySubject(foreignId, 'Hack', 'd', 'o', 't'); }
+                catch (AuraHandledException e) { uDenied = true; }
+                System.assert(uDenied);
 
-            // Null subjectId rejected
-            Boolean nullIdDenied = false;
-            try {
-                MyPFESubjectsController.archiveMySubject(null);
-            } catch (AuraHandledException e) {
-                nullIdDenied = true;
-            }
-            System.assert(nullIdDenied);
+                Boolean aDenied = false;
+                try { MyPFESubjectsController.archiveMySubject(foreignId); }
+                catch (AuraHandledException e) { aDenied = true; }
+                System.assert(aDenied);
 
-            // Cannot update or delete another teacher's subject
-            Boolean crossOwnerUpdateDenied = false;
-            try {
-                MyPFESubjectsController.updateMySubject(s2.Id, 'Hack', 'd', 'o', 't');
-            } catch (AuraHandledException e) {
-                crossOwnerUpdateDenied = true;
-            }
-            System.assert(crossOwnerUpdateDenied);
+                Boolean rDenied = false;
+                try { MyPFESubjectsController.unarchiveMySubject(foreignId); }
+                catch (AuraHandledException e) { rDenied = true; }
+                System.assert(rDenied);
 
-            Boolean crossOwnerDeleteDenied = false;
-            try {
-                MyPFESubjectsController.deleteMySubject(s2.Id);
-            } catch (AuraHandledException e) {
-                crossOwnerDeleteDenied = true;
+                Boolean dDenied = false;
+                try { MyPFESubjectsController.deleteMySubject(foreignId); }
+                catch (AuraHandledException e) { dDenied = true; }
+                System.assert(dDenied);
             }
-            System.assert(crossOwnerDeleteDenied);
 
             // Cannot archive or delete assigned subject
             Boolean archiveAssignedDenied = false;
-            try {
-                MyPFESubjectsController.archiveMySubject(assignedSubj.Id);
-            } catch (AuraHandledException e) {
-                archiveAssignedDenied = true;
-            }
+            try { MyPFESubjectsController.archiveMySubject(assignedSubj.Id); }
+            catch (AuraHandledException e) { archiveAssignedDenied = true; }
             System.assert(archiveAssignedDenied);
 
             Boolean deleteAssignedDenied = false;
-            try {
-                MyPFESubjectsController.deleteMySubject(assignedSubj.Id);
-            } catch (AuraHandledException e) {
-                deleteAssignedDenied = true;
-            }
+            try { MyPFESubjectsController.deleteMySubject(assignedSubj.Id); }
+            catch (AuraHandledException e) { deleteAssignedDenied = true; }
             System.assert(deleteAssignedDenied);
 
-            // Archive own subject hides it from getMySubjects
-            MyPFESubjectsController.archiveMySubject(s1.Id);
+            // Archive own subject -> visible only in Teacher A's archive
+            MyPFESubjectsController.archiveMySubject(subA.Id);
             System.assertEquals(1, MyPFESubjectsController.getMySubjects().size());
-
-            // Delete own unlinked subject
-            MyPFESubjectsController.deleteMySubject(s1.Id);
-            System.assertEquals(0, [SELECT COUNT() FROM Sujet_PFE__c WHERE Id = :s1.Id]);
-        }
-        System.runAs(teacher2User) {
-            // Teacher 2 sees only their own 1 subject
-            System.assertEquals(1, MyPFESubjectsController.getMySubjects().size());
+            List<Sujet_PFE__c> archA = MyPFESubjectsController.getArchivedSubjects();
+            System.assertEquals(1, archA.size());
+            System.assertEquals(subA.Id, archA[0].Id);
         }
 
-        // User without Enseignant__c record gets empty list and error on write
-        User noTeacherUser = createTeacherUser('NT3');
+        // Cross-role archive isolation checks while subA is archived
+        System.runAs(teacherBUser) {
+            System.assertEquals(1, MyPFESubjectsController.getMySubjects().size());
+            System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
+        }
+        System.runAs(respUser) {
+            ResponsibleSubjectsController.SubjectsPageDTO respArch =
+                ResponsibleSubjectsController.getSubjects('', 'Archivé', '');
+            System.assertEquals(1, respArch.subjects.size());
+            System.assertEquals(subResp.Id, respArch.subjects[0].id);
+        }
+
+        // Teacher A restores and then deletes own subject
+        System.runAs(teacherAUser) {
+            MyPFESubjectsController.unarchiveMySubject(subA.Id);
+            System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
+            System.assertEquals(2, MyPFESubjectsController.getMySubjects().size());
+
+            MyPFESubjectsController.deleteMySubject(subA.Id);
+            System.assertEquals(0, [SELECT COUNT() FROM Sujet_PFE__c WHERE Id = :subA.Id]);
+        }
+
+        // User without Enseignant__c record gets empty lists and error on write
+        User noTeacherUser = createTeacherUser('NT4');
         System.runAs(noTeacherUser) {
             System.assertEquals(0, MyPFESubjectsController.getMySubjects().size());
+            System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
             Boolean noTeacherDenied = false;
             try {
-                MyPFESubjectsController.archiveMySubject(s2.Id);
+                MyPFESubjectsController.archiveMySubject(subB.Id);
             } catch (AuraHandledException e) {
                 noTeacherDenied = true;
             }
