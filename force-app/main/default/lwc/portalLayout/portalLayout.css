@@ -2,7 +2,7 @@
 
 .pl-shell {
     min-height: 100vh;
-    background-color: var(--mp-bg);
+    background: var(--mp-bg-gradient);
     display: flex;
     flex-direction: column;
     overflow-x: clip;
@@ -18,13 +18,15 @@
 .pl-main {
     flex: 1;
     min-width: 0;
-    background-color: var(--mp-bg);
+    display: flex;
+    flex-direction: column;
+    background: var(--mp-bg-gradient);
     overflow-x: clip;
 }
 
 .pl-guest-main {
     min-height: 100vh;
-    background-color: var(--mp-bg);
+    background: var(--mp-bg-gradient);
 }
 
 .pl-loading-main {
@@ -96,7 +98,7 @@
 }
 
 .pl-notice-btn:hover {
-    background-color: #1e3a8a;
+    background-color: var(--mp-primary-hover);
 }
 
 .pl-workspace-card {
@@ -137,8 +139,8 @@
 }
 
 .pl-workspace-option:hover {
-    border-color: var(--mp-primary);
-    box-shadow: 0 6px 18px rgba(23, 37, 84, 0.1);
+    border-color: var(--mp-accent);
+    box-shadow: var(--mp-shadow-md);
     transform: translateY(-1px);
 }
 

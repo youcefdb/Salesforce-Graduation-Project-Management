@@ -9,21 +9,29 @@
 .sp-item {
     border: 1px solid var(--mp-border);
     border-radius: var(--mp-radius-md);
-    padding: 14px 16px;
+    padding: var(--mp-space-4) var(--mp-space-5);
     background-color: var(--mp-bg);
+    transition: border-color var(--mp-transition), box-shadow var(--mp-transition);
+}
+
+.sp-item:hover {
+    border-color: #cbd5e1;
+    box-shadow: var(--mp-shadow-sm);
 }
 
 .sp-item-top {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 12px;
+    align-items: flex-start;
+    gap: var(--mp-space-3);
+    flex-wrap: wrap;
 }
 
 .sp-item-title {
     margin: 0;
-    font-weight: 600;
-    color: var(--mp-text-main);
+    font-size: var(--mp-fs-md);
+    font-weight: 700;
+    color: var(--mp-primary);
 }
 
 .sp-meta,

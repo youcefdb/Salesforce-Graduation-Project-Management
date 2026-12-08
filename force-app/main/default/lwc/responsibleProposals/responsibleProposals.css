@@ -7,10 +7,12 @@
 }
 
 .rp-tab {
+    min-height: 38px;
     background-color: var(--mp-card-bg);
     border: 1px solid var(--mp-border);
     border-radius: var(--mp-radius-sm);
     padding: 8px 14px;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     color: var(--mp-text-secondary);
@@ -18,10 +20,16 @@
     transition: all var(--mp-transition);
 }
 
+.rp-tab:hover:not(.rp-tab-active) {
+    background-color: var(--mp-surface);
+    color: var(--mp-text-main);
+}
+
 .rp-tab-active {
-    background-color: var(--mp-primary);
-    border-color: var(--mp-primary);
+    background: var(--mp-primary-gradient);
+    border-color: transparent;
     color: #ffffff;
+    box-shadow: var(--mp-btn-shadow);
 }
 
 .rp-list {
@@ -97,26 +105,45 @@
 }
 
 .rp-btn-primary {
-    background-color: var(--mp-primary);
+    min-height: 38px;
+    background: var(--mp-primary-gradient);
     color: #ffffff;
-    border: none;
+    border: 1px solid transparent;
     border-radius: var(--mp-radius-sm);
     padding: 8px 16px;
+    font-family: inherit;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     margin-left: 8px;
+    box-shadow: var(--mp-btn-shadow);
+    transition: transform var(--mp-transition), box-shadow var(--mp-transition), background var(--mp-transition);
+}
+
+.rp-btn-primary:hover:not(:disabled) {
+    background: var(--mp-primary-gradient-hover);
+    box-shadow: var(--mp-btn-shadow-hover);
+    transform: translateY(-1px);
 }
 
 .rp-btn-secondary {
-    background-color: var(--mp-bg);
-    color: var(--mp-text-main);
+    min-height: 38px;
+    background-color: var(--mp-card-bg);
+    color: var(--mp-secondary);
     border: 1px solid var(--mp-border);
     border-radius: var(--mp-radius-sm);
     padding: 7px 14px;
+    font-family: inherit;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color var(--mp-transition), border-color var(--mp-transition), color var(--mp-transition);
+}
+
+.rp-btn-secondary:hover:not(:disabled) {
+    background-color: var(--mp-surface);
+    border-color: #cbd5e1;
+    color: var(--mp-text-main);
 }
 
 .rp-state {

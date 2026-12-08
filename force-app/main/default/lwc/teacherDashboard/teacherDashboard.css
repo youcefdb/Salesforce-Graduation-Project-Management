@@ -24,8 +24,8 @@
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    padding: 20px 24px;
-    border-color: #fecaca;
+    padding: var(--mp-space-5) var(--mp-space-6);
+    border-color: var(--mp-error-border);
     background-color: var(--mp-error-soft);
 }
 
@@ -52,11 +52,11 @@
 .td-warning-banner {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--mp-space-3);
     padding: 14px 18px;
     border-radius: var(--mp-radius-md);
     background-color: var(--mp-warning-soft);
-    border: 1px solid #fde68a;
+    border: 1px solid var(--mp-warning-border);
 }
 
 .td-warning-icon {
