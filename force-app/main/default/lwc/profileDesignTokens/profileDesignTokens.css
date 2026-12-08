@@ -97,7 +97,7 @@ a:focus-visible {
 
 /* ── Page Container ── */
 .mp-page {
-    background: var(--mp-bg-gradient);
+    background: transparent;
     min-height: 100%;
     padding: var(--mp-space-8) var(--mp-space-8) 56px;
     box-sizing: border-box;
@@ -121,9 +121,21 @@ a:focus-visible {
     min-width: 0;
 }
 
+.mp-container > .mp-page-header,
+.mp-shell > .mp-page-header,
 .mp-card.mp-page-header {
     padding: var(--mp-space-6);
     background: var(--mp-header-gradient);
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-lg);
+    box-shadow: var(--mp-shadow-sm);
+    transition: box-shadow var(--mp-transition), border-color var(--mp-transition);
+}
+
+.mp-container > .mp-page-header:hover,
+.mp-shell > .mp-page-header:hover,
+.mp-card.mp-page-header:hover {
+    box-shadow: var(--mp-shadow-md);
 }
 
 .mp-page-icon-wrap,
@@ -694,6 +706,8 @@ select:focus,
         gap: var(--mp-space-4);
     }
 
+    .mp-container > .mp-page-header,
+    .mp-shell > .mp-page-header,
     .mp-card.mp-page-header {
         padding: var(--mp-space-4) 18px;
     }

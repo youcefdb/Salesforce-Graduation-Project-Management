@@ -6,6 +6,7 @@
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
+    background: var(--mp-header-gradient);
 }
 
 .sd-btn {

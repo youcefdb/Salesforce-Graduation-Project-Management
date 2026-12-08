@@ -80,7 +80,8 @@
 
 /* ── Welcome Section ── */
 .td-welcome-card {
-    border-top: 4px solid var(--mp-primary);
+    border-top: 4px solid var(--mp-accent);
+    background: var(--mp-header-gradient);
 }
 
 .td-welcome-body {
