@@ -3,6 +3,7 @@ import { refreshApex } from '@salesforce/apex';
 import getMyNotifications from '@salesforce/apex/PortalNotificationController.getMyNotifications';
 import markAsRead from '@salesforce/apex/PortalNotificationController.markAsRead';
 import markAllAsRead from '@salesforce/apex/PortalNotificationController.markAllAsRead';
+import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
 export default class PortalNotifications extends LightningElement {
     wiredResult;
@@ -12,6 +13,23 @@ export default class PortalNotifications extends LightningElement {
     isLoading = true;
     selectedFilter = 'all';
     searchTerm = '';
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh([REFRESH_DOMAIN.NOTIFICATIONS], () => {
+            if (this.wiredResult) {
+                refreshApex(this.wiredResult);
+            }
+        });
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getMyNotifications)
     wiredNotifications(result) {
@@ -29,6 +47,10 @@ export default class PortalNotifications extends LightningElement {
                 error?.message ||
                 'Unable to load notifications.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 
@@ -110,6 +132,7 @@ export default class PortalNotifications extends LightningElement {
         try {
             await markAsRead({ notificationId: id });
             await refreshApex(this.wiredResult);
+            publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
         } catch (err) {
             this.errorMessage = err?.body?.message || 'Unable to update notification.';
         }
@@ -119,6 +142,7 @@ export default class PortalNotifications extends LightningElement {
         try {
             await markAllAsRead();
             await refreshApex(this.wiredResult);
+            publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
         } catch (err) {
             this.errorMessage = err?.body?.message || 'Unable to update notifications.';
         }

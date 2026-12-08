@@ -1,14 +1,45 @@
 import { LightningElement, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
+import { refreshApex } from '@salesforce/apex';
 import getStudentDashboardData from '@salesforce/apex/StudentPortalController.getStudentDashboardData';
+import { REFRESH_DOMAIN, subscribeRefresh } from 'c/portalRefreshBus';
 
 export default class StudentDashboard extends NavigationMixin(LightningElement) {
+    wiredDashboardResult;
     dashboardData;
     errorMessage = '';
     isLoading = true;
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh(
+            [
+                REFRESH_DOMAIN.SUBJECTS,
+                REFRESH_DOMAIN.PROPOSALS,
+                REFRESH_DOMAIN.NOTIFICATIONS,
+                REFRESH_DOMAIN.PROJECTS,
+                REFRESH_DOMAIN.PROFILE
+            ],
+            () => {
+                if (this.wiredDashboardResult) {
+                    refreshApex(this.wiredDashboardResult);
+                }
+            }
+        );
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getStudentDashboardData)
-    wiredDashboard({ data, error }) {
+    wiredDashboard(result) {
+        this.wiredDashboardResult = result;
+        const { data, error } = result;
         if (data) {
             this.dashboardData = data;
             this.errorMessage = '';
@@ -20,6 +51,10 @@ export default class StudentDashboard extends NavigationMixin(LightningElement) 
                 error?.message ||
                 'Unable to load Student Dashboard.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 

@@ -5,6 +5,7 @@ import updateSubject from '@salesforce/apex/ResponsibleSubjectsController.update
 import archiveSubject from '@salesforce/apex/ResponsibleSubjectsController.archiveSubject';
 import restoreSubject from '@salesforce/apex/ResponsibleSubjectsController.restoreSubject';
 import deleteSubject from '@salesforce/apex/ResponsibleSubjectsController.deleteSubject';
+import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
 function decodeRichText(value) {
     if (!value) {
@@ -61,8 +62,19 @@ export default class ResponsibleSubjects extends LightningElement {
         isDanger: false
     };
 
+    unsubscribeRefresh;
+
     connectedCallback() {
+        this.unsubscribeRefresh = subscribeRefresh([REFRESH_DOMAIN.SUBJECTS], () => {
+            this.loadSubjects();
+        });
         this.loadSubjects();
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
     }
 
     async loadSubjects() {
@@ -212,6 +224,7 @@ export default class ResponsibleSubjects extends LightningElement {
             this.isEditModalOpen = false;
             this.showToast('Subject Updated', 'The PFE subject has been updated successfully.', 'success');
             await this.loadSubjects();
+            publishRefresh([REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS]);
         } catch (error) {
             this.modalErrorMessage = this.extractErrorMessage(error, 'Failed to update the subject.');
         } finally {
@@ -295,6 +308,7 @@ export default class ResponsibleSubjects extends LightningElement {
             }
             this.isConfirmModalOpen = false;
             await this.loadSubjects();
+            publishRefresh([REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS]);
         } catch (error) {
             this.modalErrorMessage = this.extractErrorMessage(error, 'Unable to complete the requested action.');
         } finally {

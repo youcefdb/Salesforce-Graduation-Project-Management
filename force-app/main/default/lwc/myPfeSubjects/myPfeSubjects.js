@@ -1,10 +1,11 @@
 import { LightningElement, wire } from 'lwc';
+import { CurrentPageReference } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { refreshApex } from '@salesforce/apex';
 import getMySubjects from '@salesforce/apex/MyPFESubjectsController.getMySubjects';
 import updateMySubject from '@salesforce/apex/MyPFESubjectsController.updateMySubject';
 import archiveMySubject from '@salesforce/apex/MyPFESubjectsController.archiveMySubject';
 import deleteMySubject from '@salesforce/apex/MyPFESubjectsController.deleteMySubject';
+import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
 const CREATE_SUBJECT_FLOW_API_NAME = 'Proposition_Sujet_PFE_Enseignant';
 
@@ -59,18 +60,42 @@ export default class MyPfeSubjects extends LightningElement {
     subjects = [];
     errorMessage = '';
     isLoading = true;
-    wiredSubjectsResult;
+    hasInitializedPageRef = false;
+    unsubscribeRefresh;
 
-    @wire(getMySubjects)
-    wiredSubjects(result) {
-        this.wiredSubjectsResult = result;
-        this.isLoading = false;
-        if (result.data) {
-            this.subjects = result.data;
+    connectedCallback() {
+        this.unsubscribeRefresh = subscribeRefresh([REFRESH_DOMAIN.SUBJECTS], () => {
+            this.loadSubjects();
+        });
+        this.loadSubjects();
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
+
+    @wire(CurrentPageReference)
+    handlePageReferenceChange() {
+        if (!this.hasInitializedPageRef) {
+            this.hasInitializedPageRef = true;
+            return;
+        }
+        this.loadSubjects();
+    }
+
+    async loadSubjects() {
+        this.isLoading = true;
+        try {
+            const data = await getMySubjects();
+            this.subjects = Array.isArray(data) ? data : [];
             this.errorMessage = '';
-        } else if (result.error) {
+        } catch (error) {
             this.subjects = [];
-            this.errorMessage = this.extractErrorMessage(result.error);
+            this.errorMessage = this.extractErrorMessage(error);
+        } finally {
+            this.isLoading = false;
         }
     }
 
@@ -145,7 +170,7 @@ export default class MyPfeSubjects extends LightningElement {
         this.flowErrorMessage = '';
     }
 
-    handleFlowStatusChange(event) {
+    async handleFlowStatusChange(event) {
         const status = event.detail?.status;
         if (status === 'FINISHED' || status === 'FINISHED_SCREEN') {
             this.isFlowModalOpen = false;
@@ -157,9 +182,8 @@ export default class MyPfeSubjects extends LightningElement {
                     variant: 'success'
                 })
             );
-            if (this.wiredSubjectsResult) {
-                refreshApex(this.wiredSubjectsResult);
-            }
+            await this.loadSubjects();
+            publishRefresh([REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS]);
         } else if (status === 'ERROR') {
             this.flowErrorMessage =
                 'Unable to launch or complete the subject creation flow. Please try again.';
@@ -221,9 +245,8 @@ export default class MyPfeSubjects extends LightningElement {
                     variant: 'success'
                 })
             );
-            if (this.wiredSubjectsResult) {
-                await refreshApex(this.wiredSubjectsResult);
-            }
+            await this.loadSubjects();
+            publishRefresh([REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS]);
         } catch (error) {
             this.modalErrorMessage = this.extractErrorMessage(error);
         } finally {
@@ -297,9 +320,8 @@ export default class MyPfeSubjects extends LightningElement {
                 );
             }
             this.isConfirmModalOpen = false;
-            if (this.wiredSubjectsResult) {
-                await refreshApex(this.wiredSubjectsResult);
-            }
+            await this.loadSubjects();
+            publishRefresh([REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS]);
         } catch (error) {
             this.modalErrorMessage = this.extractErrorMessage(error);
         } finally {

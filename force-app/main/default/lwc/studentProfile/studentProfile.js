@@ -1,6 +1,7 @@
 import { LightningElement, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
 import getStudentProfile from '@salesforce/apex/StudentProfileController.getStudentProfile';
+import { REFRESH_DOMAIN, publishRefresh } from 'c/portalRefreshBus';
 
 const NOT_PROVIDED = 'Not provided';
 
@@ -13,6 +14,11 @@ export default class StudentProfile extends LightningElement {
     photoOverrideUrl = '';
     hasPhotoOverride = false;
     overrideHasCustomPhoto = false;
+    pendingMountRefresh = false;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+    }
 
     @wire(getStudentProfile)
     wiredProfile(result) {
@@ -30,6 +36,10 @@ export default class StudentProfile extends LightningElement {
                 error?.message ||
                 'An unexpected error occurred while loading your profile.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 
@@ -53,6 +63,7 @@ export default class StudentProfile extends LightningElement {
                 // Keep local preview state
             }
         }
+        publishRefresh([REFRESH_DOMAIN.PROFILE]);
     }
 
     get displayedPhotoUrl() {

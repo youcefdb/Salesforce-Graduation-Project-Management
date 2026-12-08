@@ -7,10 +7,7 @@ import deleteMySubject from '@salesforce/apex/MyPFESubjectsController.deleteMySu
 
 jest.mock(
     '@salesforce/apex/MyPFESubjectsController.getMySubjects',
-    () => {
-        const { createApexTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
-        return { default: createApexTestWireAdapter(jest.fn()) };
-    },
+    () => ({ default: jest.fn() }),
     { virtual: true }
 );
 jest.mock(
@@ -61,12 +58,13 @@ describe('c-my-pfe-subjects', () => {
     });
 
     it('renders page header, Propose New Subject button, 1 stat card, search input, and empty state', async () => {
+        getMySubjects.mockResolvedValue([]);
         const element = createElement('c-my-pfe-subjects', {
             is: MyPfeSubjects
         });
         document.body.appendChild(element);
 
-        getMySubjects.emit([]);
+        await Promise.resolve();
         await Promise.resolve();
 
         expect(element.shadowRoot.querySelector('.mp-page-title').textContent).toBe(
@@ -83,6 +81,7 @@ describe('c-my-pfe-subjects', () => {
     });
 
     it('renders published subjects, decodes HTML entities, filters by search term, and handles Edit/Archive/Delete', async () => {
+        getMySubjects.mockResolvedValue(MOCK_SUBJECTS);
         updateMySubject.mockResolvedValue();
         archiveMySubject.mockResolvedValue();
         deleteMySubject.mockResolvedValue();
@@ -92,7 +91,7 @@ describe('c-my-pfe-subjects', () => {
         });
         document.body.appendChild(element);
 
-        getMySubjects.emit(MOCK_SUBJECTS);
+        await Promise.resolve();
         await Promise.resolve();
 
         const cards = element.shadowRoot.querySelectorAll('.pg-proposal-card');
@@ -134,12 +133,13 @@ describe('c-my-pfe-subjects', () => {
     });
 
     it('opens the Flow modal when Propose New Subject is clicked', async () => {
+        getMySubjects.mockResolvedValue([]);
         const element = createElement('c-my-pfe-subjects', {
             is: MyPfeSubjects
         });
         document.body.appendChild(element);
 
-        getMySubjects.emit([]);
+        await Promise.resolve();
         await Promise.resolve();
 
         expect(element.shadowRoot.querySelector('lightning-flow')).toBeNull();

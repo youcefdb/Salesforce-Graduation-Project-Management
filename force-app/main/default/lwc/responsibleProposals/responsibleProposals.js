@@ -3,6 +3,7 @@ import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getProposalsAndCatalogue from '@salesforce/apex/ResponsiblePortalController.getProposalsAndCatalogue';
 import submitProposalDecision from '@salesforce/apex/ResponsiblePortalController.submitProposalDecision';
+import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
 function decodeRichText(value) {
     if (!value) {
@@ -42,6 +43,26 @@ export default class ResponsibleProposals extends LightningElement {
         { label: 'Request Modification', value: 'Modification demandée' },
         { label: 'Reject Proposal', value: 'Refusée' }
     ];
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh(
+            [REFRESH_DOMAIN.PROPOSALS, REFRESH_DOMAIN.SUBJECTS],
+            () => {
+                if (this.wiredResult) {
+                    refreshApex(this.wiredResult);
+                }
+            }
+        );
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getProposalsAndCatalogue)
     wiredProposals(result) {
@@ -58,6 +79,10 @@ export default class ResponsibleProposals extends LightningElement {
                 error?.message ||
                 'Unable to load subject proposals.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 
@@ -182,6 +207,11 @@ export default class ResponsibleProposals extends LightningElement {
             this.selectedProposal = null;
             this.decisionComment = '';
             await refreshApex(this.wiredResult);
+            publishRefresh([
+                REFRESH_DOMAIN.PROPOSALS,
+                REFRESH_DOMAIN.SUBJECTS,
+                REFRESH_DOMAIN.NOTIFICATIONS
+            ]);
         } catch (err) {
             const msg = err?.body?.message || err?.message || 'Unable to save decision.';
             this.showToast('Action Failed', msg, 'error');

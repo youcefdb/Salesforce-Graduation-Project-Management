@@ -54,6 +54,8 @@ private class PortalContextControllerTest {
         System.assertEquals('Student_Dashboard__c', ctx.homePageName);
         System.assert(!ctx.allowedPages.contains('My_Supervised_Projects__c'));
         System.assert(!ctx.allowedPages.contains('Responsible_Subjects__c'));
+        System.assert(!ctx.allowedPages.contains('Teacher_Archives__c'));
+        System.assert(!ctx.allowedPages.contains('Responsible_Archives__c'));
     }
 
     @IsTest
@@ -88,7 +90,9 @@ private class PortalContextControllerTest {
         System.assertEquals('Karim Benali', ctx.displayName);
         System.assertEquals('Home', ctx.homePageName);
         System.assert(ctx.allowedPages.contains('My_Supervised_Projects__c'));
+        System.assert(ctx.allowedPages.contains('Teacher_Archives__c'));
         System.assert(!ctx.allowedPages.contains('Responsible_Subjects__c'));
+        System.assert(!ctx.allowedPages.contains('Responsible_Archives__c'));
     }
 
     @IsTest
@@ -148,6 +152,8 @@ private class PortalContextControllerTest {
         System.assert(ctx.allowedPages.contains('Responsible_Dashboard__c'));
         System.assert(ctx.allowedPages.contains('Responsible_Proposals__c'));
         System.assert(ctx.allowedPages.contains('Responsible_Subjects__c'));
+        System.assert(ctx.allowedPages.contains('Responsible_Archives__c'));
+        System.assert(!ctx.allowedPages.contains('Teacher_Archives__c'));
         System.assert(!ctx.allowedPages.contains('Student_PFE__c'));
     }
 

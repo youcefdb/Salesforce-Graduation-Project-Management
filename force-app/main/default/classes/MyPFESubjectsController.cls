@@ -14,7 +14,7 @@ public with sharing class MyPFESubjectsController {
         return 'Refusé';
     }
 
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Sujet_PFE__c> getMySubjects() {
         if (
             !Schema.sObjectType.Enseignant__c.isAccessible() ||
@@ -50,7 +50,7 @@ public with sharing class MyPFESubjectsController {
         ).getRecords();
     }
 
-    @AuraEnabled(cacheable=true)
+    @AuraEnabled
     public static List<Sujet_PFE__c> getArchivedSubjects() {
         if (
             !Schema.sObjectType.Enseignant__c.isAccessible() ||
@@ -170,7 +170,7 @@ public with sharing class MyPFESubjectsController {
         if (subject.Statut__c != STATUS_ARCHIVE) {
             throw new AuraHandledException('Only archived subjects can be restored.');
         }
-        if (subject.D_cision_responsable__c == DECISION_REFUSE) {
+        if (new DependencyAccess().isRejectedByResponsible(subject.Id)) {
             throw new AuraHandledException('Rejected subjects cannot be restored to Disponible.');
         }
 
@@ -243,6 +243,22 @@ public with sharing class MyPFESubjectsController {
             }
             return false;
         }
+
+        public Boolean isRejectedByResponsible(Id subjectId) {
+            Map<String, Schema.SObjectField> sujetFields = Schema.SObjectType.Sujet_PFE__c.fields.getMap();
+            if (!sujetFields.containsKey('D_cision_responsable__c')) {
+                return false;
+            }
+            List<Sujet_PFE__c> rows = Database.queryWithBinds(
+                'SELECT Id, D_cision_responsable__c FROM Sujet_PFE__c WHERE Id = :subjectId LIMIT 1',
+                new Map<String, Object>{ 'subjectId' => subjectId },
+                AccessLevel.SYSTEM_MODE
+            );
+            if (rows.isEmpty()) {
+                return false;
+            }
+            return (String) rows[0].get('D_cision_responsable__c') == DECISION_REFUSE;
+        }
     }
 
     private static Boolean hasDependencies(Sujet_PFE__c subject) {
@@ -258,7 +274,6 @@ public with sharing class MyPFESubjectsController {
             SELECT Id,
                    Name,
                    Statut__c,
-                   D_cision_responsable__c,
                    Description__c,
                    Objectifs_du_sujet__c,
                    Technologies_utilisees__c

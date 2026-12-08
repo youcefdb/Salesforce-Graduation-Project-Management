@@ -1,5 +1,7 @@
 import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import getStudentPfeData from '@salesforce/apex/StudentPortalController.getStudentPfeData';
+import { REFRESH_DOMAIN, subscribeRefresh } from 'c/portalRefreshBus';
 
 function decodeRichText(value) {
     if (!value) {
@@ -23,12 +25,35 @@ function decodeRichText(value) {
 }
 
 export default class StudentPfe extends LightningElement {
+    wiredPfeResult;
     pfeData;
     errorMessage = '';
     isLoading = true;
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh(
+            [REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROPOSALS, REFRESH_DOMAIN.PROJECTS],
+            () => {
+                if (this.wiredPfeResult) {
+                    refreshApex(this.wiredPfeResult);
+                }
+            }
+        );
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getStudentPfeData)
-    wiredPfe({ data, error }) {
+    wiredPfe(result) {
+        this.wiredPfeResult = result;
+        const { data, error } = result;
         if (data) {
             this.pfeData = data;
             this.errorMessage = '';
@@ -40,6 +65,10 @@ export default class StudentPfe extends LightningElement {
                 error?.message ||
                 'Unable to load Student PFE information.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 

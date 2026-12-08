@@ -1,6 +1,7 @@
 import { LightningElement, wire } from 'lwc';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
-import { getRecord } from 'lightning/uiRecordApi';
+import { getRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import USER_ID from '@salesforce/user/Id';
 import IS_GUEST from '@salesforce/user/isGuest';
@@ -17,6 +18,7 @@ import {
     resolveActiveNavId,
     resolveCurrentPageName
 } from 'c/portalNavigationConfig';
+import { REFRESH_DOMAIN, subscribeRefresh } from 'c/portalRefreshBus';
 
 const USER_FIELDS = [NAME_FIELD, SMALL_PHOTO_FIELD, IS_PHOTO_ACTIVE_FIELD];
 
@@ -32,9 +34,36 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
 
     currentPageRef;
     userRecord;
+    wiredUserResult;
+    wiredContextResult;
     portalContext;
     contextError = false;
     activeWorkspace = '';
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.unsubscribeRefresh = subscribeRefresh([REFRESH_DOMAIN.PROFILE], async () => {
+            if (this.userId) {
+                try {
+                    await notifyRecordUpdateAvailable([{ recordId: this.userId }]);
+                } catch {
+                    // Ignore LDS notification errors in offline/test contexts
+                }
+            }
+            if (this.wiredUserResult) {
+                refreshApex(this.wiredUserResult);
+            }
+            if (this.wiredContextResult) {
+                refreshApex(this.wiredContextResult);
+            }
+        });
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(CurrentPageReference)
     wiredPageReference(pageRef) {
@@ -43,14 +72,17 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
     }
 
     @wire(getRecord, { recordId: '$userId', fields: USER_FIELDS })
-    wiredUser({ data }) {
-        if (data) {
-            this.userRecord = data;
+    wiredUser(result) {
+        this.wiredUserResult = result;
+        if (result.data) {
+            this.userRecord = result.data;
         }
     }
 
     @wire(getPortalUserContext)
-    wiredPortalContext({ data, error }) {
+    wiredPortalContext(result) {
+        this.wiredContextResult = result;
+        const { data, error } = result;
         if (data) {
             this.portalContext = data;
             this.contextError = false;

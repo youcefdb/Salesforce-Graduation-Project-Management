@@ -2,6 +2,7 @@ import { LightningElement, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import getTeacherDashboardData from '@salesforce/apex/TeacherDashboardController.getTeacherDashboardData';
+import { REFRESH_DOMAIN, subscribeRefresh } from 'c/portalRefreshBus';
 
 const DATE_FMT = new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
@@ -23,6 +24,32 @@ export default class TeacherDashboard extends NavigationMixin(LightningElement) 
     errorMessage = '';
     isLoading = true;
     isRefreshing = false;
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh(
+            [
+                REFRESH_DOMAIN.SUBJECTS,
+                REFRESH_DOMAIN.PROPOSALS,
+                REFRESH_DOMAIN.NOTIFICATIONS,
+                REFRESH_DOMAIN.PROJECTS,
+                REFRESH_DOMAIN.PROFILE
+            ],
+            () => {
+                if (this.wiredDashboardResult) {
+                    refreshApex(this.wiredDashboardResult);
+                }
+            }
+        );
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getTeacherDashboardData)
     wiredDashboard(result) {
@@ -40,6 +67,10 @@ export default class TeacherDashboard extends NavigationMixin(LightningElement) 
                 error?.message ||
                 'An unexpected error occurred while loading your dashboard.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 

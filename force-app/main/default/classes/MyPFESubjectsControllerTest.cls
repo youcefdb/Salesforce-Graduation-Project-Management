@@ -105,13 +105,22 @@ private class MyPFESubjectsControllerTest {
             Date_de_proposition__c = Date.today(),
             Encadrant__c = teacherA.Id
         );
-        insert new List<Sujet_PFE__c>{ subA, subB, subResp, assignedSubj };
+        Sujet_PFE__c reservedSubj = new Sujet_PFE__c(
+            Name = 'Reserved Subject',
+            Description__c = 'Reserved',
+            Objectifs_du_sujet__c = 'Obj',
+            Statut__c = 'Réservé',
+            Type_de_proposition__c = 'Enseignant',
+            Date_de_proposition__c = Date.today(),
+            Encadrant__c = teacherA.Id
+        );
+        insert new List<Sujet_PFE__c>{ subA, subB, subResp, assignedSubj, reservedSubj };
 
         Test.startTest();
         System.runAs(teacherAUser) {
             // Active subjects: only Teacher A's non-archived subjects
             List<Sujet_PFE__c> activeA = MyPFESubjectsController.getMySubjects();
-            System.assertEquals(2, activeA.size());
+            System.assertEquals(3, activeA.size());
             System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
 
             // Update own subject
@@ -165,20 +174,22 @@ private class MyPFESubjectsControllerTest {
                 System.assert(dDenied);
             }
 
-            // Cannot archive or delete assigned subject
-            Boolean archiveAssignedDenied = false;
-            try { MyPFESubjectsController.archiveMySubject(assignedSubj.Id); }
-            catch (AuraHandledException e) { archiveAssignedDenied = true; }
-            System.assert(archiveAssignedDenied);
+            // Cannot archive or delete assigned or reserved subject
+            for (Id lockedId : new List<Id>{ assignedSubj.Id, reservedSubj.Id }) {
+                Boolean archiveLockedDenied = false;
+                try { MyPFESubjectsController.archiveMySubject(lockedId); }
+                catch (AuraHandledException e) { archiveLockedDenied = true; }
+                System.assert(archiveLockedDenied);
 
-            Boolean deleteAssignedDenied = false;
-            try { MyPFESubjectsController.deleteMySubject(assignedSubj.Id); }
-            catch (AuraHandledException e) { deleteAssignedDenied = true; }
-            System.assert(deleteAssignedDenied);
+                Boolean deleteLockedDenied = false;
+                try { MyPFESubjectsController.deleteMySubject(lockedId); }
+                catch (AuraHandledException e) { deleteLockedDenied = true; }
+                System.assert(deleteLockedDenied);
+            }
 
             // Archive own subject -> visible only in Teacher A's archive
             MyPFESubjectsController.archiveMySubject(subA.Id);
-            System.assertEquals(1, MyPFESubjectsController.getMySubjects().size());
+            System.assertEquals(2, MyPFESubjectsController.getMySubjects().size());
             List<Sujet_PFE__c> archA = MyPFESubjectsController.getArchivedSubjects();
             System.assertEquals(1, archA.size());
             System.assertEquals(subA.Id, archA[0].Id);
@@ -200,7 +211,7 @@ private class MyPFESubjectsControllerTest {
         System.runAs(teacherAUser) {
             MyPFESubjectsController.unarchiveMySubject(subA.Id);
             System.assertEquals(0, MyPFESubjectsController.getArchivedSubjects().size());
-            System.assertEquals(2, MyPFESubjectsController.getMySubjects().size());
+            System.assertEquals(3, MyPFESubjectsController.getMySubjects().size());
 
             MyPFESubjectsController.deleteMySubject(subA.Id);
             System.assertEquals(0, [SELECT COUNT() FROM Sujet_PFE__c WHERE Id = :subA.Id]);

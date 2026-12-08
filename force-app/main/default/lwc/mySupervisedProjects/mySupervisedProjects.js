@@ -1,15 +1,37 @@
 import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import getSupervisedProjects from '@salesforce/apex/TeacherPortalController.getSupervisedProjects';
+import { REFRESH_DOMAIN, subscribeRefresh } from 'c/portalRefreshBus';
 
 export default class MySupervisedProjects extends LightningElement {
+    wiredProjectsResult;
     data;
     errorMessage = '';
     isLoading = true;
     searchTerm = '';
     statusFilter = '';
+    pendingMountRefresh = false;
+    unsubscribeRefresh;
+
+    connectedCallback() {
+        this.pendingMountRefresh = true;
+        this.unsubscribeRefresh = subscribeRefresh([REFRESH_DOMAIN.PROJECTS], () => {
+            if (this.wiredProjectsResult) {
+                refreshApex(this.wiredProjectsResult);
+            }
+        });
+    }
+
+    disconnectedCallback() {
+        if (this.unsubscribeRefresh) {
+            this.unsubscribeRefresh();
+        }
+    }
 
     @wire(getSupervisedProjects)
-    wiredProjects({ data, error }) {
+    wiredProjects(result) {
+        this.wiredProjectsResult = result;
+        const { data, error } = result;
         if (data) {
             this.data = data;
             this.errorMessage = '';
@@ -21,6 +43,10 @@ export default class MySupervisedProjects extends LightningElement {
                 error?.message ||
                 'Unable to load supervised projects.';
             this.isLoading = false;
+        }
+        if (this.pendingMountRefresh && (data !== undefined || error !== undefined)) {
+            this.pendingMountRefresh = false;
+            refreshApex(result);
         }
     }
 

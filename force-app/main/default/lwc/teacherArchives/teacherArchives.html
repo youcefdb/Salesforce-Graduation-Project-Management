@@ -1,0 +1,180 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-shell">
+            <header class="mp-card mp-page-header">
+                <div class="mp-header-icon-box">
+                    <lightning-icon
+                        icon-name="utility:archive"
+                        size="medium"
+                        class="mp-header-icon"
+                    ></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">My Archives</h1>
+                    <p class="mp-page-subtitle">
+                        View and restore your personal archived PFE subjects.
+                    </p>
+                </div>
+            </header>
+
+            <section class="ta-stats-grid" aria-label="Archives Summary">
+                <article class="mp-card ta-stat-card">
+                    <div class="ta-stat-top">
+                        <span class="ta-stat-label">Archived Subjects</span>
+                        <div class="ta-stat-icon-wrap">
+                            <lightning-icon
+                                icon-name="utility:archive"
+                                size="x-small"
+                                class="ta-ic-warning"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="ta-stat-value">{totalCount}</p>
+                    <p class="ta-stat-caption">Personal subjects currently archived</p>
+                </article>
+            </section>
+
+            <section class="mp-card ta-filter-card" aria-label="Search Archived Subjects">
+                <div class="ta-field">
+                    <label for="ta-search" class="ta-field-label">Search by subject title</label>
+                    <div class="ta-search-wrap">
+                        <lightning-icon
+                            icon-name="utility:search"
+                            size="xx-small"
+                            class="ta-search-icon"
+                        ></lightning-icon>
+                        <input
+                            id="ta-search"
+                            type="search"
+                            class="ta-input"
+                            placeholder="Search archived subjects by title, specialty, or technology..."
+                            value={searchTerm}
+                            oninput={handleSearchChange}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <section class="mp-card" aria-label="Archived PFE Subjects">
+                <div class="mp-card-header">
+                    <div class="mp-card-header-left">
+                        <lightning-icon
+                            icon-name="utility:archive"
+                            size="x-small"
+                            class="mp-card-header-icon"
+                        ></lightning-icon>
+                        <h2 class="mp-card-title">My Archives</h2>
+                    </div>
+                    <span class="mp-badge mp-badge-neutral">{subjectCountLabel}</span>
+                </div>
+
+                <div class="mp-card-body">
+                    <template lwc:if={isLoading}>
+                        <div class="ta-empty-state">
+                            <lightning-spinner alternative-text="Loading archived subjects" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <template lwc:elseif={errorMessage}>
+                        <div class="ta-error-banner" role="alert">{errorMessage}</div>
+                    </template>
+
+                    <template lwc:elseif={hasSubjects}>
+                        <div class="ta-list">
+                            <template for:each={filteredSubjects} for:item="subj">
+                                <article key={subj.Id} class="ta-item">
+                                    <div class="ta-item-top">
+                                        <div>
+                                            <h3 class="ta-item-title">{subj.Name}</h3>
+                                            <div class="ta-item-meta">
+                                                <template lwc:if={subj.Specialite__c}>
+                                                    <span>Specialty: {subj.Specialite__c}</span>
+                                                </template>
+                                                <template lwc:if={subj.formattedDate}>
+                                                    <span>Created: {subj.formattedDate}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <span class="mp-badge mp-badge-neutral">Archivé</span>
+                                    </div>
+
+                                    <template lwc:if={subj.Description__c}>
+                                        <p class="ta-desc">{subj.Description__c}</p>
+                                    </template>
+
+                                    <template lwc:if={subj.hasDetails}>
+                                        <div class="ta-details">
+                                            <template lwc:if={subj.objectives}>
+                                                <p class="ta-detail-row">
+                                                    <span class="ta-detail-label">Objectives:</span>
+                                                    <span>{subj.objectives}</span>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={subj.Technologies_utilisees__c}>
+                                                <p class="ta-detail-row">
+                                                    <span class="ta-detail-label">Technologies:</span>
+                                                    <span>{subj.Technologies_utilisees__c}</span>
+                                                </p>
+                                            </template>
+                                        </div>
+                                    </template>
+
+                                    <div class="ta-actions">
+                                        <button
+                                            type="button"
+                                            class="ta-btn ta-btn-primary"
+                                            data-id={subj.Id}
+                                            onclick={handleOpenRestoreConfirm}
+                                        >
+                                            Restore
+                                        </button>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:else>
+                        <div class="ta-empty-state">
+                            <h3 class="ta-empty-title">No archived PFE subjects</h3>
+                            <p class="ta-empty-desc">
+                                Archived subjects that you own will appear here so you can review or restore them later.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+
+        <template lwc:if={isConfirmModalOpen}>
+            <div class="ta-modal-backdrop" role="presentation" onclick={handleCloseConfirm}></div>
+            <div class="ta-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="ta-confirm-title">
+                <div class="ta-modal-card">
+                    <div class="ta-modal-header">
+                        <h2 id="ta-confirm-title" class="ta-modal-title">Restore Subject</h2>
+                        <button type="button" class="ta-modal-close" aria-label="Close modal" onclick={handleCloseConfirm}>
+                            <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="ta-modal-body">
+                        <template lwc:if={modalErrorMessage}>
+                            <div class="ta-error-banner" role="alert">{modalErrorMessage}</div>
+                        </template>
+                        <p class="ta-desc">
+                            Restore &ldquo;{selectedSubjectTitle}&rdquo; to Disponible status so it becomes active in My PFE Subjects and available to students again?
+                        </p>
+                    </div>
+                    <div class="ta-modal-footer">
+                        <button type="button" class="ta-btn" disabled={isSubmitting} onclick={handleCloseConfirm}>
+                            Cancel
+                        </button>
+                        <button type="button" class="ta-btn ta-btn-primary" disabled={isSubmitting} onclick={handleConfirmRestore}>
+                            <template lwc:if={isSubmitting}>Restoring...</template>
+                            <template lwc:else>Restore Subject</template>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

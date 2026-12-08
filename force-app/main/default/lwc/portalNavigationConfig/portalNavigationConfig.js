@@ -52,6 +52,13 @@ const TEACHER_NAVIGATION = [
         iconName: 'utility:knowledge_base'
     },
     {
+        id: 'teacher-archives',
+        label: 'My Archives',
+        pageName: 'Teacher_Archives__c',
+        slug: 'my-archives',
+        iconName: 'utility:archive'
+    },
+    {
         id: 'notifications',
         label: 'Notifications',
         pageName: 'Notifications__c',
@@ -88,6 +95,13 @@ const RESPONSIBLE_NAVIGATION = [
         pageName: 'Responsible_Subjects__c',
         slug: 'responsible-subjects',
         iconName: 'utility:knowledge_base'
+    },
+    {
+        id: 'responsible-archives',
+        label: 'My Archives',
+        pageName: 'Responsible_Archives__c',
+        slug: 'responsible-archives',
+        iconName: 'utility:archive'
     },
     {
         id: 'supervised-projects',
@@ -135,6 +149,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
         'Teacher_Dashboard__c',
         'My_Supervised_Projects__c',
         'My_PFE_Subjects__c',
+        'Teacher_Archives__c',
         'Notifications__c',
         'My_Profile__c'
     ],
@@ -142,6 +157,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
         'Responsible_Dashboard__c',
         'Responsible_Proposals__c',
         'Responsible_Subjects__c',
+        'Responsible_Archives__c',
         'My_Supervised_Projects__c',
         'My_PFE_Subjects__c',
         'Notifications__c',
@@ -156,6 +172,7 @@ export function getAllowedPagesForRole(portalType) {
 const SLUG_TO_PAGE_NAME = [
     { slug: '/my-supervised-projects', pageName: 'My_Supervised_Projects__c' },
     { slug: '/my-pfe-subjects', pageName: 'My_PFE_Subjects__c' },
+    { slug: '/my-archives', pageName: 'Teacher_Archives__c' },
     { slug: '/my-profile', pageName: 'My_Profile__c' },
     { slug: '/notifications', pageName: 'Notifications__c' },
     { slug: '/student-dashboard', pageName: 'Student_Dashboard__c' },
@@ -164,6 +181,7 @@ const SLUG_TO_PAGE_NAME = [
     { slug: '/responsible-dashboard', pageName: 'Responsible_Dashboard__c' },
     { slug: '/responsible-proposals', pageName: 'Responsible_Proposals__c' },
     { slug: '/responsible-subjects', pageName: 'Responsible_Subjects__c' },
+    { slug: '/responsible-archives', pageName: 'Responsible_Archives__c' },
     { slug: '/teacher-dashboard', pageName: 'Teacher_Dashboard__c' }
 ];
 
