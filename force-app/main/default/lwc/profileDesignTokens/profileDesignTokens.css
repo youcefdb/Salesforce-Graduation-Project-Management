@@ -138,6 +138,62 @@ a:focus-visible {
     box-shadow: var(--mp-shadow-md);
 }
 
+/* ── Shared Dashboard Welcome Hero Card (Teacher, Student, Responsible) ── */
+.td-welcome-card,
+.sd-hero-row,
+.rd-hero-row {
+    background: var(--mp-header-gradient);
+    border: 1px solid var(--mp-border);
+    border-top: 4px solid var(--mp-accent);
+    border-radius: var(--mp-radius-lg);
+    box-shadow: var(--mp-shadow-sm);
+    transition: box-shadow var(--mp-transition), border-color var(--mp-transition);
+}
+
+.td-welcome-card:hover,
+.sd-hero-row:hover,
+.rd-hero-row:hover {
+    box-shadow: var(--mp-shadow-md);
+}
+
+.sd-hero-row,
+.rd-hero-row {
+    padding: var(--mp-space-6) 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mp-space-5);
+    flex-wrap: wrap;
+    box-sizing: border-box;
+}
+
+.sd-hero-row .mp-page-header,
+.rd-hero-row .mp-page-header {
+    flex: 1;
+    min-width: 240px;
+    gap: var(--mp-space-5);
+    background: transparent;
+    border: none;
+    padding: 0;
+    box-shadow: none;
+}
+
+.sd-hero-row .mp-page-icon-wrap,
+.rd-hero-row .mp-page-icon-wrap {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+}
+
+.sd-hero-row .mp-page-title,
+.rd-hero-row .mp-page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--mp-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+}
+
 .mp-page-icon-wrap,
 .mp-header-icon-box {
     width: 52px;
@@ -710,6 +766,11 @@ select:focus,
     .mp-shell > .mp-page-header,
     .mp-card.mp-page-header {
         padding: var(--mp-space-4) 18px;
+    }
+
+    .sd-hero-row,
+    .rd-hero-row {
+        padding: var(--mp-space-5) 18px;
     }
 
     .mp-card-header {

@@ -1,13 +1,6 @@
 @import 'c/profileDesignTokens';
 
-.rd-hero-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    background: var(--mp-header-gradient);
-}
+/* Hero card layout & surface shared via .rd-hero-row in c/profileDesignTokens */
 
 .rd-btn-primary {
     min-height: 38px;

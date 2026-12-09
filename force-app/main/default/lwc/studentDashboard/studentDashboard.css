@@ -1,13 +1,6 @@
 @import 'c/profileDesignTokens';
 
-.sd-hero-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    background: var(--mp-header-gradient);
-}
+/* Hero card layout & surface shared via .sd-hero-row in c/profileDesignTokens */
 
 .sd-btn {
     min-height: 38px;

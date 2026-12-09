@@ -78,12 +78,7 @@
     line-height: 1.45;
 }
 
-/* ── Welcome Section ── */
-.td-welcome-card {
-    border-top: 4px solid var(--mp-accent);
-    background: var(--mp-header-gradient);
-}
-
+/* ── Welcome Section (card shell shared in c/profileDesignTokens) ── */
 .td-welcome-body {
     padding: 24px 28px;
     display: flex;
