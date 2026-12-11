@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <classAccesses>
         <apexClass>MyPFESubjectsController</apexClass>
@@ -36,7 +36,8 @@
         <apexClass>TeacherPortalController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-    <description>Role-based portal access for Teacher Responsibles (external and internal).</description>
+    <description
+  >Role-based portal access for Teacher Responsibles (external and internal).</description>
     <fieldPermissions>
         <editable>false</editable>
         <field>Enseignant__c.Email__c</field>
@@ -45,6 +46,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Enseignant__c.Utilisateur_Salesforce__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Etudiant__c.Specialite__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Etudiant__c.Type_Etudiant__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -60,6 +71,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Groupe_PFE__c.Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Membre_Groupe__c.Etudiant__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Membre_Groupe__c.Statut__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -109,6 +130,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>PFE__c.Etudiant__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>PFE__c.Groupe__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -120,6 +146,36 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>PFE__c.Sujet__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Proces_Verbal__c.Date_PV__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Proces_Verbal__c.Decision_Finale__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Proces_Verbal__c.Note_Finale__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Proces_Verbal__c.Soutenance__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Soutenance__c.Date_Soutenance__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Soutenance__c.PFE__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -229,11 +285,15 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>Create_Portal_Notification</flow>
+        <flow>
+Create_Portal_Notification;
+    </flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>Proposition_Sujet_PFE_Enseignant</flow>
+        <flow>
+Proposition_Sujet_PFE_Enseignant;
+    </flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Responsable Access</label>
@@ -303,6 +363,16 @@
         <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
+        <object>Membre_Groupe__c</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
         <object>PFE__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
@@ -313,7 +383,27 @@
         <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
+        <object>Proces_Verbal__c</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
         <object>Responsable_c__c</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Soutenance__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>

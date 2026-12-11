@@ -1,119 +1,98 @@
 <template>
-    <div class="mp-page">
-        <div class="mp-container">
-            <template lwc:if={isLoading}>
-                <div class="mp-card mp-state-card">
-                    <div class="mp-loading-box">
-                        <lightning-spinner alternative-text="Loading dashboard" size="medium"></lightning-spinner>
-                        <p class="mp-loading-text">Loading Responsible Dashboard&hellip;</p>
-                    </div>
-                </div>
-            </template>
-
-            <template lwc:elseif={errorMessage}>
-                <div class="mp-card mp-error-card" role="alert">
-                    <lightning-icon icon-name="utility:error" size="small" class="mp-error-icon"></lightning-icon>
-                    <div>
-                        <h2 class="mp-error-title">Unable to Load Responsible Dashboard</h2>
-                        <p class="mp-error-message">{errorMessage}</p>
-                    </div>
-                </div>
-            </template>
-
-            <template lwc:else>
-                <header class="rd-hero-row">
-                    <div class="mp-page-header">
-                        <div class="mp-page-icon-wrap">
-                            <lightning-icon icon-name="utility:home" size="small" class="mp-page-icon"></lightning-icon>
-                        </div>
-                        <div>
-                            <h1 class="mp-page-title">Welcome, {responsibleName}</h1>
-                            <template lwc:if={roleMetaLine}>
-                                <p class="mp-page-subtitle">{roleMetaLine}</p>
-                            </template>
-                        </div>
-                    </div>
-                    <button type="button" class="rd-btn-primary" onclick={handleOpenReviewQueue}>
-                        Open Proposal Review Queue
-                    </button>
-                </header>
-
-                <template lwc:if={hasWarnings}>
-                    <div class="mp-warning-banner" role="status">
-                        <lightning-icon icon-name="utility:warning" size="x-small" class="mp-warning-icon"></lightning-icon>
-                        <div class="mp-warning-list">
-                            <template for:each={warnings} for:item="warn">
-                                <p key={warn} class="mp-warning-text">{warn}</p>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <section class="rd-kpi-grid" aria-label="Proposal Review Statistics">
-                    <div class="mp-card rd-kpi">
-                        <span class="rd-kpi-label">Pending Review</span>
-                        <strong class="rd-kpi-value">{pendingCount}</strong>
-                    </div>
-                    <div class="mp-card rd-kpi">
-                        <span class="rd-kpi-label">Accepted</span>
-                        <strong class="rd-kpi-value">{acceptedCount}</strong>
-                    </div>
-                    <div class="mp-card rd-kpi">
-                        <span class="rd-kpi-label">Modifications Requested</span>
-                        <strong class="rd-kpi-value">{modificationCount}</strong>
-                    </div>
-                    <div class="mp-card rd-kpi">
-                        <span class="rd-kpi-label">Rejected</span>
-                        <strong class="rd-kpi-value">{rejectedCount}</strong>
-                    </div>
-                    <div class="mp-card rd-kpi">
-                        <span class="rd-kpi-label">Approved Catalogue</span>
-                        <strong class="rd-kpi-value">{catalogueCount}</strong>
-                    </div>
-                </section>
-
-                <section class="mp-card">
-                    <div class="mp-card-header">
-                        <div class="mp-card-header-left">
-                            <lightning-icon icon-name="utility:approval" size="x-small" class="mp-card-header-icon"></lightning-icon>
-                            <h2 class="mp-card-title">Proposals Awaiting Review</h2>
-                        </div>
-                        <button type="button" class="rd-btn-ghost" onclick={handleOpenReviewQueue}>
-                            View All
-                        </button>
-                    </div>
-
-                    <div class="mp-card-body">
-                        <template lwc:if={hasPendingProposals}>
-                            <div class="rd-list">
-                                <template for:each={pendingProposals} for:item="item">
-                                    <div key={item.id} class="rd-row">
-                                        <div>
-                                            <h3 class="rd-row-title">{item.title}</h3>
-                                            <p class="rd-row-meta">
-                                                <span>{item.proposerType}: {item.proposerName}</span>
-                                                <template lwc:if={item.specialtyName}>
-                                                    <span> &middot; {item.specialtyName}</span>
-                                                </template>
-                                                <template lwc:if={item.submissionDate}>
-                                                    <span> &middot; Submitted {item.submissionDate}</span>
-                                                </template>
-                                            </p>
-                                        </div>
-                                        <span class="mp-badge mp-badge-neutral">{item.decision}</span>
-                                    </div>
-                                </template>
-                            </div>
-                        </template>
-                        <template lwc:else>
-                            <div class="rd-empty">
-                                <lightning-icon icon-name="utility:check" size="small"></lightning-icon>
-                                <p>No proposals awaiting review.</p>
-                            </div>
-                        </template>
-                    </div>
-                </section>
-            </template>
+  <div class="mp-page">
+    <div class="mp-container">
+      <template lwc:if={isLoading}>
+        <div class="mp-card mp-state-card">
+          <div class="mp-loading-box">
+            <lightning-spinner
+              alternative-text="Loading dashboard"
+              size="medium"
+            ></lightning-spinner>
+            <p class="mp-loading-text">Loading Responsible Dashboard&hellip;</p>
+          </div>
         </div>
+      </template>
+
+      <template lwc:elseif={errorMessage}>
+        <div class="mp-card mp-error-card" role="alert">
+          <lightning-icon
+            icon-name="utility:error"
+            size="small"
+            class="mp-error-icon"
+          ></lightning-icon>
+          <div>
+            <h2 class="mp-error-title">Unable to Load Responsible Dashboard</h2>
+            <p class="mp-error-message">{errorMessage}</p>
+          </div>
+        </div>
+      </template>
+
+      <template lwc:else>
+        <header class="rd-hero-row">
+          <div class="mp-page-header">
+            <div class="mp-page-icon-wrap">
+              <lightning-icon
+                icon-name="utility:home"
+                size="small"
+                class="mp-page-icon"
+              ></lightning-icon>
+            </div>
+            <div>
+              <h1 class="mp-page-title">Welcome, {responsibleName}</h1>
+              <template lwc:if={roleMetaLine}>
+                <p class="mp-page-subtitle">{roleMetaLine}</p>
+              </template>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="rd-btn-primary"
+            onclick={handleOpenReviewQueue}
+          >
+            Open Proposal Review Queue
+          </button>
+        </header>
+
+        <template lwc:if={hasWarnings}>
+          <div class="mp-warning-banner" role="status">
+            <lightning-icon
+              icon-name="utility:warning"
+              size="x-small"
+              class="mp-warning-icon"
+            ></lightning-icon>
+            <div class="mp-warning-list">
+              <template for:each={warnings} for:item="warn">
+                <p key={warn} class="mp-warning-text">{warn}</p>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <section class="rd-kpi-grid" aria-label="Proposal Review Statistics">
+          <div class="mp-card rd-kpi">
+            <span class="rd-kpi-label">Pending Review</span>
+            <strong class="rd-kpi-value">{pendingCount}</strong>
+          </div>
+          <div class="mp-card rd-kpi">
+            <span class="rd-kpi-label">Accepted</span>
+            <strong class="rd-kpi-value">{acceptedCount}</strong>
+          </div>
+          <div class="mp-card rd-kpi">
+            <span class="rd-kpi-label">Modifications Requested</span>
+            <strong class="rd-kpi-value">{modificationCount}</strong>
+          </div>
+          <div class="mp-card rd-kpi">
+            <span class="rd-kpi-label">Rejected</span>
+            <strong class="rd-kpi-value">{rejectedCount}</strong>
+          </div>
+          <div class="mp-card rd-kpi">
+            <span class="rd-kpi-label">Approved Catalogue</span>
+            <strong class="rd-kpi-value">{catalogueCount}</strong>
+          </div>
+        </section>
+
+        <c-responsible-analytics></c-responsible-analytics>
+      </template>
     </div>
+  </div>
 </template>
