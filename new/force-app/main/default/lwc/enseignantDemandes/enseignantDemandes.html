@@ -1,0 +1,32 @@
+<template>
+  <lightning-card title="Demandes d'encadrement" icon-name="standard:people">
+    <div class="slds-p-around_medium">
+      <template if:true={loading}>
+        <lightning-spinner
+          alternative-text="Chargement..."
+          size="medium"
+        ></lightning-spinner>
+      </template>
+
+      <template if:false={loading}>
+        <template if:false={hasDemandes}>
+          <div class="slds-box slds-theme_shade slds-text-align_center">
+            Aucune demande d'encadrement pour le moment.
+          </div>
+        </template>
+
+        <template if:true={hasDemandes}>
+          <lightning-datatable
+            key-field="Id"
+            data={demandes}
+            columns={columns}
+            onrowaction={handleRowAction}
+            hide-checkbox-column
+            show-row-number-column
+          >
+          </lightning-datatable>
+        </template>
+      </template>
+    </div>
+  </lightning-card>
+</template>

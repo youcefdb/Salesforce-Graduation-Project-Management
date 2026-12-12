@@ -1,0 +1,185 @@
+<template>
+  <lightning-card
+    title="Ma proposition de sujet PFE"
+    icon-name="standard:topic"
+  >
+    <div class="slds-p-around_medium">
+      <!-- Bandeau période -->
+      <template if:true={periodeOuverte}>
+        <div
+          class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_medium"
+          role="alert"
+        >
+          <span>La période de proposition est ouverte.</span>
+        </div>
+      </template>
+      <template if:false={periodeOuverte}>
+        <div
+          class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_medium"
+          role="alert"
+        >
+          <span>La période de proposition est fermée.</span>
+        </div>
+      </template>
+
+      <!-- État chargement -->
+      <template if:true={loading}>
+        <lightning-spinner
+          alternative-text="Chargement..."
+          size="medium"
+        ></lightning-spinner>
+      </template>
+
+      <!-- CAS 1 : aucune proposition active → formulaire -->
+      <template if:false={hasProposition}>
+        <template if:true={periodeOuverte}>
+          <h2 class="slds-text-heading_small slds-m-bottom_small">
+            Nouvelle proposition
+          </h2>
+
+          <lightning-input
+            label="Titre"
+            value={titre}
+            onchange={handleTitre}
+            required
+          ></lightning-input>
+          <lightning-textarea
+            label="Description"
+            value={description}
+            onchange={handleDescription}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Objectifs"
+            value={objectifs}
+            onchange={handleObjectifs}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Problématique"
+            value={problematique}
+            onchange={handleProblematique}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Technologies utilisées"
+            value={technologies}
+            onchange={handleTechnologies}
+          ></lightning-textarea>
+          <lightning-input
+            label="Spécialité"
+            value={specialite}
+            onchange={handleSpecialite}
+          ></lightning-input>
+
+          <lightning-combobox
+            label="Enseignant encadrant"
+            value={enseignantId}
+            placeholder="Sélectionner un enseignant"
+            options={enseignantOptions}
+            onchange={handleEnseignant}
+            required
+          >
+          </lightning-combobox>
+
+          <div class="slds-m-top_medium">
+            <lightning-button
+              variant="brand"
+              label="Soumettre la proposition"
+              onclick={handleSoumettre}
+              disabled={soumissionEnCours}
+            >
+            </lightning-button>
+          </div>
+        </template>
+      </template>
+
+      <!-- CAS 2 : proposition active → suivi -->
+      <template if:true={hasProposition}>
+        <h2 class="slds-text-heading_small slds-m-bottom_small">
+          Suivi de ma proposition
+        </h2>
+
+        <div class="slds-box slds-m-bottom_medium">
+          <p><strong>Titre :</strong> {proposition.Name}</p>
+          <p><strong>Encadrant :</strong> {proposition.Encadrant__r.Name}</p>
+          <p><strong>Statut :</strong> {proposition.Statut__c}</p>
+          <p>
+            <strong>Validation encadrant :</strong>
+            {proposition.Validation_Encadrant__c}
+          </p>
+          <p>
+            <strong>Décision responsable :</strong>
+            {proposition.D_cision_responsable__c}
+          </p>
+          <p><strong>Date :</strong> {proposition.Date_de_proposition__c}</p>
+        </div>
+
+        <!-- Décision = Modification demandée → formulaire de modification -->
+        <template if:true={modificationDemandee}>
+          <div
+            class="slds-notify slds-notify_alert slds-theme_warning slds-m-bottom_medium"
+          >
+            <span
+              >Le Responsable PFE demande une modification :
+              {proposition.Commentaire_responsable__c}</span
+            >
+          </div>
+
+          <lightning-input
+            label="Titre"
+            value={titre}
+            onchange={handleTitre}
+          ></lightning-input>
+          <lightning-textarea
+            label="Description"
+            value={description}
+            onchange={handleDescription}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Objectifs"
+            value={objectifs}
+            onchange={handleObjectifs}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Problématique"
+            value={problematique}
+            onchange={handleProblematique}
+          ></lightning-textarea>
+          <lightning-textarea
+            label="Technologies"
+            value={technologies}
+            onchange={handleTechnologies}
+          ></lightning-textarea>
+
+          <lightning-button
+            variant="brand"
+            label="Resoumettre"
+            onclick={handleResoumettre}
+          ></lightning-button>
+        </template>
+
+        <!-- Encadrant a refusé → changer d'enseignant -->
+        <template if:true={encadrantRefuse}>
+          <div
+            class="slds-notify slds-notify_alert slds-theme_error slds-m-bottom_medium"
+          >
+            <span>L'enseignant a refusé l'encadrement.</span>
+          </div>
+
+          <template if:true={periodeOuverte}>
+            <lightning-combobox
+              label="Choisir un nouvel enseignant"
+              value={nouvelEnseignantId}
+              options={enseignantOptions}
+              onchange={handleNouvelEnseignant}
+            >
+            </lightning-combobox>
+            <lightning-button
+              variant="brand"
+              label="Changer d'enseignant"
+              onclick={handleChangerEnseignant}
+            ></lightning-button>
+          </template>
+        </template>
+      </template>
+    </div>
+  </lightning-card>
+</template>
