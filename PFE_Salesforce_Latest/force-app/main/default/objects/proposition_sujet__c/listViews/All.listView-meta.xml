@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Decision_Enseignant__c</columns>
+    <columns>Decision_Responsable__c</columns>
+    <columns>Encadrant_Souhaite__c</columns>
+    <columns>Etudiant_Propose__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All</label>
+</ListView>

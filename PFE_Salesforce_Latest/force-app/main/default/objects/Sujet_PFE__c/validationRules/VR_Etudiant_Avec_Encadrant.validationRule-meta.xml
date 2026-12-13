@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Etudiant_Avec_Encadrant</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Etudiant_proposant__c)),
+    ISBLANK(Encadrant__c)
+)</errorConditionFormula>
+    <errorDisplayField>Encadrant__c</errorDisplayField>
+    <errorMessage>Vous devez sélectionner un encadrant pour votre sujet PFE.</errorMessage>
+</ValidationRule>

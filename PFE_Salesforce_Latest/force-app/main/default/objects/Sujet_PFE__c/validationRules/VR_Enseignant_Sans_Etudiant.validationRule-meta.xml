@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Enseignant_Sans_Etudiant</fullName>
+    <active>true</active>
+    <description>Empêcher un enseignant de créer un sujet avec un étudiant proposant.</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Type_de_proposition__c, &quot;Enseignant&quot;),
+    NOT(ISBLANK(Etudiant_proposant__c))
+)</errorConditionFormula>
+    <errorDisplayField>Etudiant_proposant__c</errorDisplayField>
+    <errorMessage>Un sujet proposé par un enseignant ne peut pas avoir un étudiant proposant.</errorMessage>
+</ValidationRule>

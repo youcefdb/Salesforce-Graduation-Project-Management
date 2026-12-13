@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Grants System Administrators Read-only FLS on PFE__c.Sujet_PFE__c so the lookup relationship is visible in Setup, SOQL, describe calls, and Lightning Record Pages.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>PFE__c.Sujet_PFE__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PFE Admin Sujet PFE Read</label>
+</PermissionSet>

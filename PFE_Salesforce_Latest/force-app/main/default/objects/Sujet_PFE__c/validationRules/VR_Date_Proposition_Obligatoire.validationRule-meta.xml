@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Date_Proposition_Obligatoire</fullName>
+    <active>true</active>
+    <errorConditionFormula>ISBLANK(Date_de_proposition__c)</errorConditionFormula>
+    <errorDisplayField>Date_de_proposition__c</errorDisplayField>
+    <errorMessage>La date de proposition est obligatoire.</errorMessage>
+</ValidationRule>

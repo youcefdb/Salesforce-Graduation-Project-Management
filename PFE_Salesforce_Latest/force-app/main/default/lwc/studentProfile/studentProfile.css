@@ -1,0 +1,128 @@
+@import 'c/profileDesignTokens';
+
+.sp-state-card {
+    padding: 48px 24px;
+}
+
+.sp-loading-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 96px;
+}
+
+.sp-loading-text {
+    margin: 56px 0 0;
+    font-size: 14px;
+    color: var(--mp-text-secondary);
+}
+
+.sp-error-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: var(--mp-space-5) var(--mp-space-6);
+    border-color: var(--mp-error-border);
+    background-color: var(--mp-error-soft);
+}
+
+.sp-error-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-error);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.sp-error-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--mp-error);
+}
+
+.sp-error-message {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--mp-text-main);
+    line-height: 1.5;
+}
+
+.sp-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mp-space-3);
+    padding: 14px 18px;
+    border-radius: var(--mp-radius-md);
+    background-color: var(--mp-warning-soft);
+    border: 1px solid var(--mp-warning-border);
+}
+
+.sp-warning-icon {
+    --slds-c-icon-color-foreground-default: var(--mp-warning);
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.sp-warning-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sp-warning-text {
+    margin: 0;
+    font-size: 13px;
+    color: #92400e;
+    line-height: 1.45;
+}
+
+.sp-overview-card {
+    border-top: 4px solid var(--mp-primary);
+}
+
+.sp-overview-body {
+    padding: 28px;
+}
+
+.sp-overview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.sp-overview-name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--mp-text-main);
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.sp-overview-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sp-badge-icon-light {
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+
+.sp-overview-email {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mp-text-secondary);
+}
+
+@media (max-width: 600px) {
+    .sp-overview-body {
+        padding: 22px 18px;
+    }
+
+    .sp-overview-name {
+        font-size: 20px;
+    }
+}

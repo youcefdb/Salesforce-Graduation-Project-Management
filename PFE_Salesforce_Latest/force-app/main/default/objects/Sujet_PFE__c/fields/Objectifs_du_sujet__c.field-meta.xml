@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Objectifs_du_sujet__c</fullName>
+    <description>Décrire les objectifs principaux du sujet PFE</description>
+    <inlineHelpText>Saisir les objectifs que le projet PFE doit atteindre.</inlineHelpText>
+    <label>Objectifs du sujet</label>
+    <length>32768</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Html</type>
+    <visibleLines>25</visibleLines>
+</CustomField>

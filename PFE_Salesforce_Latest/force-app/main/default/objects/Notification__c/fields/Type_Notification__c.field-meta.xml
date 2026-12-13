@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_Notification__c</fullName>
+    <label>Type Notification</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Sujet</fullName>
+                <default>false</default>
+                <label>Sujet</label>
+            </value>
+            <value>
+                <fullName>Encadrement</fullName>
+                <default>false</default>
+                <label>Encadrement</label>
+            </value>
+            <value>
+                <fullName>Soutenance</fullName>
+                <default>false</default>
+                <label>Soutenance</label>
+            </value>
+            <value>
+                <fullName>Jury</fullName>
+                <default>false</default>
+                <label>Jury</label>
+            </value>
+            <value>
+                <fullName>Évaluation</fullName>
+                <default>false</default>
+                <label>Évaluation</label>
+            </value>
+            <value>
+                <fullName>Autre</fullName>
+                <default>false</default>
+                <label>Autre</label>
+            </value>
+            <value>
+                <fullName>Invitation groupe</fullName>
+                <default>false</default>
+                <label>Invitation groupe</label>
+            </value>
+            <value>
+                <fullName>Reponse invitation</fullName>
+                <default>false</default>
+                <label>Reponse invitation</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

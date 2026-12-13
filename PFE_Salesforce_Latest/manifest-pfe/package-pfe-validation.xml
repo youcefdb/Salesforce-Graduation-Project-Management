@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>PortalNotificationService</members>
+        <members>PropositionWorkflowService</members>
+        <members>PropositionWorkflowServiceTest</members>
+        <members>ResponsiblePortalControllerTest</members>
+        <members>ResponsibleSubjectsController</members>
+        <members>ResponsibleSubjectsControllerTest</members>
+        <members>StudentPortalController</members>
+        <members>StudentPortalControllerTest</members>
+        <members>TeacherPortalControllerTest</members>
+        <members>TeamFormationService</members>
+        <members>TeamFormationServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>responsibleSubjects</members>
+        <members>studentPfe</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <version>68.0</version>
+</Package>

@@ -1,0 +1,230 @@
+@import 'c/profileDesignTokens';
+
+.tr-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.tr-stat-card {
+    padding: 18px 20px;
+}
+
+.tr-stat-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--mp-text-secondary);
+}
+
+.tr-stat-value {
+    margin: 8px 0 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--mp-primary);
+}
+
+.tr-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.tr-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tr-tab {
+    border: 1px solid var(--mp-border);
+    background: var(--mp-surface);
+    color: var(--mp-text-secondary);
+    border-radius: var(--mp-radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tr-tab-active {
+    background: var(--mp-primary);
+    color: #ffffff;
+    border-color: var(--mp-primary);
+}
+
+.tr-search-wrap {
+    flex: 1 1 260px;
+    max-width: 380px;
+}
+
+.tr-search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-sm);
+    font-size: 13px;
+    background: var(--mp-surface);
+    color: var(--mp-text-main);
+}
+
+.tr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.tr-item {
+    padding: 18px 20px;
+}
+
+.tr-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tr-item-title {
+    margin: 0;
+    font-size: var(--mp-fs-md);
+    font-weight: 700;
+    color: var(--mp-primary);
+}
+
+.tr-item-meta {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.tr-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tr-desc {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    color: var(--mp-secondary);
+}
+
+.tr-details {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--mp-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.tr-detail-row {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.tr-detail-label {
+    font-weight: 600;
+    color: var(--mp-text-main);
+    margin-right: 4px;
+}
+
+.tr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+}
+
+.tr-btn {
+    border-radius: var(--mp-radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.tr-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.tr-btn-primary {
+    background: var(--mp-primary-gradient, var(--mp-primary));
+    color: #ffffff;
+}
+
+.tr-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.tr-btn-secondary {
+    background: var(--mp-surface);
+    color: var(--mp-text-main);
+    border-color: var(--mp-border);
+}
+
+.tr-closed-note {
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.tr-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.tr-page-info {
+    font-size: 13px;
+    color: var(--mp-text-secondary);
+}
+
+.tr-empty {
+    padding: 28px;
+    text-align: center;
+    color: var(--mp-text-secondary);
+}
+
+.tr-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tr-modal-subject {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mp-text-main);
+}
+
+.tr-modal-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--mp-radius-sm);
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.tr-modal-error-icon {
+    --sds-c-icon-color-foreground-default: #dc2626;
+    flex-shrink: 0;
+    margin-top: 2px;
+}

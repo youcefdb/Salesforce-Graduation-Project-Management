@@ -1,0 +1,365 @@
+<template>
+    <template lwc:if={isOpen}>
+        <div class="spm-modal-backdrop" role="presentation">
+            <section
+                class="spm-modal-dialog"
+                role="dialog"
+                tabindex="-1"
+                aria-modal="true"
+                aria-labelledby="spm-modal-title"
+                onkeydown={handleModalKeydown}
+            >
+                <header class="spm-modal-header">
+                    <div class="spm-modal-header-left">
+                        <div class="spm-modal-icon-wrap">
+                            <lightning-icon icon-name="utility:education" size="small" class="spm-modal-header-icon"></lightning-icon>
+                        </div>
+                        <div>
+                            <h2 id="spm-modal-title" class="spm-modal-title">{formModalTitle}</h2>
+                            <p class="spm-modal-subtitle">{formModalSubtitle}</p>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        class="spm-modal-close-btn"
+                        aria-label="Close modal"
+                        disabled={isSubmitting}
+                        onclick={handleClose}
+                    >
+                        <lightning-icon icon-name="utility:close" size="x-small" class="spm-close-icon"></lightning-icon>
+                    </button>
+                </header>
+
+                <div class="spm-modal-body">
+                    <template lwc:if={hasSpecialtyError}>
+                        <div class="spm-error-banner" role="alert">
+                            <lightning-icon icon-name="utility:error" size="x-small" class="spm-error-icon"></lightning-icon>
+                            <p class="spm-error-text">{studentSpecialtyError}</p>
+                        </div>
+                    </template>
+
+                    <template lwc:if={isEditMode}>
+                        <div class="spm-info-banner" role="status">
+                            <lightning-icon icon-name="utility:warning" size="x-small" class="spm-info-icon"></lightning-icon>
+                            <p class="spm-info-text">
+                                Resubmitting a modified proposition resets both Teacher and Responsible decisions to pending review.
+                            </p>
+                        </div>
+                    </template>
+
+                    <!-- Section 01: Subject Information -->
+                    <section class="spm-section-card" aria-label="Subject Information">
+                        <div class="spm-section-header">
+                            <span class="spm-section-num">01</span>
+                            <h3 class="spm-section-title">Subject Information</h3>
+                        </div>
+
+                        <div class="spm-field-group">
+                            <label class="spm-field-label" for="spm-title-input">
+                                <abbr class="spm-required" title="required">*</abbr> Subject Title
+                            </label>
+                            <input
+                                id="spm-title-input"
+                                type="text"
+                                class={titleInputClass}
+                                maxlength="80"
+                                placeholder="e.g., AI-Assisted Cloud Fault Detection Platform"
+                                value={formTitle}
+                                data-field="title"
+                                aria-invalid={titleError}
+                                oninput={handleFieldChange}
+                            />
+                            <template lwc:if={titleError}>
+                                <p class="spm-field-error" role="alert">{titleError}</p>
+                            </template>
+                        </div>
+
+                        <div class="spm-field-group">
+                            <label class="spm-field-label" for="spm-readonly-speciality">Speciality</label>
+                            <div id="spm-readonly-speciality" class="spm-readonly-field" aria-readonly="true">
+                                <lightning-icon icon-name="utility:lock" size="xx-small" class="spm-lock-icon"></lightning-icon>
+                                <span class="spm-readonly-value">{displaySpecialtyName}</span>
+                            </div>
+                            <p class="spm-field-help">Automatically assigned from your student profile.</p>
+                        </div>
+                    </section>
+
+                    <template lwc:if={isEditMode}>
+                        <!-- Section 02: Group & Team Size -->
+                        <section class="spm-section-card" aria-label="Group and Team Size">
+                            <div class="spm-section-header">
+                                <span class="spm-section-num">02</span>
+                                <h3 class="spm-section-title">Group &amp; Team Size</h3>
+                                <span class="spm-team-badge">{teamSummaryLabel}</span>
+                            </div>
+
+                            <template lwc:if={hasExistingGroup}>
+                                <p class="spm-field-help">Current group: <strong>{editGroupName}</strong></p>
+                            </template>
+
+                            <div class="spm-field-group">
+                                <label class="spm-field-label" for="spm-edit-max-students">Max Students</label>
+                                <select
+                                    id="spm-edit-max-students"
+                                    class="spm-select"
+                                    data-field="maxStudents"
+                                    onchange={handleFieldChange}
+                                >
+                                    <template for:each={maxStudentOptions} for:item="opt">
+                                        <option key={opt.value} value={opt.value} selected={opt.selected}>
+                                            {opt.label}
+                                        </option>
+                                    </template>
+                                </select>
+                            </div>
+
+                            <div class="spm-field-group">
+                                <span class="spm-field-label">Group Members</span>
+                                <div class="spm-member-list">
+                                    <div class="spm-member-row spm-member-owner">
+                                        <span>You (Team Leader)</span>
+                                        <lightning-icon icon-name="utility:lock" size="xx-small" class="spm-lock-icon"></lightning-icon>
+                                    </div>
+                                    <template lwc:if={hasSelectedMembers}>
+                                        <template for:each={selectedMembers} for:item="member">
+                                            <div key={member.id} class="spm-member-row">
+                                                <span>{member.label}</span>
+                                                <button
+                                                    type="button"
+                                                    class="spm-remove-member-btn"
+                                                    data-id={member.id}
+                                                    onclick={handleRemoveMember}
+                                                >
+                                                    Remove
+                                                </button>
+                                            </div>
+                                        </template>
+                                    </template>
+                                </div>
+
+                                <template lwc:if={canAddMember}>
+                                    <div class="spm-add-member-row">
+                                        <select
+                                            class="spm-select"
+                                            aria-label="Select teammate to add"
+                                            data-field="memberPicker"
+                                            value={memberPickerId}
+                                            onchange={handleMemberPickerChange}
+                                        >
+                                            <option value="">Select a student to add...</option>
+                                            <template for:each={availableMemberOptions} for:item="stu">
+                                                <option key={stu.value} value={stu.value}>{stu.label}</option>
+                                            </template>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            class="spm-btn spm-btn-secondary spm-add-member-btn"
+                                            onclick={handleAddMember}
+                                        >
+                                            Add Member
+                                        </button>
+                                    </div>
+                                </template>
+
+                                <template lwc:if={groupError}>
+                                    <p class="spm-field-error" role="alert">{groupError}</p>
+                                </template>
+                            </div>
+                        </section>
+                    </template>
+                    <template lwc:else>
+                        <!-- Section 02: Supervision -->
+                        <section class="spm-section-card" aria-label="Supervision">
+                            <div class="spm-section-header">
+                                <span class="spm-section-num">02</span>
+                                <h3 class="spm-section-title">Supervision</h3>
+                            </div>
+
+                            <div class="spm-field-group">
+                                <label class="spm-field-label" for="spm-teacher-search">
+                                    <abbr class="spm-required" title="required">*</abbr> Requested Supervisor
+                                </label>
+
+                                <template lwc:if={hasSelectedTeacher}>
+                                    <div class="spm-selected-teacher" role="status">
+                                        <div class="spm-selected-info">
+                                            <lightning-icon icon-name="utility:user" size="xx-small" class="spm-user-icon"></lightning-icon>
+                                            <span class="spm-selected-name">{selectedTeacherOption.label}</span>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            class="spm-change-teacher-btn"
+                                            onclick={handleClearSelectedTeacher}
+                                        >
+                                            Change
+                                        </button>
+                                    </div>
+                                </template>
+                                <template lwc:else>
+                                    <div class="spm-combobox-wrap">
+                                        <div class="spm-search-input-wrap">
+                                            <lightning-icon icon-name="utility:search" size="xx-small" class="spm-search-icon"></lightning-icon>
+                                            <input
+                                                id="spm-teacher-search"
+                                                type="text"
+                                                class={teacherSearchClass}
+                                                role="combobox"
+                                                aria-autocomplete="list"
+                                                aria-expanded={isTeacherDropdownOpen}
+                                                aria-controls="spm-teacher-listbox"
+                                                aria-activedescendant={activeDescendantId}
+                                                placeholder="Search supervisor by name..."
+                                                value={teacherSearchTerm}
+                                                onfocus={handleTeacherSearchFocus}
+                                                oninput={handleTeacherSearchInput}
+                                                onkeydown={handleTeacherSearchKeydown}
+                                            />
+                                        </div>
+
+                                        <template lwc:if={isTeacherDropdownOpen}>
+                                            <div id="spm-teacher-listbox" class="spm-dropdown" role="listbox" aria-label="Supervisors">
+                                                <template lwc:if={hasVisibleTeachers}>
+                                                    <template for:each={visibleTeachers} for:item="teacher">
+                                                        <button
+                                                            key={teacher.value}
+                                                            id={teacher.optionId}
+                                                            type="button"
+                                                            role="option"
+                                                            aria-selected={teacher.isSelected}
+                                                            class={teacher.optionClass}
+                                                            data-value={teacher.value}
+                                                            onclick={handleSelectTeacher}
+                                                        >
+                                                            <span class="spm-option-name">{teacher.label}</span>
+                                                            <template lwc:if={teacher.hasMeta}>
+                                                                <span class="spm-option-meta">{teacher.meta}</span>
+                                                            </template>
+                                                        </button>
+                                                    </template>
+                                                    <template lwc:if={hasMoreTeachersHint}>
+                                                        <p class="spm-dropdown-hint">{moreTeachersHintText}</p>
+                                                    </template>
+                                                </template>
+                                                <template lwc:else>
+                                                    <p class="spm-dropdown-empty">No supervisor matches your search.</p>
+                                                </template>
+                                                <div class="spm-dropdown-footer">
+                                                    <button type="button" class="spm-dropdown-close" onclick={handleCloseDropdown}>
+                                                        Close list
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <template lwc:if={teacherError}>
+                                    <p class="spm-field-error" role="alert">{teacherError}</p>
+                                </template>
+                            </div>
+                        </section>
+
+                        <!-- Section 03: Project Configuration -->
+                        <section class="spm-section-card" aria-label="Project Configuration">
+                            <div class="spm-section-header">
+                                <span class="spm-section-num">03</span>
+                                <h3 class="spm-section-title">Project Configuration</h3>
+                            </div>
+
+                            <div class="spm-modal-row">
+                                <div class="spm-field-group">
+                                    <label class="spm-field-label" for="spm-subject-type">Subject Type</label>
+                                    <select
+                                        id="spm-subject-type"
+                                        class="spm-select"
+                                        data-field="subjectType"
+                                        onchange={handleFieldChange}
+                                    >
+                                        <template for:each={subjectTypeOptions} for:item="opt">
+                                            <option key={opt.value} value={opt.value} selected={opt.selected}>
+                                                {opt.label}
+                                            </option>
+                                        </template>
+                                    </select>
+                                </div>
+
+                                <div class="spm-field-group">
+                                    <label class="spm-field-label" for="spm-max-students">Max Students</label>
+                                    <select
+                                        id="spm-max-students"
+                                        class="spm-select"
+                                        data-field="maxStudents"
+                                        onchange={handleFieldChange}
+                                    >
+                                        <template for:each={maxStudentOptions} for:item="opt">
+                                            <option key={opt.value} value={opt.value} selected={opt.selected}>
+                                                {opt.label}
+                                            </option>
+                                        </template>
+                                    </select>
+                                </div>
+                            </div>
+                        </section>
+                    </template>
+
+                    <!-- Section 04: Project Description -->
+                    <section class="spm-section-card" aria-label="Project Description">
+                        <div class="spm-section-header">
+                            <span class="spm-section-num">{descriptionSectionNumber}</span>
+                            <h3 class="spm-section-title">Project Description</h3>
+                        </div>
+
+                        <div class="spm-field-group">
+                            <label class="spm-field-label" for="spm-description-input">
+                                <abbr class="spm-required" title="required">*</abbr> Description
+                            </label>
+                            <textarea
+                                id="spm-description-input"
+                                class={descInputClass}
+                                placeholder="Describe the problem you want to solve, main objectives, expected deliverables, and methodology..."
+                                data-field="description"
+                                oninput={handleFieldChange}
+                            >{formDescription}</textarea>
+                            <template lwc:if={descriptionError}>
+                                <p class="spm-field-error" role="alert">{descriptionError}</p>
+                            </template>
+                        </div>
+
+                        <div class="spm-field-group">
+                            <label class="spm-field-label" for="spm-technologies-input">Technologies</label>
+                            <input
+                                id="spm-technologies-input"
+                                type="text"
+                                class="spm-input"
+                                placeholder="e.g., Python, React, PostgreSQL, Salesforce LWC"
+                                value={formTechnologies}
+                                data-field="technologies"
+                                oninput={handleFieldChange}
+                            />
+                            <p class="spm-field-help">Separate multiple technologies with commas.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <footer class="spm-modal-footer">
+                    <button
+                        type="button"
+                        class="spm-btn spm-btn-secondary"
+                        disabled={isSubmitting}
+                        onclick={handleClose}
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        class="spm-btn spm-btn-primary"
+                        disabled={isSubmitDisabled}
+                        onclick={handleSubmit}
+                    >
+                        {formSubmitLabel}
+                    </button>
+                </footer>
+            </section>
+        </div>
+    </template>
+</template>

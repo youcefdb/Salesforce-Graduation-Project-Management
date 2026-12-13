@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Nb_Places_Prises__c</fullName>
+    <label>Nb Places Prises</label>
+    <summaryFilterItems>
+        <field>Membre_Groupe__c.Statut__c</field>
+        <operation>notEqual</operation>
+        <value>Sorti</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Membre_Groupe__c.Statut__c</field>
+        <operation>notEqual</operation>
+        <value>Exclu</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Membre_Groupe__c.Statut__c</field>
+        <operation>notEqual</operation>
+        <value>Refusee</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Membre_Groupe__c.Groupe__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

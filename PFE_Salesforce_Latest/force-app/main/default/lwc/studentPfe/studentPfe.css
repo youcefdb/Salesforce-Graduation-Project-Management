@@ -1,0 +1,127 @@
+@import 'c/profileDesignTokens';
+
+.sp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sp-item {
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: var(--mp-space-4) var(--mp-space-5);
+    background-color: var(--mp-bg);
+    transition: border-color var(--mp-transition), box-shadow var(--mp-transition);
+}
+
+.sp-item:hover {
+    border-color: #cbd5e1;
+    box-shadow: var(--mp-shadow-sm);
+}
+
+.sp-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--mp-space-3);
+    flex-wrap: wrap;
+}
+
+.sp-item-title {
+    margin: 0;
+    font-size: var(--mp-fs-md);
+    font-weight: 700;
+    color: var(--mp-primary);
+}
+
+.sp-meta,
+.sp-muted {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.sp-desc {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--mp-secondary);
+}
+
+.sp-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--mp-border);
+}
+
+.sp-detail-row {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--mp-text-secondary);
+}
+
+.sp-detail-label {
+    font-weight: 600;
+    color: var(--mp-text-main);
+    margin-right: 4px;
+}
+
+.sp-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.sp-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.sp-btn {
+    border-radius: var(--mp-radius-sm);
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all var(--mp-transition);
+}
+
+.sp-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.sp-btn-primary {
+    background: var(--mp-primary-gradient, var(--mp-primary));
+    color: #ffffff;
+}
+
+.sp-btn-secondary {
+    background: var(--mp-surface);
+    color: var(--mp-text-main);
+    border-color: var(--mp-border);
+}
+
+.sp-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.sp-modal-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.sp-modal-note {
+    margin-bottom: 0;
+}

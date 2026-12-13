@@ -1,0 +1,241 @@
+<template>
+  <section class="ra-section" aria-label="Study Path Analytics">
+    <div class="ra-section-header">
+      <div class="ra-section-title-group">
+        <lightning-icon
+          icon-name="utility:chart"
+          size="x-small"
+          class="mp-card-header-icon"
+        ></lightning-icon>
+        <h2 class="ra-section-title">Study Path Analytics</h2>
+      </div>
+      <template lwc:if={studyPathLabel}>
+        <span class="mp-badge mp-badge-accent">{studyPathLabel}</span>
+      </template>
+    </div>
+
+    <template lwc:if={isLoading}>
+      <div class="mp-card ra-state-card">
+        <div class="ra-loading-box">
+          <lightning-spinner
+            alternative-text="Loading analytics"
+            size="medium"
+          ></lightning-spinner>
+          <p class="ra-loading-text">Loading Study Path Analytics&hellip;</p>
+        </div>
+      </div>
+    </template>
+
+    <template lwc:elseif={errorMessage}>
+      <div class="mp-card ra-error-card" role="alert">
+        <lightning-icon
+          icon-name="utility:error"
+          size="small"
+          class="ra-error-icon"
+        ></lightning-icon>
+        <div>
+          <h3 class="ra-error-title">Unable to Load Study Path Analytics</h3>
+          <p class="ra-error-message">{errorMessage}</p>
+        </div>
+      </div>
+    </template>
+
+    <template lwc:else>
+      <div class="ra-charts-grid">
+        <!-- Chart 1: Placeholder Column Chart -->
+        <article class="mp-card ra-chart-card">
+          <div class="mp-card-header">
+            <div class="mp-card-header-left">
+              <lightning-icon
+                icon-name="utility:metrics"
+                size="x-small"
+                class="mp-card-header-icon"
+              ></lightning-icon>
+              <h3 class="mp-card-title">Performance Overview</h3>
+            </div>
+            <span class="mp-badge mp-badge-neutral">Metric TBD</span>
+          </div>
+          <div class="mp-card-body ra-chart-body">
+            <div
+              class="ra-placeholder-chart"
+              aria-label="Placeholder column chart"
+            >
+              <div class="ra-bars-plot">
+                <template for:each={placeholderBars} for:item="bar">
+                  <div key={bar.id} class="ra-bar-col">
+                    <div class="ra-bar-track">
+                      <div
+                        class="ra-bar-fill ra-bar-placeholder"
+                        style={bar.heightStyle}
+                        title="Placeholder metric — to be defined"
+                      ></div>
+                    </div>
+                    <span class="ra-bar-xlabel">{bar.label}</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+            <p class="ra-chart-note">
+              Visual placeholder — final business metric will be connected in a
+              future update.
+            </p>
+          </div>
+        </article>
+
+        <!-- Chart 2: Graduation Scores Histogram (/20) -->
+        <article class="mp-card ra-chart-card">
+          <div class="mp-card-header">
+            <div class="mp-card-header-left">
+              <lightning-icon
+                icon-name="utility:trending"
+                size="x-small"
+                class="mp-card-header-icon"
+              ></lightning-icon>
+              <h3 class="mp-card-title">Graduation Scores (/20)</h3>
+            </div>
+            <span class="mp-badge mp-badge-success">{graduatedBadgeLabel}</span>
+          </div>
+          <div class="mp-card-body ra-chart-body">
+            <template lwc:if={hasGraduatedStudents}>
+              <div
+                class="ra-histogram-wrap"
+                aria-label="Graduation scores histogram"
+              >
+                <div class="ra-bars-plot ra-bars-plot-8">
+                  <template for:each={histogramBars} for:item="bucket">
+                    <div
+                      key={bucket.label}
+                      class="ra-bar-col"
+                      title={bucket.tooltip}
+                    >
+                      <span class="ra-bar-count">{bucket.count}</span>
+                      <div class="ra-bar-track">
+                        <div class="ra-bar-fill" style={bucket.barStyle}></div>
+                      </div>
+                      <span class="ra-bar-xlabel">{bucket.label}</span>
+                    </div>
+                  </template>
+                </div>
+                <p class="ra-axis-caption">
+                  Score Intervals (/20) &bull; Y-axis: Students
+                </p>
+              </div>
+            </template>
+            <template lwc:else>
+              <div class="pg-empty-state ra-empty-compact">
+                <div class="pg-empty-icon-wrap">
+                  <lightning-icon
+                    icon-name="utility:trending"
+                    size="small"
+                  ></lightning-icon>
+                </div>
+                <p class="pg-empty-title">No graduation scores yet</p>
+                <p class="pg-empty-desc">
+                  No qualifying &ldquo;Admis&rdquo; defense records found for
+                  this study path.
+                </p>
+              </div>
+            </template>
+          </div>
+        </article>
+
+        <!-- Chart 3: Students by Branch (Pie Chart) -->
+        <article class="mp-card ra-chart-card">
+          <div class="mp-card-header">
+            <div class="mp-card-header-left">
+              <lightning-icon
+                icon-name="utility:groups"
+                size="x-small"
+                class="mp-card-header-icon"
+              ></lightning-icon>
+              <h3 class="mp-card-title">Students by Branch</h3>
+            </div>
+            <span class="mp-badge mp-badge-accent">{branchBadgeLabel}</span>
+          </div>
+          <div class="mp-card-body ra-chart-body">
+            <template lwc:if={hasBranchStudents}>
+              <div class="ra-pie-layout">
+                <div class="ra-pie-svg-wrap">
+                  <svg
+                    class="ra-pie-svg"
+                    viewBox="0 0 120 120"
+                    role="img"
+                    aria-label="Students by Branch Pie Chart"
+                  >
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="40"
+                      fill="none"
+                      stroke="#e2e8f0"
+                      stroke-width="24"
+                    ></circle>
+                    <template for:each={pieSlices} for:item="slice">
+                      <template lwc:if={slice.hasSegment}>
+                        <circle
+                          key={slice.shortLabel}
+                          cx="60"
+                          cy="60"
+                          r="40"
+                          fill="none"
+                          stroke={slice.strokeColor}
+                          stroke-width="24"
+                          stroke-dasharray={slice.dashArray}
+                          stroke-dashoffset={slice.dashOffset}
+                          transform="rotate(-90 60 60)"
+                          class="ra-pie-segment"
+                        >
+                          <title>{slice.tooltip}</title>
+                        </circle>
+                      </template>
+                    </template>
+                  </svg>
+                  <div class="ra-pie-center">
+                    <span class="ra-pie-total">{totalBranchStudents}</span>
+                    <span class="ra-pie-sub">Total</span>
+                  </div>
+                </div>
+
+                <ul class="ra-legend" aria-label="Branch distribution legend">
+                  <template for:each={pieSlices} for:item="slice">
+                    <li
+                      key={slice.shortLabel}
+                      class="ra-legend-item"
+                      title={slice.fullName}
+                    >
+                      <div class="ra-legend-left">
+                        <span
+                          class="ra-legend-dot"
+                          style={slice.dotStyle}
+                        ></span>
+                        <span class="ra-legend-code">{slice.shortLabel}</span>
+                      </div>
+                      <span class="ra-legend-val">
+                        {slice.count} ({slice.pctDisplay})
+                      </span>
+                    </li>
+                  </template>
+                </ul>
+              </div>
+            </template>
+            <template lwc:else>
+              <div class="pg-empty-state ra-empty-compact">
+                <div class="pg-empty-icon-wrap">
+                  <lightning-icon
+                    icon-name="utility:groups"
+                    size="small"
+                  ></lightning-icon>
+                </div>
+                <p class="pg-empty-title">No branch data yet</p>
+                <p class="pg-empty-desc">
+                  No students with an assigned branch were found in this study
+                  path.
+                </p>
+              </div>
+            </template>
+          </div>
+        </article>
+      </div>
+    </template>
+  </section>
+</template>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_salle__c</fullName>
+    <label>Type_salle</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Salle classique</fullName>
+                <default>false</default>
+                <label>Salle classique</label>
+            </value>
+            <value>
+                <fullName>Salle informatique</fullName>
+                <default>false</default>
+                <label>Salle informatique</label>
+            </value>
+            <value>
+                <fullName>Laboratoire</fullName>
+                <default>false</default>
+                <label>Laboratoire</label>
+            </value>
+            <value>
+                <fullName>Amphi-théâtre</fullName>
+                <default>false</default>
+                <label>Amphi-théâtre</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

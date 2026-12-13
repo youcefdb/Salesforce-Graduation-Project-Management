@@ -1,0 +1,206 @@
+<template>
+  <template lwc:if={isGuest}>
+    <main class="pl-guest-main">
+      <slot></slot>
+    </main>
+  </template>
+
+  <template lwc:else>
+    <div class="pl-shell">
+      <c-portal-header
+        platform-name="The Missing Piece"
+        user-name={displayName}
+        role-label={roleLabel}
+        photo-url={photoUrl}
+        has-custom-photo={hasCustomPhoto}
+        is-mobile-menu-open={isMobileMenuOpen}
+        home-page-name={homePageName}
+        profile-page-name={profilePageName}
+        show-portal-actions={isRoleResolved}
+        can-switch-workspace={canSwitchWorkspace}
+        active-workspace={activeWorkspace}
+        unread-notification-count={unreadNotificationCount}
+        ontogglemenu={handleToggleMenu}
+        onnavigate={handleNavigate}
+        onswitchworkspace={handleSwitchWorkspace}
+        onlogout={handleLogout}
+      ></c-portal-header>
+
+      <template lwc:if={isContextLoading}>
+        <main class="pl-loading-main" role="main">
+          <div class="pl-loading-box">
+            <lightning-spinner
+              alternative-text="Verifying portal access"
+              size="medium"
+            ></lightning-spinner>
+          </div>
+        </main>
+      </template>
+
+      <template lwc:elseif={showUnresolvedAccessNotice}>
+        <main class="pl-notice-main" role="main">
+          <div class="pl-notice-card" role="alert">
+            <lightning-icon
+              icon-name="utility:lock"
+              size="medium"
+              class="pl-notice-icon"
+            ></lightning-icon>
+            <h1 class="pl-notice-title">{accessNoticeTitle}</h1>
+            <p class="pl-notice-text">{accessNoticeMessage}</p>
+            <button type="button" class="pl-notice-btn" onclick={handleLogout}>
+              Log Out
+            </button>
+          </div>
+        </main>
+      </template>
+
+      <template lwc:elseif={showWorkspaceSelector}>
+        <main class="pl-notice-main" role="main">
+          <div class="pl-workspace-card">
+            <h1 class="pl-notice-title">Choose Your Workspace</h1>
+            <p class="pl-notice-text">
+              Your account has both Teacher and Responsible capabilities. Select
+              which workspace you want to open now—you can switch at any time
+              from the header.
+            </p>
+            <div class="pl-workspace-grid">
+              <button
+                type="button"
+                class="pl-workspace-option"
+                onclick={handleSelectTeacherWorkspace}
+              >
+                <div class="pl-workspace-icon-wrap">
+                  <lightning-icon
+                    icon-name="utility:user"
+                    size="medium"
+                    class="pl-workspace-icon"
+                  ></lightning-icon>
+                </div>
+                <span class="pl-workspace-title">Teacher</span>
+                <span class="pl-workspace-desc">
+                  View supervised PFE projects, submit subject proposals, and
+                  manage your academic profile.
+                </span>
+              </button>
+
+              <button
+                type="button"
+                class="pl-workspace-option"
+                onclick={handleSelectResponsibleWorkspace}
+              >
+                <div class="pl-workspace-icon-wrap">
+                  <lightning-icon
+                    icon-name="utility:approval"
+                    size="medium"
+                    class="pl-workspace-icon"
+                  ></lightning-icon>
+                </div>
+                <span class="pl-workspace-title">Responsible</span>
+                <span class="pl-workspace-desc">
+                  Review and decide on PFE subject proposals, manage the
+                  catalogue, and oversee department PFE activity.
+                </span>
+              </button>
+            </div>
+          </div>
+        </main>
+      </template>
+
+      <template lwc:else>
+        <div class="pl-body">
+          <c-portal-sidebar
+            navigation-items={navigationItems}
+            active-nav-id={activeNavId}
+            is-mobile-open={isMobileMenuOpen}
+            section-label={sidebarSectionLabel}
+            unread-notification-count={unreadNotificationCount}
+            onnavigate={handleNavigate}
+            onlogout={handleLogout}
+            onclosedrawer={handleCloseDrawer}
+          ></c-portal-sidebar>
+
+          <main class="pl-main" role="main">
+            <template lwc:if={isCurrentPageAllowed}>
+              <slot></slot>
+            </template>
+            <template lwc:elseif={showWorkspaceSelector}>
+              <main class="pl-notice-main" role="main">
+                <div class="pl-workspace-card">
+                  <h1 class="pl-notice-title">Choose Your Workspace</h1>
+                  <p class="pl-notice-text">
+                    Your account has both Teacher and Responsible capabilities.
+                    Select which workspace you want to open now—you can switch
+                    at any time from the header.
+                  </p>
+                  <div class="pl-workspace-grid">
+                    <button
+                      type="button"
+                      class="pl-workspace-option"
+                      onclick={handleSelectTeacherWorkspace}
+                    >
+                      <div class="pl-workspace-icon-wrap">
+                        <lightning-icon
+                          icon-name="utility:user"
+                          size="medium"
+                          class="pl-workspace-icon"
+                        ></lightning-icon>
+                      </div>
+                      <span class="pl-workspace-title">Teacher</span>
+                      <span class="pl-workspace-desc">
+                        View supervised PFE projects, submit subject proposals,
+                        and manage your academic profile.
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="pl-workspace-option"
+                      onclick={handleSelectResponsibleWorkspace}
+                    >
+                      <div class="pl-workspace-icon-wrap">
+                        <lightning-icon
+                          icon-name="utility:approval"
+                          size="medium"
+                          class="pl-workspace-icon"
+                        ></lightning-icon>
+                      </div>
+                      <span class="pl-workspace-title">Responsible</span>
+                      <span class="pl-workspace-desc">
+                        Review and decide on PFE subject proposals, manage the
+                        catalogue, and oversee department PFE activity.
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </main>
+            </template>
+
+            <template lwc:else>
+              <div class="pl-notice-main">
+                <div class="pl-notice-card" role="alert">
+                  <lightning-icon
+                    icon-name="utility:ban"
+                    size="medium"
+                    class="pl-notice-icon"
+                  ></lightning-icon>
+                  <h1 class="pl-notice-title">Access Restricted</h1>
+                  <p class="pl-notice-text">
+                    You do not have permission to access this page with your
+                    current portal role.
+                  </p>
+                  <button
+                    type="button"
+                    class="pl-notice-btn"
+                    onclick={handleReturnHome}
+                  >
+                    Go to My Dashboard
+                  </button>
+                </div>
+              </div>
+            </template>
+          </main>
+        </div>
+      </template>
+    </div>
+  </template>
+</template>

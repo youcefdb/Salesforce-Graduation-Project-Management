@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Student Dashboard",
+  "contentBody" : {
+    "activeViewId" : "studentDashboard",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-student-dashboard",
+    "urlPrefix" : "student-dashboard"
+  },
+  "urlName" : "student-dashboard"
+}

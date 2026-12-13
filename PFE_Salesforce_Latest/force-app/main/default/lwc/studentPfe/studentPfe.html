@@ -1,0 +1,443 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <header class="mp-page-header">
+                <div class="mp-page-icon-wrap">
+                    <lightning-icon icon-name="utility:education" size="small" class="mp-page-icon"></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">My PFE</h1>
+                    <p class="mp-page-subtitle">
+                        Track your assigned PFE project and manage your submitted subject propositions
+                    </p>
+                </div>
+            </header>
+
+            <template lwc:if={isLoading}>
+                <div class="mp-card mp-state-card">
+                    <div class="mp-loading-box">
+                        <lightning-spinner alternative-text="Loading PFE data" size="medium"></lightning-spinner>
+                        <p class="mp-loading-text">Loading PFE data&hellip;</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="mp-card mp-error-card" role="alert">
+                    <lightning-icon icon-name="utility:error" size="small" class="mp-error-icon"></lightning-icon>
+                    <div>
+                        <h2 class="mp-error-title">Unable to Load My PFE</h2>
+                        <p class="mp-error-message">{errorMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <section class="mp-card">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon icon-name="utility:case" size="x-small" class="mp-card-header-icon"></lightning-icon>
+                            <h2 class="mp-card-title">Assigned PFE Project</h2>
+                        </div>
+                    </div>
+                    <div class="mp-card-body">
+                        <template lwc:if={hasActivePfe}>
+                            <p class="sp-item-title">{pfeData.pfeTitle}</p>
+                            <p class="sp-meta">
+                                Status: {pfeData.pfeStatus}
+                                <template lwc:if={pfeData.groupName}>
+                                    <span> &middot; Group: {pfeData.groupName}</span>
+                                </template>
+                                <template lwc:if={pfeData.supervisorName}>
+                                    <span> &middot; Supervisor: {pfeData.supervisorName}</span>
+                                </template>
+                            </p>
+                            <template lwc:if={pfeData.pfeDescription}>
+                                <p class="sp-desc">{pfeData.pfeDescription}</p>
+                            </template>
+                            <div class="sp-details">
+                                <template lwc:if={pfeData.pfeTechnologies}>
+                                    <p class="sp-detail-row">
+                                        <span class="sp-detail-label">Technologies:</span>
+                                        <span>{pfeData.pfeTechnologies}</span>
+                                    </p>
+                                </template>
+                                <template lwc:if={hasPfeMembers}>
+                                    <p class="sp-detail-row">
+                                        <span class="sp-detail-label">Team Members:</span>
+                                        <span>{pfeMemberNamesLabel}</span>
+                                    </p>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:elseif={showConfirmedSubjectNotice}>
+                            <p class="sp-item-title">{confirmedSubjectTitle}</p>
+                            <p class="sp-meta">
+                                Status: Confirmed subject ({confirmedSubjectStatus}) &mdash; awaiting final PFE project assignment.
+                                <template lwc:if={confirmedSubjectSupervisorName}>
+                                    <span> &middot; Supervisor: {confirmedSubjectSupervisorName}</span>
+                                </template>
+                            </p>
+                            <template lwc:if={confirmedSubjectDescription}>
+                                <p class="sp-desc">{confirmedSubjectDescription}</p>
+                            </template>
+                            <div class="sp-details">
+                                <template lwc:if={confirmedSubjectTechnologies}>
+                                    <p class="sp-detail-row">
+                                        <span class="sp-detail-label">Technologies:</span>
+                                        <span>{confirmedSubjectTechnologies}</span>
+                                    </p>
+                                </template>
+                                <template lwc:if={teamStatus}>
+                                    <p class="sp-detail-row">
+                                        <span class="sp-detail-label">Team Status:</span>
+                                        <span>{teamSummaryLabel}</span>
+                                    </p>
+                                </template>
+                            </div>
+                            <template lwc:if={canSelectTeamMembers}>
+                                <div class="sp-actions-row">
+                                    <button
+                                        type="button"
+                                        class="sp-btn sp-btn-primary"
+                                        onclick={handleOpenTeamModal}
+                                    >
+                                        Select Team Members
+                                    </button>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:elseif={showAcceptedPropositionNotice}>
+                            <p class="sp-item-title">
+                                <template lwc:if={acceptedProposition}>
+                                    {acceptedProposition.title}
+                                </template>
+                                <template lwc:else>
+                                    Approved PFE Proposition
+                                </template>
+                            </p>
+                            <p class="sp-meta">
+                                Status: Both decisions approved &mdash; awaiting confirmed subject record.
+                                <template lwc:if={acceptedProposition}>
+                                    <span> &middot; Supervisor: {acceptedProposition.displaySupervisor}</span>
+                                </template>
+                            </p>
+                        </template>
+                        <template lwc:else>
+                            <p class="sp-muted">No PFE project is assigned yet.</p>
+                        </template>
+                    </div>
+                </section>
+
+                <template lwc:if={hasIncomingInvitations}>
+                    <section class="mp-card" aria-label="Team Invitations">
+                        <div class="mp-card-header">
+                            <div class="mp-card-header-left">
+                                <lightning-icon icon-name="utility:groups" size="x-small" class="mp-card-header-icon"></lightning-icon>
+                                <h2 class="mp-card-title">Team Invitations</h2>
+                            </div>
+                            <span class="mp-badge mp-badge-warning">{incomingInvitations.length}</span>
+                        </div>
+                        <div class="mp-card-body">
+                            <div class="sp-list">
+                                <template for:each={incomingInvitations} for:item="inv">
+                                    <article key={inv.id} class="sp-item">
+                                        <div class="sp-item-top">
+                                            <div>
+                                                <strong class="sp-item-title">{inv.subjectTitle}</strong>
+                                                <p class="sp-meta">
+                                                    <span>Invited by: {inv.leaderName}</span>
+                                                    <template lwc:if={inv.supervisorName}>
+                                                        <span> &middot; Supervisor: {inv.supervisorName}</span>
+                                                    </template>
+                                                    <template lwc:if={inv.specialty}>
+                                                        <span> &middot; {inv.specialty}</span>
+                                                    </template>
+                                                </p>
+                                            </div>
+                                            <span class="mp-badge mp-badge-warning">Pending</span>
+                                        </div>
+                                        <div class="sp-actions-row">
+                                            <button
+                                                type="button"
+                                                class="sp-btn sp-btn-primary"
+                                                data-id={inv.id}
+                                                disabled={isSubmitting}
+                                                onclick={handleAcceptInvitation}
+                                            >
+                                                Accept Invitation
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="sp-btn sp-btn-secondary"
+                                                data-id={inv.id}
+                                                disabled={isSubmitting}
+                                                onclick={handleRejectInvitation}
+                                            >
+                                                Reject Invitation
+                                            </button>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                        </div>
+                    </section>
+                </template>
+
+                <section class="mp-card">
+                    <div class="mp-card-header">
+                        <div class="mp-card-header-left">
+                            <lightning-icon icon-name="utility:knowledge_base" size="x-small" class="mp-card-header-icon"></lightning-icon>
+                            <h2 class="mp-card-title">My Subject Propositions</h2>
+                        </div>
+                        <span class="mp-badge mp-badge-neutral">{myProposals.length}</span>
+                    </div>
+                    <div class="mp-card-body">
+                        <template lwc:if={hasMyProposals}>
+                            <div class="sp-list">
+                                <template for:each={myProposals} for:item="prop">
+                                    <article key={prop.id} class="sp-item">
+                                        <div class="sp-item-top">
+                                            <div>
+                                                <strong class="sp-item-title">{prop.title}</strong>
+                                                <p class="sp-meta">
+                                                    <template lwc:if={prop.specialiteName}>
+                                                        <span>Speciality: {prop.specialiteName}</span>
+                                                    </template>
+                                                    <span> &middot; Supervisor: {prop.displaySupervisor}</span>
+                                                    <template lwc:if={prop.submissionDate}>
+                                                        <span> &middot; Submitted: {prop.submissionDate}</span>
+                                                    </template>
+                                                </p>
+                                            </div>
+                                            <div class="sp-badges-row">
+                                                <span class={prop.teacherBadgeClass}>Teacher: {prop.teacherDecisionLabel}</span>
+                                                <span class={prop.responsibleBadgeClass}>Responsible: {prop.responsibleDecisionLabel}</span>
+                                            </div>
+                                        </div>
+
+                                        <template lwc:if={prop.description}>
+                                            <p class="sp-desc">{prop.description}</p>
+                                        </template>
+
+                                        <div class="sp-details">
+                                            <template lwc:if={prop.technologies}>
+                                                <p class="sp-detail-row">
+                                                    <span class="sp-detail-label">Technologies:</span>
+                                                    <span>{prop.technologies}</span>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={prop.comment}>
+                                                <p class="sp-detail-row">
+                                                    <span class="sp-detail-label">Comment:</span>
+                                                    <span>{prop.comment}</span>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={prop.refusalReason}>
+                                                <p class="sp-detail-row">
+                                                    <span class="sp-detail-label">Refusal Reason:</span>
+                                                    <span>{prop.refusalReason}</span>
+                                                </p>
+                                            </template>
+                                        </div>
+
+                                        <div class="sp-actions-row">
+                                            <template lwc:if={prop.isFullyApproved}>
+                                                <span class="mp-badge mp-badge-success">Confirmed Subject</span>
+                                            </template>
+                                            <template lwc:elseif={prop.isClosedRejected}>
+                                                <span class="sp-muted">Closed — Rejected by Responsible</span>
+                                            </template>
+                                            <template lwc:if={prop.canEditNow}>
+                                                <button
+                                                    type="button"
+                                                    class="sp-btn sp-btn-primary"
+                                                    data-id={prop.id}
+                                                    onclick={handleOpenEditModal}
+                                                >
+                                                    Edit &amp; Resubmit
+                                                </button>
+                                            </template>
+                                            <template lwc:if={prop.canChangeTeacherNow}>
+                                                <button
+                                                    type="button"
+                                                    class="sp-btn sp-btn-secondary"
+                                                    data-id={prop.id}
+                                                    onclick={handleOpenTeacherModal}
+                                                >
+                                                    Change Supervisor
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="sp-muted">You have not submitted any PFE subject propositions yet.</p>
+                        </template>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </div>
+
+    <c-student-proposal-modal
+        is-open={isEditModalOpen}
+        is-edit-mode
+        proposal={editingProposal}
+        student-specialty-name={studentSpecialtyName}
+        student-specialty-error={studentSpecialtyError}
+        teacher-options={teacherOptions}
+        student-options={studentOptions}
+        onclose={handleCloseEditModal}
+        onsubmitted={handleEditSubmitted}
+    ></c-student-proposal-modal>
+
+    <template lwc:if={isTeacherModalOpen}>
+        <section class="slds-modal slds-fade-in-open" role="dialog" aria-modal="true" aria-label="Change Requested Supervisor">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">Change Requested Supervisor</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium sp-modal-body">
+                    <p class="sp-muted">
+                        Select a new supervisor for <strong>{teacherModalProposal.title}</strong>. Any existing Responsible approval is preserved.
+                    </p>
+                    <lightning-combobox
+                        label="New Requested Supervisor"
+                        value={newTeacherId}
+                        options={changeTeacherOptions}
+                        placeholder="Select a teacher"
+                        required
+                        data-field="newTeacher"
+                        onchange={handleNewTeacherChange}
+                    ></lightning-combobox>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button type="button" class="sp-btn sp-btn-secondary" disabled={isSubmitting} onclick={handleCloseTeacherModal}>
+                        Cancel
+                    </button>
+                    <button type="button" class="sp-btn sp-btn-primary" disabled={isSubmitting} onclick={handleSubmitChangeTeacher}>
+                        Send Request
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <template lwc:if={isTeamModalOpen}>
+        <section class="slds-modal slds-fade-in-open" role="dialog" aria-modal="true" aria-label="Select Team Members">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">Select Team Members</h2>
+                    <p class="sp-meta">{confirmedSubjectTitle} &middot; {teamSummaryLabel}</p>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium sp-modal-body">
+                    <template lwc:if={teamActionError}>
+                        <div class="mp-error-card" role="alert">
+                            <p class="mp-error-message">{teamActionError}</p>
+                        </div>
+                    </template>
+
+                    <div>
+                        <strong class="sp-detail-label">Accepted Team Members</strong>
+                        <div class="sp-list slds-m-top_x-small">
+                            <template for:each={activeTeamMembers} for:item="m">
+                                <div key={m.studentId} class="sp-item-top">
+                                    <span>{m.fullName} ({m.roleLabel})</span>
+                                    <span class="mp-badge mp-badge-success">Active</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <template lwc:if={hasTeamInvitations}>
+                        <div class="slds-m-top_medium">
+                            <strong class="sp-detail-label">Sent Invitations</strong>
+                            <div class="sp-list slds-m-top_x-small">
+                                <template for:each={teamInvitations} for:item="inv">
+                                    <div key={inv.id} class="sp-item-top">
+                                        <span>{inv.fullName}</span>
+                                        <div class="sp-badges-row">
+                                            <span class={inv.badgeClass}>{inv.status}</span>
+                                            <template lwc:if={inv.isPending}>
+                                                <button
+                                                    type="button"
+                                                    class="sp-btn sp-btn-secondary"
+                                                    data-id={inv.id}
+                                                    disabled={isSubmitting}
+                                                    onclick={handleCancelInvitation}
+                                                >
+                                                    Cancel
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="slds-m-top_medium">
+                        <strong class="sp-detail-label">Search Eligible Students</strong>
+                        <div class="sp-actions-row slds-m-top_x-small">
+                            <input
+                                type="search"
+                                class="slds-input"
+                                placeholder="Search by name or matricule..."
+                                value={teamSearchTerm}
+                                oninput={handleTeamSearchChange}
+                            />
+                            <button
+                                type="button"
+                                class="sp-btn sp-btn-secondary"
+                                disabled={isSearchingStudents}
+                                onclick={handleSearchEligible}
+                            >
+                                Search
+                            </button>
+                        </div>
+
+                        <template lwc:if={isSearchingStudents}>
+                            <p class="sp-muted slds-m-top_x-small">Searching eligible students&hellip;</p>
+                        </template>
+                        <template lwc:elseif={hasEligibleStudents}>
+                            <div class="sp-list slds-m-top_x-small">
+                                <template for:each={eligibleStudents} for:item="stu">
+                                    <div key={stu.id} class="sp-item-top">
+                                        <div>
+                                            <strong>{stu.fullName}</strong>
+                                            <span class="sp-meta"> &middot; {stu.matricule}</span>
+                                        </div>
+                                        <template lwc:if={canInviteMore}>
+                                            <button
+                                                type="button"
+                                                class="sp-btn sp-btn-primary"
+                                                data-id={stu.id}
+                                                disabled={isSubmitting}
+                                                onclick={handleSendInvitation}
+                                            >
+                                                Invite
+                                            </button>
+                                        </template>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="sp-muted slds-m-top_x-small">No eligible students found for your study path.</p>
+                        </template>
+                    </div>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button type="button" class="sp-btn sp-btn-secondary" disabled={isSubmitting} onclick={handleCloseTeamModal}>
+                        Close
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

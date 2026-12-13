@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sujet__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Sujet</label>
+    <referenceTo>proposition_sujet__c</referenceTo>
+    <relationshipLabel>Projets PFE</relationshipLabel>
+    <relationshipName>Projets_PFE</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

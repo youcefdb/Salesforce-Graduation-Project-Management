@@ -1,0 +1,220 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+            <header class="mp-page-header">
+                <div class="mp-page-icon-wrap">
+                    <lightning-icon
+                        icon-name="utility:notification"
+                        size="small"
+                        class="mp-page-icon"
+                    ></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">Notifications</h1>
+                    <p class="mp-page-subtitle">
+                        View your portal notifications and updates on projects and subject reviews
+                    </p>
+                </div>
+            </header>
+
+            <!-- ═══════════════  SUMMARY PLACEHOLDERS  ═══════════════ -->
+            <section class="pg-stats-grid pg-stats-3" aria-label="Notifications Summary">
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">All Notifications</span>
+                        <div class="pg-stat-icon-wrap pg-icon-navy">
+                            <lightning-icon
+                                icon-name="utility:notification"
+                                size="x-small"
+                                class="pg-ic-primary"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{totalCount}</p>
+                    <p class="pg-stat-caption">Total received notifications</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Unread</span>
+                        <div class="pg-stat-icon-wrap pg-icon-blue">
+                            <lightning-icon
+                                icon-name="utility:email"
+                                size="x-small"
+                                class="pg-ic-accent"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{unreadCount}</p>
+                    <p class="pg-stat-caption">Awaiting your attention</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Read</span>
+                        <div class="pg-stat-icon-wrap pg-icon-green">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="pg-ic-success"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{readCount}</p>
+                    <p class="pg-stat-caption">Previously reviewed</p>
+                </article>
+            </section>
+
+            <!-- ═══════════════  NOTIFICATION CONTROLS  ═══════════════ -->
+            <section class="mp-card pg-filter-card" aria-label="Notification Filters">
+                <div class="nf-controls-row">
+                    <div class="nf-tabs" role="tablist" aria-label="Filter notifications by read status">
+                        <button
+                            type="button"
+                            role="tab"
+                            class={allTabClass}
+                            aria-selected={isAllSelected}
+                            data-filter="all"
+                            onclick={handleFilterSelect}
+                        >
+                            All
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class={unreadTabClass}
+                            aria-selected={isUnreadSelected}
+                            data-filter="unread"
+                            onclick={handleFilterSelect}
+                        >
+                            Unread
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class={readTabClass}
+                            aria-selected={isReadSelected}
+                            data-filter="read"
+                            onclick={handleFilterSelect}
+                        >
+                            Read
+                        </button>
+                    </div>
+
+                    <div class="pg-search-wrap nf-search">
+                        <lightning-icon
+                            icon-name="utility:search"
+                            size="xx-small"
+                            class="pg-search-icon"
+                        ></lightning-icon>
+                        <input
+                            id="notification-search"
+                            type="search"
+                            class="pg-input pg-input-search"
+                            placeholder="Search notifications..."
+                            aria-label="Search notifications"
+                            value={searchTerm}
+                            oninput={handleSearchChange}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════════════  NOTIFICATIONS DISPLAY AREA  ═══════════════ -->
+            <section class="mp-card" aria-label="Notifications List">
+                <div class="mp-card-header">
+                    <div class="mp-card-header-left">
+                        <lightning-icon
+                            icon-name="utility:list"
+                            size="x-small"
+                            class="mp-card-header-icon"
+                        ></lightning-icon>
+                        <h2 class="mp-card-title">Notification Feed</h2>
+                    </div>
+                    <template lwc:if={hasUnread}>
+                        <button type="button" class="nf-tab" onclick={handleMarkAllRead}>
+                            Mark All Read
+                        </button>
+                    </template>
+                </div>
+
+                <div class="mp-card-body">
+                    <template lwc:if={isLoading}>
+                        <div class="pg-empty-state">
+                            <lightning-spinner alternative-text="Loading notifications" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:elseif={errorMessage}>
+                        <div class="pg-empty-state" role="alert">
+                            <h3 class="pg-empty-title">Unable to Load Notifications</h3>
+                            <p class="pg-empty-desc">{errorMessage}</p>
+                        </div>
+                    </template>
+                    <template lwc:elseif={hasFilteredNotifications}>
+                        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                            <template for:each={filteredNotifications} for:item="notif">
+                                <article key={notif.id} style="border:1px solid #e2e8f0;border-radius:10px;padding:0.9rem 1rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+                                    <div>
+                                        <div style="display:flex;align-items:center;gap:0.5rem;">
+                                            <strong style="color:#0f172a;font-size:0.95rem;">{notif.title}</strong>
+                                            <template lwc:if={notif.isRead}>
+                                                <span class="mp-badge mp-badge-neutral">Read</span>
+                                            </template>
+                                            <template lwc:else>
+                                                <span class="mp-badge mp-badge-primary">Unread</span>
+                                            </template>
+                                        </div>
+                                        <template lwc:if={notif.message}>
+                                            <p style="margin:0.35rem 0 0;color:#475569;font-size:0.875rem;">{notif.message}</p>
+                                        </template>
+                                        <template lwc:if={notif.notificationDate}>
+                                            <p style="margin:0.25rem 0 0;color:#94a3b8;font-size:0.75rem;">
+                                                <lightning-formatted-date-time value={notif.notificationDate} year="numeric" month="short" day="2-digit" hour="2-digit" minute="2-digit"></lightning-formatted-date-time>
+                                            </p>
+                                        </template>
+                                    </div>
+                                    <div class="nf-item-actions">
+                                        <template lwc:if={notif.hasDestination}>
+                                            <button
+                                                type="button"
+                                                class="nf-tab nf-open-btn"
+                                                data-id={notif.id}
+                                                data-url={notif.destinationUrl}
+                                                onclick={handleOpenDestination}
+                                            >
+                                                Open
+                                            </button>
+                                        </template>
+                                        <template lwc:if={notif.isRead}>
+                                        </template>
+                                        <template lwc:else>
+                                            <button type="button" class="nf-tab" data-id={notif.id} onclick={handleMarkRead}>
+                                                Mark Read
+                                            </button>
+                                        </template>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="pg-empty-state">
+                            <div class="pg-empty-icon-wrap">
+                                <lightning-icon
+                                    icon-name="utility:notification"
+                                    size="medium"
+                                    class="pg-empty-icon"
+                                ></lightning-icon>
+                            </div>
+                            <h3 class="pg-empty-title">No notifications available</h3>
+                            <p class="pg-empty-desc">
+                                You have no notifications matching the current filter.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+    </div>
+</template>

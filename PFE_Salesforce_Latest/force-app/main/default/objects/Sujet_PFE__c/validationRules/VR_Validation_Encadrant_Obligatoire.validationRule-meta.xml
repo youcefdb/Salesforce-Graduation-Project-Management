@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VR_Validation_Encadrant_Obligatoire</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(Etudiant_proposant__c)),
+    OR(
+        ISPICKVAL(D_cision_responsable__c, &quot;Accepté&quot;),
+        ISPICKVAL(Statut__c, &quot;Disponible&quot;)
+    ),
+    NOT(ISPICKVAL(Validation_Encadrant__c, &quot;Approuvé&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>Statut__c</errorDisplayField>
+    <errorMessage>Le sujet ne peut pas être accepté sans validation de l&apos;encadrant.</errorMessage>
+</ValidationRule>

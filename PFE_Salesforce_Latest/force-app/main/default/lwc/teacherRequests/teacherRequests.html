@@ -1,0 +1,214 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <header class="mp-page-header">
+                <div class="mp-page-icon-wrap">
+                    <lightning-icon icon-name="utility:email" size="small" class="mp-page-icon"></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">Supervision Requests</h1>
+                    <p class="mp-page-subtitle">
+                        Review incoming student PFE propositions and accept or decline supervision
+                    </p>
+                </div>
+            </header>
+
+            <template lwc:if={isLoading}>
+                <div class="mp-card mp-state-card">
+                    <div class="mp-loading-box">
+                        <lightning-spinner alternative-text="Loading supervision requests" size="medium"></lightning-spinner>
+                        <p class="mp-loading-text">Loading supervision requests&hellip;</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="mp-card mp-error-card" role="alert">
+                    <lightning-icon icon-name="utility:error" size="small" class="mp-error-icon"></lightning-icon>
+                    <div>
+                        <h2 class="mp-error-title">Unable to Load Requests</h2>
+                        <p class="mp-error-message">{errorMessage}</p>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <section class="tr-stats-grid" aria-label="Supervision Request Summary">
+                    <article class="mp-card tr-stat-card">
+                        <span class="tr-stat-label">Pending Review</span>
+                        <p class="tr-stat-value">{pendingCount}</p>
+                    </article>
+                    <article class="mp-card tr-stat-card">
+                        <span class="tr-stat-label">Accepted</span>
+                        <p class="tr-stat-value">{acceptedCount}</p>
+                    </article>
+                    <article class="mp-card tr-stat-card">
+                        <span class="tr-stat-label">Declined</span>
+                        <p class="tr-stat-value">{refusedCount}</p>
+                    </article>
+                </section>
+
+                <div class="tr-toolbar">
+                    <div class="tr-tabs" role="tablist">
+                        <button type="button" class={pendingTabClass} data-tab="pending" onclick={handleTabClick}>
+                            Pending ({pendingCount})
+                        </button>
+                        <button type="button" class={reviewedTabClass} data-tab="reviewed" onclick={handleTabClick}>
+                            Reviewed
+                        </button>
+                        <button type="button" class={allTabClass} data-tab="all" onclick={handleTabClick}>
+                            All ({totalCount})
+                        </button>
+                    </div>
+
+                    <div class="tr-search-wrap">
+                        <input
+                            type="search"
+                            class="tr-search-input"
+                            placeholder="Search by title, student, speciality, or technology..."
+                            value={searchTerm}
+                            oninput={handleSearchChange}
+                        />
+                    </div>
+                </div>
+
+                <template lwc:if={hasDisplayedRequests}>
+                    <div class="tr-list">
+                        <template for:each={displayedRequests} for:item="req">
+                            <article key={req.id} class="mp-card tr-item">
+                                <div class="tr-item-top">
+                                    <div>
+                                        <h2 class="tr-item-title">{req.title}</h2>
+                                        <p class="tr-item-meta">
+                                            <template lwc:if={req.studentName}>
+                                                <span>Student: {req.studentName}</span>
+                                            </template>
+                                            <template lwc:if={req.studentMatricule}>
+                                                <span> ({req.studentMatricule})</span>
+                                            </template>
+                                            <template lwc:if={req.studentType}>
+                                                <span> &middot; {req.studentType}</span>
+                                            </template>
+                                            <template lwc:if={req.specialtyName}>
+                                                <span> &middot; Speciality: {req.specialtyName}</span>
+                                            </template>
+                                            <template lwc:if={req.submissionDate}>
+                                                <span> &middot; Submitted: {req.submissionDate}</span>
+                                            </template>
+                                        </p>
+                                    </div>
+                                    <div class="tr-badges">
+                                        <span class={req.teacherBadgeClass}>Teacher: {req.teacherDecisionLabel}</span>
+                                        <span class={req.responsibleBadgeClass}>Responsible: {req.responsibleDecisionLabel}</span>
+                                    </div>
+                                </div>
+
+                                <template lwc:if={req.description}>
+                                    <p class="tr-desc">{req.description}</p>
+                                </template>
+
+                                <div class="tr-details">
+                                    <template lwc:if={req.technologies}>
+                                        <p class="tr-detail-row">
+                                            <span class="tr-detail-label">Technologies:</span>
+                                            <span>{req.technologies}</span>
+                                        </p>
+                                    </template>
+                                    <template lwc:if={req.requestedTeacherName}>
+                                        <p class="tr-detail-row">
+                                            <span class="tr-detail-label">Requested Supervisor:</span>
+                                            <span>{req.requestedTeacherName}</span>
+                                        </p>
+                                    </template>
+                                    <template lwc:if={req.comment}>
+                                        <p class="tr-detail-row">
+                                            <span class="tr-detail-label">Comment:</span>
+                                            <span>{req.comment}</span>
+                                        </p>
+                                    </template>
+                                </div>
+
+                                <div class="tr-actions">
+                                    <template lwc:if={req.canDecide}>
+                                        <button
+                                            type="button"
+                                            class="tr-btn tr-btn-primary"
+                                            data-id={req.id}
+                                            onclick={handleOpenAcceptModal}
+                                        >
+                                            Accept Supervision
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="tr-btn tr-btn-danger"
+                                            data-id={req.id}
+                                            onclick={handleOpenRejectModal}
+                                        >
+                                            Decline
+                                        </button>
+                                    </template>
+                                    <template lwc:elseif={req.isClosedByResponsible}>
+                                        <span class="tr-closed-note">Closed — Rejected by Responsible</span>
+                                    </template>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+
+                    <template lwc:if={showPagination}>
+                        <div class="tr-pagination">
+                            <button type="button" class="tr-btn tr-btn-secondary" disabled={isPrevDisabled} onclick={handlePrevPage}>
+                                Previous
+                            </button>
+                            <span class="tr-page-info">Page {currentPage} of {totalPages}</span>
+                            <button type="button" class="tr-btn tr-btn-secondary" disabled={isNextDisabled} onclick={handleNextPage}>
+                                Next
+                            </button>
+                        </div>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <div class="mp-card tr-empty">
+                        <p>No supervision requests match your current filter.</p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </div>
+
+    <template lwc:if={isModalOpen}>
+        <section class="slds-modal slds-fade-in-open" role="dialog" aria-modal="true" aria-label={modalTitle}>
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">{modalTitle}</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium tr-modal-body">
+                    <template lwc:if={modalError}>
+                        <div class="tr-modal-error" role="alert">
+                            <lightning-icon icon-name="utility:error" size="x-small" class="tr-modal-error-icon"></lightning-icon>
+                            <span>{modalError}</span>
+                        </div>
+                    </template>
+                    <p class="tr-modal-subject">
+                        <strong>{selectedRequest.title}</strong> — {selectedRequest.studentName}
+                    </p>
+                    <lightning-textarea
+                        label="Comment (Optional)"
+                        value={decisionComment}
+                        placeholder="Add an optional note for the student..."
+                        onchange={handleCommentChange}
+                    ></lightning-textarea>
+                </div>
+                <footer class="slds-modal__footer">
+                    <button type="button" class="tr-btn tr-btn-secondary" disabled={isSubmitting} onclick={handleCloseModal}>
+                        Cancel
+                    </button>
+                    <button type="button" class="tr-btn tr-btn-primary" disabled={isSubmitting} onclick={handleSubmitDecision}>
+                        {modalSubmitLabel}
+                    </button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

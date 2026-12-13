@@ -1,0 +1,190 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-shell">
+            <header class="mp-card mp-page-header ra-header-split">
+                <div class="ra-header-left">
+                    <div class="mp-header-icon-box">
+                        <lightning-icon
+                            icon-name="utility:archive"
+                            size="medium"
+                            class="mp-header-icon"
+                        ></lightning-icon>
+                    </div>
+                    <div>
+                        <h1 class="mp-page-title">My Archives</h1>
+                        <p class="mp-page-subtitle">
+                            View and restore your personal archived PFE subjects.
+                        </p>
+                    </div>
+                </div>
+                <template lwc:if={trackLabel}>
+                    <span class="ra-track-pill">Track: {trackLabel}</span>
+                </template>
+            </header>
+
+            <section class="ra-stats-grid" aria-label="Archives Summary">
+                <article class="mp-card ra-stat-card">
+                    <div class="ra-stat-top">
+                        <span class="ra-stat-label">Archived Subjects</span>
+                        <div class="ra-stat-icon-wrap">
+                            <lightning-icon
+                                icon-name="utility:archive"
+                                size="x-small"
+                                class="ra-ic-warning"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="ra-stat-value">{archivedCount}</p>
+                    <p class="ra-stat-caption">Personal subjects currently archived</p>
+                </article>
+            </section>
+
+            <section class="mp-card ra-filter-card" aria-label="Search Archived Subjects">
+                <div class="ra-field">
+                    <label for="ra-search" class="ra-field-label">Search</label>
+                    <div class="ra-search-wrap">
+                        <lightning-icon
+                            icon-name="utility:search"
+                            size="xx-small"
+                            class="ra-search-icon"
+                        ></lightning-icon>
+                        <input
+                            id="ra-search"
+                            type="search"
+                            class="ra-input"
+                            placeholder="Search archived subjects by title, specialty, or technology..."
+                            value={searchTerm}
+                            oninput={handleSearchChange}
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <section class="mp-card" aria-label="Responsible Archived Subjects">
+                <div class="mp-card-header">
+                    <div class="mp-card-header-left">
+                        <lightning-icon
+                            icon-name="utility:archive"
+                            size="x-small"
+                            class="mp-card-header-icon"
+                        ></lightning-icon>
+                        <h2 class="mp-card-title">My Archives</h2>
+                    </div>
+                    <span class="mp-badge mp-badge-neutral">{subjectCountLabel}</span>
+                </div>
+
+                <div class="mp-card-body">
+                    <template lwc:if={isLoading}>
+                        <div class="ra-empty-state">
+                            <lightning-spinner alternative-text="Loading archived subjects" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+
+                    <template lwc:elseif={errorMessage}>
+                        <div class="ra-error-banner" role="alert">{errorMessage}</div>
+                    </template>
+
+                    <template lwc:elseif={hasSubjects}>
+                        <div class="ra-list">
+                            <template for:each={subjects} for:item="subj">
+                                <article key={subj.id} class="ra-item">
+                                    <div class="ra-item-top">
+                                        <div>
+                                            <h3 class="ra-item-title">{subj.title}</h3>
+                                            <div class="ra-item-meta">
+                                                <template lwc:if={subj.specialty}>
+                                                    <span>Specialty: {subj.specialty}</span>
+                                                </template>
+                                                <template lwc:if={subj.proposalType}>
+                                                    <span>Origin: {subj.proposalType}</span>
+                                                </template>
+                                                <template lwc:if={subj.formattedDate}>
+                                                    <span>Created: {subj.formattedDate}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                        <span class="mp-badge mp-badge-neutral">{subj.status}</span>
+                                    </div>
+
+                                    <template lwc:if={subj.description}>
+                                        <p class="ra-desc">{subj.description}</p>
+                                    </template>
+
+                                    <template lwc:if={subj.hasDetails}>
+                                        <div class="ra-details">
+                                            <template lwc:if={subj.decodedObjectives}>
+                                                <p class="ra-detail-row">
+                                                    <span class="ra-detail-label">Objectives:</span>
+                                                    <span>{subj.decodedObjectives}</span>
+                                                </p>
+                                            </template>
+                                            <template lwc:if={subj.technologies}>
+                                                <p class="ra-detail-row">
+                                                    <span class="ra-detail-label">Technologies:</span>
+                                                    <span>{subj.technologies}</span>
+                                                </p>
+                                            </template>
+                                        </div>
+                                    </template>
+
+                                    <template lwc:if={subj.canRestore}>
+                                        <div class="ra-actions">
+                                            <button
+                                                type="button"
+                                                class="ra-btn ra-btn-primary"
+                                                data-id={subj.id}
+                                                onclick={handleOpenRestoreConfirm}
+                                            >
+                                                Restore
+                                            </button>
+                                        </div>
+                                    </template>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+
+                    <template lwc:else>
+                        <div class="ra-empty-state">
+                            <h3 class="ra-empty-title">No archived PFE subjects</h3>
+                            <p class="ra-empty-desc">
+                                Archived subjects that you personally own will appear here so you can restore them when needed.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+
+        <template lwc:if={isConfirmModalOpen}>
+            <div class="ra-modal-backdrop" role="presentation" onclick={handleCloseConfirm}></div>
+            <div class="ra-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="ra-confirm-title">
+                <div class="ra-modal-card">
+                    <div class="ra-modal-header">
+                        <h2 id="ra-confirm-title" class="ra-modal-title">Restore Subject</h2>
+                        <button type="button" class="ra-modal-close" aria-label="Close modal" onclick={handleCloseConfirm}>
+                            <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                        </button>
+                    </div>
+                    <div class="ra-modal-body">
+                        <template lwc:if={modalErrorMessage}>
+                            <div class="ra-error-banner" role="alert">{modalErrorMessage}</div>
+                        </template>
+                        <p class="ra-desc">
+                            Restore &ldquo;{selectedSubjectTitle}&rdquo; to Disponible status so it becomes active in Subject Management and available to students again?
+                        </p>
+                    </div>
+                    <div class="ra-modal-footer">
+                        <button type="button" class="ra-btn" disabled={isSubmitting} onclick={handleCloseConfirm}>
+                            Cancel
+                        </button>
+                        <button type="button" class="ra-btn ra-btn-primary" disabled={isSubmitting} onclick={handleConfirmRestore}>
+                            <template lwc:if={isSubmitting}>Restoring...</template>
+                            <template lwc:else>Restore Subject</template>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

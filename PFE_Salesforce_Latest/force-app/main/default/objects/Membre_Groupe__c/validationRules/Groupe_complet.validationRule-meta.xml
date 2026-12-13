@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Groupe_complet</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+  OR(TEXT(Statut__c) = &quot;Actif&quot;, TEXT(Statut__c) = &quot;En attente&quot;),
+  OR(
+    ISNEW(),
+    AND(
+      ISCHANGED(Statut__c),
+      OR(
+        TEXT(PRIORVALUE(Statut__c)) = &quot;Sorti&quot;,
+        TEXT(PRIORVALUE(Statut__c)) = &quot;Exclu&quot;,
+        TEXT(PRIORVALUE(Statut__c)) = &quot;Refusee&quot;
+      )
+    )
+  ),
+  Groupe__r.Nb_Places_Prises__c &gt;= BLANKVALUE(Groupe__r.Nb_Max_Membres__c, 3)
+)</errorConditionFormula>
+    <errorMessage>Le groupe a atteint le nombre maximum de membres.</errorMessage>
+</ValidationRule>

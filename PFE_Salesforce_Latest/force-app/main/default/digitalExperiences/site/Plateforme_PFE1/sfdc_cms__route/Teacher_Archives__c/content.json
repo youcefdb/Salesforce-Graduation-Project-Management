@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Teacher Archives",
+  "contentBody" : {
+    "activeViewId" : "teacherArchives",
+    "configurationTags" : [ ],
+    "pageAccess" : "RequiresLogin",
+    "routeType" : "custom-teacher-archives",
+    "urlPrefix" : "my-archives"
+  },
+  "urlName" : "my-archives"
+}

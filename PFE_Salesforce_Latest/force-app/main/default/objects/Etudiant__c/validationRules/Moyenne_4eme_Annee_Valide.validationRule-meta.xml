@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Moyenne_4eme_Annee_Valide</fullName>
+    <active>true</active>
+    <description>Vérifier que la moyenne de 4ème année est comprise entre 10 et 20.</description>
+    <errorConditionFormula>OR(
+    Moyenne_4eme_Annee__c &lt; 10,
+    Moyenne_4eme_Annee__c &gt; 20
+)</errorConditionFormula>
+    <errorDisplayField>Moyenne_4eme_Annee__c</errorDisplayField>
+    <errorMessage>la moyenne de 4ème année doit être comprise entre 10 et 20.</errorMessage>
+</ValidationRule>

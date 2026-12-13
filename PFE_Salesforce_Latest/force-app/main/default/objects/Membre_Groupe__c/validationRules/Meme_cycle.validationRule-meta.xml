@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Meme_cycle</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+  ISNEW(),
+  NOT(ISBLANK(Groupe__r.Chef_equipe__c)),
+  TEXT(Etudiant__r.Type_Etudiant__c) &lt;&gt; Groupe__r.Type_cycle__c
+)</errorConditionFormula>
+    <errorMessage>Tous les membres du groupe doivent être du même cycle (Master ou Ingénieur).</errorMessage>
+</ValidationRule>

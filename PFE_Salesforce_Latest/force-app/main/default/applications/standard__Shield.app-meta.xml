@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Shield</label>
+    <navType>Standard</navType>
+    <tabs>standard-ShieldHome</tabs>
+    <tabs>standard-DataDetect</tabs>
+    <tabs>standard-FieldAuditTrail</tabs>
+    <tabs>standard-EventMonitoring</tabs>
+    <tabs>standard-PlatformEncryption</tabs>
+    <tabs>Etudiant__c</tabs>
+    <tabs>Enseignant__c</tabs>
+    <tabs>Responsable_c__c</tabs>
+    <tabs>Department__c</tabs>
+    <tabs>Teacher_Department__c</tabs>
+    <tabs>Groupe_PFE__c</tabs>
+    <tabs>Phase_PFE__c</tabs>
+    <tabs>proposition_sujet__c</tabs>
+    <tabs>PFE__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

@@ -1,0 +1,291 @@
+<template>
+    <div class="mp-page">
+        <div class="mp-container">
+            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+            <header class="mp-page-header">
+                <div class="mp-page-icon-wrap">
+                    <lightning-icon
+                        icon-name="utility:case"
+                        size="small"
+                        class="mp-page-icon"
+                    ></lightning-icon>
+                </div>
+                <div>
+                    <h1 class="mp-page-title">My Supervised Projects</h1>
+                    <p class="mp-page-subtitle">
+                        View and track the Final Year Projects (PFE) supervised by you
+                    </p>
+                </div>
+            </header>
+
+            <!-- ═══════════════  STATISTICS PLACEHOLDERS  ═══════════════ -->
+            <section class="pg-stats-grid pg-stats-3" aria-label="Supervised Projects Summary">
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Total Projects</span>
+                        <div class="pg-stat-icon-wrap pg-icon-navy">
+                            <lightning-icon
+                                icon-name="utility:case"
+                                size="x-small"
+                                class="pg-ic-primary"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{totalCount}</p>
+                    <p class="pg-stat-caption">All assigned supervised projects</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Active Projects</span>
+                        <div class="pg-stat-icon-wrap pg-icon-blue">
+                            <lightning-icon
+                                icon-name="utility:clock"
+                                size="x-small"
+                                class="pg-ic-accent"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{activeCount}</p>
+                    <p class="pg-stat-caption">Currently in progress</p>
+                </article>
+
+                <article class="mp-card pg-stat-card">
+                    <div class="pg-stat-top">
+                        <span class="pg-stat-label">Completed Projects</span>
+                        <div class="pg-stat-icon-wrap pg-icon-green">
+                            <lightning-icon
+                                icon-name="utility:check"
+                                size="x-small"
+                                class="pg-ic-success"
+                            ></lightning-icon>
+                        </div>
+                    </div>
+                    <p class="pg-stat-value">{completedCount}</p>
+                    <p class="pg-stat-caption">Finished and defended</p>
+                </article>
+            </section>
+
+            <!-- ═══════════════  SEARCH & FILTERS  ═══════════════ -->
+            <section class="mp-card pg-filter-card" aria-label="Search and Filters">
+                <div class="pg-filter-grid pg-filter-3">
+                    <div class="pg-field">
+                        <label for="project-search" class="pg-field-label">Search</label>
+                        <div class="pg-search-wrap">
+                            <lightning-icon
+                                icon-name="utility:search"
+                                size="xx-small"
+                                class="pg-search-icon"
+                            ></lightning-icon>
+                            <input
+                                id="project-search"
+                                type="search"
+                                class="pg-input pg-input-search"
+                                placeholder="Search by project title or student name..."
+                                aria-label="Search by project title or student name"
+                                value={searchTerm}
+                                oninput={handleSearchChange}
+                            />
+                        </div>
+                    </div>
+
+                    <div class="pg-field">
+                        <label for="project-status" class="pg-field-label">Status</label>
+                        <select id="project-status" class="pg-select" aria-label="Filter by status" onchange={handleStatusChange}>
+                            <option value="">All Statuses</option>
+                            <option value="En cours">En cours</option>
+                            <option value="Terminé">Terminé</option>
+                            <option value="Soutenu">Soutenu</option>
+                        </select>
+                    </div>
+
+                    <div class="pg-field">
+                        <label for="project-year" class="pg-field-label">Academic Year</label>
+                        <select
+                            id="project-year"
+                            class="pg-select"
+                            aria-label="Filter by academic year"
+                        >
+                            <option value="">All Academic Years</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ═══════════════  PROJECTS DISPLAY AREA  ═══════════════ -->
+            <section class="mp-card" aria-label="Supervised Projects List">
+                <div class="mp-card-header">
+                    <div class="mp-card-header-left">
+                        <lightning-icon
+                            icon-name="utility:list"
+                            size="x-small"
+                            class="mp-card-header-icon"
+                        ></lightning-icon>
+                        <h2 class="mp-card-title">Supervised Projects</h2>
+                    </div>
+                    <span class="mp-badge mp-badge-neutral">{totalCount} Projects</span>
+                </div>
+
+                <div class="mp-card-body">
+                    <template lwc:if={isLoading}>
+                        <div class="pg-empty-state">
+                            <lightning-spinner alternative-text="Loading projects" size="medium"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:elseif={errorMessage}>
+                        <div class="pg-empty-state" role="alert">
+                            <h3 class="pg-empty-title">Unable to Load Supervised Projects</h3>
+                            <p class="pg-empty-desc">{errorMessage}</p>
+                        </div>
+                    </template>
+                    <template lwc:elseif={hasProjects}>
+                        <div class="spj-list">
+                            <template for:each={filteredProjects} for:item="proj">
+                                <article key={proj.id} class="spj-card">
+                                    <div class="spj-header">
+                                        <div class="spj-header-main">
+                                            <h3 class="spj-title">{proj.title}</h3>
+                                            <template lwc:if={proj.projectNumber}>
+                                                <p class="spj-subtitle">PFE Record: {proj.projectNumber}</p>
+                                            </template>
+                                        </div>
+                                        <div class="spj-badges">
+                                            <span class={proj.typeBadgeClass}>{proj.typeLabel}</span>
+                                            <span class="mp-badge mp-badge-neutral">{proj.status}</span>
+                                            <template lwc:if={proj.isAwaitingGroup}>
+                                                <span class="mp-badge mp-badge-warning">Awaiting Group Selection</span>
+                                            </template>
+                                        </div>
+                                    </div>
+
+                                    <div class="spj-grid">
+                                        <!-- Subject Details -->
+                                        <div class="spj-section">
+                                            <h4 class="spj-section-title">Subject Details</h4>
+                                            <template lwc:if={proj.description}>
+                                                <p class="spj-desc">{proj.description}</p>
+                                            </template>
+                                            <dl class="spj-dl">
+                                                <template lwc:if={proj.objectives}>
+                                                    <div class="spj-row"><dt>Objectives</dt><dd>{proj.objectives}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.technologies}>
+                                                    <div class="spj-row"><dt>Technologies</dt><dd>{proj.technologies}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.specialty}>
+                                                    <div class="spj-row"><dt>Speciality</dt><dd>{proj.specialty}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.subjectType}>
+                                                    <div class="spj-row"><dt>Type</dt><dd>{proj.subjectType}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.confirmationDate}>
+                                                    <div class="spj-row"><dt>Confirmed</dt><dd>{proj.confirmationDate}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.startDate}>
+                                                    <div class="spj-row"><dt>Start Date</dt><dd>{proj.startDate}</dd></div>
+                                                </template>
+                                            </dl>
+                                        </div>
+
+                                        <!-- Student Information -->
+                                        <template lwc:if={proj.hasStudentInfo}>
+                                            <div class="spj-section">
+                                                <h4 class="spj-section-title">Student Information</h4>
+                                                <dl class="spj-dl">
+                                                    <template lwc:if={proj.studentName}>
+                                                        <div class="spj-row"><dt>Student</dt><dd>{proj.studentName}</dd></div>
+                                                    </template>
+                                                    <template lwc:if={proj.studentMatricule}>
+                                                        <div class="spj-row"><dt>Registration #</dt><dd>{proj.studentMatricule}</dd></div>
+                                                    </template>
+                                                    <template lwc:if={proj.studentTrack}>
+                                                        <div class="spj-row"><dt>Study Path</dt><dd>{proj.studentTrack}</dd></div>
+                                                    </template>
+                                                    <template lwc:if={proj.studentSpecialty}>
+                                                        <div class="spj-row"><dt>Speciality</dt><dd>{proj.studentSpecialty}</dd></div>
+                                                    </template>
+                                                    <template lwc:if={proj.studentEmail}>
+                                                        <div class="spj-row"><dt>Email</dt><dd>{proj.studentEmail}</dd></div>
+                                                    </template>
+                                                </dl>
+                                            </div>
+                                        </template>
+
+                                        <!-- Supervision -->
+                                        <div class="spj-section">
+                                            <h4 class="spj-section-title">Supervision</h4>
+                                            <dl class="spj-dl">
+                                                <template lwc:if={proj.supervisorName}>
+                                                    <div class="spj-row"><dt>Supervisor</dt><dd>{proj.supervisorName}</dd></div>
+                                                </template>
+                                                <template lwc:if={proj.requestedGroupSizeLabel}>
+                                                    <div class="spj-row"><dt>Requested Size</dt><dd>{proj.requestedGroupSizeLabel}</dd></div>
+                                                </template>
+                                            </dl>
+                                        </div>
+
+                                        <!-- Group & Team -->
+                                        <div class="spj-section">
+                                            <h4 class="spj-section-title">Group &amp; Team</h4>
+                                            <template lwc:if={proj.isAwaitingGroup}>
+                                                <p class="spj-awaiting-text">
+                                                    Awaiting Group Selection
+                                                    <template lwc:if={proj.requestedGroupSizeLabel}>
+                                                        <span> &mdash; {proj.requestedGroupSizeLabel}</span>
+                                                    </template>
+                                                </p>
+                                            </template>
+                                            <template lwc:else>
+                                                <dl class="spj-dl">
+                                                    <template lwc:if={proj.groupName}>
+                                                        <div class="spj-row"><dt>Group</dt><dd>{proj.groupName}</dd></div>
+                                                    </template>
+                                                    <div class="spj-row"><dt>Active Members</dt><dd>{proj.activeMembersCount}</dd></div>
+                                                </dl>
+                                                <template lwc:if={proj.hasMembers}>
+                                                    <ul class="spj-member-list">
+                                                        <template for:each={proj.members} for:item="member">
+                                                            <li key={member.id} class="spj-member-item">
+                                                                <div>
+                                                                    <strong class="spj-member-name">{member.fullName}</strong>
+                                                                    <template lwc:if={member.metaText}>
+                                                                        <p class="spj-member-meta">{member.metaText}</p>
+                                                                    </template>
+                                                                </div>
+                                                                <div class="spj-member-badges">
+                                                                    <template lwc:if={member.isLeader}>
+                                                                        <span class="mp-badge mp-badge-info">Team Leader</span>
+                                                                    </template>
+                                                                    <span class="mp-badge mp-badge-success">{member.membershipStatus}</span>
+                                                                </div>
+                                                            </li>
+                                                        </template>
+                                                    </ul>
+                                                </template>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <div class="pg-empty-state">
+                            <div class="pg-empty-icon-wrap">
+                                <lightning-icon
+                                    icon-name="utility:case"
+                                    size="medium"
+                                    class="pg-empty-icon"
+                                ></lightning-icon>
+                            </div>
+                            <h3 class="pg-empty-title">No supervised projects yet</h3>
+                            <p class="pg-empty-desc">
+                                You do not have any supervised PFE projects matching the current filter.
+                            </p>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </div>
+    </div>
+</template>

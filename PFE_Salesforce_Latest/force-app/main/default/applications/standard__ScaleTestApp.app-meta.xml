@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <defaultLandingTab>standard-ScaleTestOverview</defaultLandingTab>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>ScaleTestApp</label>
+    <navType>Standard</navType>
+    <tabs>standard-ScaleTestOverview</tabs>
+    <tabs>Groupe_PFE__c</tabs>
+    <tabs>Phase_PFE__c</tabs>
+    <tabs>proposition_sujet__c</tabs>
+    <tabs>PFE__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>
