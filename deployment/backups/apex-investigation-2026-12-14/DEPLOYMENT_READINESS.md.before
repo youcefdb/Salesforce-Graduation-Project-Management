@@ -1,0 +1,179 @@
+# Salesforce deployment readiness
+
+## Verdict
+
+**CORE DEPLOYED; EXPERIENCE SITE BLOCKED**
+
+Core metadata was deployed non-destructively to the authorized Developer Edition with `NoTestRun` (Deploy ID `0AfgK00000dnRtSSAU`, 311/311 components). This did not execute Apex tests: the latest executed suite still has 21 failures out of 60 and 42% average coverage. Experience deployment and publication remain blocked by old Network profile references, old CustomSite usernames, and unverified/old Network sender configuration. The Experience site was not created or published.
+
+## Target organization
+
+Validated explicitly against alias `pfe-new-dev-edition`:
+
+- Org ID: `00DgK00000jl8MnUAI`
+- Edition: Developer Edition; not a sandbox
+- Username: `youcefdabouz013@gmail.com`
+- Instance: `CAN96` (`https://orgfarm-75de77f6fd-dev-ed.develop.my.salesforce.com`)
+- API version: 68.0
+- CLI status: Connected
+- Active target `System Administrator` user: `youcefdabouz013@gmail.com`
+
+The org has available external/community license SKUs, including Customer Community, Customer Community Plus, Customer Community Login, Customer Community Plus Login, External Apps Login, and portal-manager licenses. This establishes license availability only; PFE-specific user creation and site licensing still require configuration. No Network or PFE custom objects are currently present. The org has 44 profiles; relevant available profiles include System Administrator, Standard User, Customer Community User, Customer Community Plus User, Customer Community Login User, Customer Community Plus Login User, Customer Portal Manager profiles, and External Apps Login User. Experience Cloud domain/site readiness was not confirmed by the discovery results.
+
+The target contains no PFE permission sets or permission set groups. It has an `Experience_Profile_Manager` permission set. It also has the Developer Edition managed package (`devedapp`, version `0.9.0.2`); repository search found no PFE dependency on that namespace.
+
+## Experience Builder missing view
+
+Two files for `studentCatalogue` are zero bytes:
+
+- `force-app/main/default/digitalExperiences/site/Plateforme_PFE1/sfdc_cms__view/studentCatalogue/_meta.json`
+- `force-app/main/default/digitalExperiences/site/Plateforme_PFE1/sfdc_cms__view/studentCatalogue/content.json`
+
+The expected `_meta.json` is the view descriptor (API name, `sfdc_cms__view` type, and `views` path). `content.json` is the Builder view definition, including its page/component layout and URL name. Git history shows both were already empty in commit `6800bd9`; no matching component or route was found elsewhere in the project. Their original page implementation cannot be recovered, so no content was invented. The existing student catalogue functionality is available through the complete `studentPfe` view (`Student_PFE__c` route). The two empty files remain in the workspace and are excluded from Salesforce source operations by `.forceignore`. If a distinct catalogue route is required, author the page in Experience Builder after the destination site is configured.
+
+## Network profiles, email, and Site users
+
+The eight prior Network profile membership entries were reviewed against the connected target. Six nonexistent profiles were removed locally because the Network already contains role-specific PFE permission-set memberships; the existing external-app and administrator entries were changed to the actual target profile names. This preserves the defined PFE permission-set membership while avoiding nonexistent old-org profiles. The eight prior entries were:
+
+| Old profile reference | Target finding | Safe mapping status |
+| --- | --- | --- |
+| `admin` | `System Administrator` exists | Candidate only; owner must confirm membership intent and permissions |
+| `enseignant` | No matching PFE profile | Unresolved; preserve role separation and configure equivalent access |
+| `enseignant ext` | No matching PFE profile | Unresolved; confirm external license and access |
+| `responsablepfe` | No matching PFE profile | Unresolved; preserve responsible-role access |
+| `external apps login user` | `External Apps Login User` exists | Name match only; confirm license and required access |
+| `etudiant ext` | No matching PFE profile | Unresolved; confirm external license and access |
+| `platformportal` | No matching PFE profile | Unresolved; confirm whether this old membership is still required |
+| `responsablepfe_ext` | No matching PFE profile | Unresolved; preserve responsible external access |
+
+There are **zero Profile metadata files** in the source tree, despite the supplied task referring to 53. The Network also names four locally included PFE permission sets, none currently exists in the target. The profile references cannot be safely substituted until target access and permission design is approved. The target currently has no PFE permission set groups either.
+
+`khiri.kamarmanel13@gmail.com` is the desired notification inbox, not a sender setting. The app stores notification rows against `Notification__c.Destinataire__c` (a Salesforce user lookup); it does not route them to that email address, and no code references the supplied inbox. The Network sender is a separate configuration (`Network.emailSenderAddress`), which remains the prior old-org value `meriem2026@yahoo.com` because no replacement sender was authorized. The target query found no OrgWideEmailAddress entry for the supplied inbox; no claim is made that it is verified or eligible as a sender. To receive app notices by email, the project needs an owner-approved recipient email field/routing design; Network email is for Salesforce-generated Network messages, not this custom notification recipient.
+
+The previous Site usernames were old-org-specific. Based on target queries, the active authenticated System Administrator `youcefdabouz013@gmail.com` has the Salesforce license and Modify All Data permission; local `siteAdmin` and guest owner now reference this user. This is a defensible target-compatible owner for guest-created records in this Developer Edition. Backups are in `deployment/backups/`.
+
+`Network.status` is `Live` in source. Preserve Network/site functionality; resolve the membership, sender, and Site username references before validating this package. Salesforce documents the Network sender and site administrator/guest owner semantics in [Network metadata](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-network.html) and [CustomSite metadata](https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-customsite.html).
+
+## Core manifest and package dependencies
+
+`manifest/package.xml` targets API 68.0 and includes wildcard Apex classes, Apex triggers, and Lightning component bundles; all 22 local PFE custom objects; 11 named application flows; 22 custom-object layouts; five permission sets; three permission set groups; `portalLogo`; and `PFE_Subject_Decision`. The source tree has no Profile metadata and no standard-object customization files, so there are no local standard-object customizations omitted from this manifest. No `(hidden)` source files or `devedapp` namespace dependencies were found in the deployable source. The Developer Edition package installed in the target is unrelated based on current source references.
+
+The first target dry-run caught malformed `<flow>` permission values in `PFE_Responsable_Access`; those entries now name `Create_Portal_Notification` and `Proposition_Sujet_PFE_Enseignant` exactly, with the trailing semicolons and whitespace removed. The initial component staging error was resolved; all 311 core components now stage successfully before tests fail.
+
+## LWC Jest and ESLint
+
+- Jest: **15 suites passed, 35 tests passed**.
+- ESLint: **passed**, including the prior two `portalLayout.js` errors.
+- Existing assertions were retained; selector/wire fixtures, async test timing, a missing Community base-path Jest stub, and the confirmation test were corrected in the prior preparation.
+
+## Apex test inspection and target dry-run
+
+The project contains 26 Apex test classes; 13 use `SeeAllData=true`. These tests rely on existing Site/Network runtime configuration, login and self-registration settings, an existing portal user in `MyProfilePageControllerTest`, or org user context. Other tests depend on named standard/PFE profiles, external-user licensing, assigned permission sets/groups, and usable object/field permissions. Specifically, `TeacherPortalControllerTest` and `PortalProvisioningE2ETest` query profile `responsablePFE`; the target has no such profile. `PortalProvisioningAudit` also identifies portal roles partly by old profile names (`Etudiant EXT`, `Enseignant EXT`, `responsablePFE_EXT`, and `responsablePFE`). Do not claim org-independent test results for these classes.
+
+Core deployment preview (`sf project deploy preview --manifest manifest/package.xml --target-org pfe-new-dev-edition`) could not run because this Developer Edition has no source tracking (`NonSourceTrackedOrgError`). After the failed test validation, Core metadata was deployed using the nonproduction `NoTestRun` strategy. Deploy ID: `0AfgK00000dnRtSSAU`; status Succeeded, 311/311 components, tests skipped. This is deployment evidence, not a passing Apex test result.
+
+Core dry-run (`sf project deploy start --manifest manifest/package.xml --target-org pfe-new-dev-edition --dry-run --test-level RunLocalTests --wait 60`) staged **311/311 components**. The first run found malformed Flow values in `PFE_Responsable_Access`; the semicolon/whitespace was removed without changing the two flow permission names. The second run then staged all components and executed 60 Apex tests: **39 passed, 21 failed**, with average coverage **42%**. The errors include:
+
+- Missing `responsablePFE` profile in `TeacherPortalControllerTest` and three provisioning tests.
+- Missing field access/field behavior in PFE test records and failures from the target user’s current permissions.
+- Role-resolution tests receiving `internal_admin` because test users inherit the current administrator profile.
+- Relationship query-field access errors in `ResponsiblePortalController` and `StudentPortalController` tests.
+- A `PortalProvisioningAudit` SOQL bind error (`tmpVar1`). A source change replaced map-derived and inline bind expressions with explicit local collections. The follow-up dry-run still failed at `PortalProvisioningAudit.runScanAndRepair` with `Variable does not exist: tmpVar1` (reported at line 111), so this issue remains unresolved and needs targeted Apex investigation. The 21-test failure set and 42% coverage remained unchanged.
+
+The 21 failing test methods were: `TeacherPortalControllerTest.testCreateSubjectAsResponsableUser`, `ResponsiblePortalControllerTest.testDashboardAndDecisionWorkflow`, all three `PortalProvisioningE2ETest.testEndToEnd_*` role variants, `TeacherPortalControllerTest.testGetProposalsAndProjects`, three `ResponsibleProfileControllerTest` methods, `StudentProfileControllerTest.testGetStudentProfile_MasterStudent`, `TeacherDashboardControllerTest.testGetTeacherDashboardData_MissingTeacherHandledGracefully`, two `ResponsibleSubjectsControllerTest` methods, four `PortalContextControllerTest` methods, `PortalProvisioningAuditTest.testRunScanAndRepairAsAdmin`, `StudentPortalControllerTest.testStudentDashboardAndPfeData`, and `MyPFESubjectsControllerTest.testTeacherOwnershipAndArchiveIsolation`.
+
+These failures are not treated as passed, and no assertions were removed or weakened. Apex tests must be rerun after target profile, permission set/group, and object/field access configuration is prepared. The test results from this Developer Edition do not establish readiness of a production destination.
+
+## Experience Cloud deployment gate
+
+`manifest/experience-package.xml` includes Network, CustomSite, and DigitalExperienceBundle metadata. Experience preview and dry-run were **not run** because the required settings are not confirmed: the sender address is not verified in the target; six Network memberships have no equivalent target profile; the Site admin username is old-org-specific; and the guest record owner is unknown. The target has no Network/site and no PFE permission sets/groups. Do not create or publish the site as part of this validation.
+
+## Final local validation
+
+- Jest: 15/15 suites, 35/35 tests passed.
+- ESLint: passed.
+- Salesforce source conversion: passed after the latest Apex source edit.
+- XML: 792 metadata/manifest XML files parsed successfully.
+- Experience JSON: 112 files found; all non-empty Experience JSON parsed successfully. The two empty orphan view files remain ignored. All 14 custom LWC component references found in the 56 Experience route/view JSON files resolve to local LWC bundles; no missing component bundles were found.
+- Core manifest conversion and Experience manifest conversion passed again after the latest Apex source edits.
+
+## Required manual configuration and deployment order
+
+1. In Salesforce Setup, confirm Experience Cloud is available, configure the domain, and enable the required site features.
+2. Verify `khiri.kamarmanel13@gmail.com` as a Salesforce Network sender before the first Network/site deployment.
+3. Confirm a target Site administrator (the active System Administrator is a candidate) and an approved least-privilege guest record owner.
+4. Define target profile/license mappings for all Network memberships, with PFE role separation and equivalent object/field/Apex/tab/app access. Confirm whether each old membership is still needed.
+5. Deploy core objects, Apex, flows, permission sets/groups, and related app metadata; resolve test failures and reach Salesforce coverage requirements.
+6. Re-run core validation. Then validate Experience metadata after all profile, sender, site-user, and domain settings are confirmed.
+7. Deploy Network/Site/Experience metadata only after approval; activate/publish the site only as a separately approved step; run post-deployment user/access checks.
+
+Suggested commands for future validation (no Experience deployment performed):
+
+```bash
+sf project deploy preview --manifest manifest/package.xml --target-org pfe-new-dev-edition
+sf project deploy start --manifest manifest/package.xml --target-org pfe-new-dev-edition --dry-run --test-level RunLocalTests --wait 60
+sf project deploy preview --manifest manifest/experience-package.xml --target-org pfe-new-dev-edition
+sf project deploy start --manifest manifest/experience-package.xml --target-org pfe-new-dev-edition --dry-run --test-level RunLocalTests --wait 60
+```
+
+The core preview is unavailable on this target because source tracking is disabled; a failed source-tracking preview should not be mistaken for a deployment validation. The latest core dry-run (Deploy ID `0AfgK00000dnXPNSA2`) completed staging 311/311 components but failed its tests: 39 passed, 21 failed, average coverage 42%.
+
+## Notification delivery findings (follow-up)
+
+- `Notification__c.Destinataire__c` is an optional lookup to `User` (`referenceTo=User`, `deleteConstraint=SetNull`). Consumers resolve the current user with `UserInfo.getUserId()` and query only rows whose `Destinataire__c` equals that user ID.
+- Creation paths found: `Create_Portal_Notification` autolaunched Flow inserts a custom notification; `ResponsiblePortalController` inserts a row for the proposal recipient resolved by that controller; `PortalProvisioningService.notifyAdminsOfFailure` inserts rows for active users with the `System Administrator` profile. Tests and admin/setup routines also insert rows as test data.
+- Delivery is through the in-app custom `Notification__c` feed rendered by `PortalNotificationController` and dashboard controllers. `PortalNotificationController` additionally fetches Salesforce Custom Notifications through the Connect REST notifications endpoint. The code search found no `Messaging.sendEmail`, `Messaging.SingleEmailMessage`, or email dispatch for these custom rows. The custom notification type metadata exists, but `Notification__c` insertion itself does not send email or Salesforce Custom Notifications.
+- A row is addressed by Salesforce User ID, not email. `User.Email` does not affect lookup, display, or delivery of these custom rows. To have the intended user receive app rows, the relevant creator must set `Destinataire__c` to that user's ID. To use `khiri.kamarmanel13@gmail.com`, an approved user account must have that `User.Email`, and the creator must resolve that user and assign their ID; no current project configuration routes all notifications to that address. This requires deciding which user/notification categories should receive them. No such routing change was made.
+- `Network.emailSenderAddress` remains `meriem2026@yahoo.com` in source and was not changed in this investigation. It is independent from the desired inbox. The target query returned no matching `OrgWideEmailAddress` for `khiri.kamarmanel13@gmail.com`; no verification or eligibility is claimed.
+- The target has active profiles named `System Administrator`, `Standard User`, external/community user profiles, and others listed in the target discovery above; it has no PFE role profiles. Profile name similarity alone is insufficient to map six PFE memberships without permission/FLS equivalence evidence. Old `CustomSite` usernames remain unassigned because no approved mapping was established.
+
+No Apex tests were rerun during the deployment follow-up. Latest Salesforce test evidence remains 39/60 passing, 21/60 failing, 42% average coverage. The Core deployment was authorized and succeeded with tests skipped. No Experience metadata was deployed; all source changes made before that deployment were preserved.
+
+
+## Latest Experience deployment attempt
+
+Target discovery confirms three active internal System Administrator users, including the authenticated target user `youcefdabouz013@gmail.com` with Salesforce license and `PermissionsModifyAllData=true`. The org has no existing Site or Network. External/community license SKUs have availability, but no external users exist. `CustomSite.siteType` is `ChatterNetwork`; the bundle source is a DigitalExperienceBundle in `digitalExperiences/site/Plateforme_PFE1`.
+
+Local backups created before edits: `deployment/backups/Plateforme_PFE.site-meta.xml.pre-experience` and `deployment/backups/Plateforme PFE.network-meta.xml.pre-experience`. Local metadata changes: Site admin and guest owner set to the authenticated active administrator; the six unmatched profile entries removed from Network while retaining the PFE permission sets; `admin` and `external apps login user` normalized to actual target profile names. Network sender was not changed.
+
+Experience preview is unavailable because this org has no source tracking. Experience dry-run (`0AfgK00000dnaLdSAI`) failed without changing the org: Network error `In field: PicassoSite - no SiteDotCom named Plateforme_PFE1 found`; CustomSite error `In field: Name - no Network named Plateforme PFE found`. The manifest dry-run processed only the two Network/CustomSite components; the expected DigitalExperienceBundle was not included in the validation job. This is a metadata dependency/order/manifest issue and must be resolved before actual site deployment. No site URL or publication status can be reported.
+
+
+## Architecture diagnosis and latest source-directory dry-run
+
+The site source is Enhanced LWR, not Aura or traditional LWR: `digitalExperiences/site/Plateforme_PFE1/Plateforme_PFE1.digitalExperience-meta.xml` is a DigitalExperienceBundle component, the workspace contains `sfdc_cms__*` Enhanced LWR content types and a Build Your Own LWR branding set, and the Salesforce documentation requires DigitalExperienceBundle plus DigitalExperienceConfig for Enhanced LWR. The project has `digitalExperiences/` but initially had no `digitalExperienceConfigs/`, no ExperienceBundle, and no `siteDotComSites/`. Salesforce documentation states SiteDotCom is not the deployment type for Enhanced LWR.
+
+The previous manifest validation omitted DigitalExperienceBundle because `sf project convert source --manifest manifest/experience-package.xml` converted only Network and CustomSite (observed output contained only `networks/` and `sites/`). Salesforce docs designate Enhanced LWR deployment through SFDX source commands; the subsequent source-directory dry-run included 59 components, including DigitalExperienceBundle and DigitalExperienceConfig. The manifest now lists all four required types: Network, CustomSite, DigitalExperienceBundle, and DigitalExperienceConfig.
+
+Before edits, backups were made under `deployment/backups/`. Evidence-based changes: removed stale `<picassoSite>Plateforme_PFE1</picassoSite>` (the obsolete SiteDotCom dependency); aligned the Enhanced LWR bundle label with Network name `Plateforme PFE`; added DigitalExperienceConfig `Plateforme_PFE1` using existing Network URL prefix `plateformePfevforcesite` and workspace `site/Plateforme_PFE1`; updated the manifest. The prior source-directory dry-run then reported: (1) Network profile `System Administrator` unresolved by metadata deployment; (2) DigitalExperienceConfig rejected because target/source site types must match and target site must be upgraded to Enhanced LWR; (3) `newsDetail` failed because `sfdc_cms__news` content type is unavailable. Deploy ID `0AfgK00000dnbETSAY`, 56/59 components, failed. No site was created or published.
+
+The first two failures require target/setup or membership configuration. The third requires investigation of whether the target supports the source News module or whether that page depends on CMS functionality absent from this target. The project architecture and component source are not sufficient evidence to delete that page or replace its behavior. The target still has no Network/Site records. Experience deployment and publication remain blocked.
+
+## Final Enhanced LWR follow-up (target state after CLI site creation)
+
+Before site creation, target queries confirmed no Site or Network records, so there was no pre-existing non-enhanced site to upgrade. `sf community template list` confirmed `Build Your Own (LWR)` is available. Under the user's explicit authorization to create the needed site, CLI job `08PgK00001VwA4kUAF` completed successfully for name `Plateforme PFE`, path argument `plateformePfevforcesite`, template Build Your Own (LWR), authenticated access. The operation created target Network `0DBgK000002jfkDWAQ` (`Plateforme PFE`, UnderConstruction) and two Site rows:
+
+- `Plateforme_PFE`, SiteType `ChatterNetwork`, Active, prefix `plateformePfevforcesitevforcesite`.
+- `Plateforme_PFE1`, SiteType `ChatterNetworkPicasso`, Active, prefix `plateformePfe`.
+
+Both rows have AdminId and GuestRecordDefaultOwnerId set to authenticated active admin `005gK0000BFEcW7QQL`. No site was published. The created target URL prefix does not match source prefix; this mismatch requires resolution because existing routes use the source path. Do not silently change either URL.
+
+After creation, source-directory dry-run `0AfgK00000dneQrSAI` included the Enhanced LWR content and configuration (59 components), passed the previous Network profile-reference error and the prior target type mismatch, but failed DigitalExperienceConfig because `urlPathPrefix` is invalid for the target. The earlier error for `newsDetail` (`sfdc_cms__news` content type unavailable) was not shown in this subsequent run, but this does not establish the News route is deployed or functional. DigitalExperienceConfig `Plateforme_PFE1` now exists in target as a result of site creation; DigitalExperienceBundle `site/Plateforme_PFE1` is also present in metadata listing.
+
+A focused Network-only dry-run before site creation failed because it requires CustomSite `Plateforme_PFE`; it did not isolate a profile-specific validation. In the full dry-run after the profile entries were removed, no profile resolution error remained. Four PFE permission-set memberships are retained in source. CMS currently exposes only an `Asset Library` ContentWorkspace, no CMS workspace/content record was found by the attempted queries, and no authoritative evidence confirms `sfdc_cms__news` support or a configured news channel. Experience deployment remains blocked on URL-prefix alignment and target CMS/news support. No Experience metadata deployment or publication has occurred; no live URL is available.
+
+## URL reconciliation, Experience deployment, and publication (2026-12-14)
+
+Source inspection confirmed `DigitalExperienceConfig`, `Network`, and `CustomSite` initially carried the same source prefix `plateformePfevforcesite`; the source also had hardcoded Apex links with that prefix. Target Sites were not guessed by display label alone: `Plateforme_PFE1` is the `ChatterNetworkPicasso` Experience Builder row, and `Plateforme_PFE` is the `ChatterNetwork` Community/CustomSite row. Before final reconciliation both target URL fields differed: the Builder row had `plateformePfe`, and the Community row had `plateformePfevforcesitevforcesite`. The published enhanced site uses the Builder prefix `plateformePfe`; the Community login endpoint redirects through its generated `vforcesite` path. Source DigitalExperienceConfig, Network, and CustomSite now consistently use `plateformePfe`. The two proposal notification links in `ResponsiblePortalController` were updated to that prefix. Other LWC navigation is site-relative and required no prefix edits.
+
+Backups for this reconciliation are in `deployment/backups/url-prefix/`. Source conversion passed with no warnings. The full source-directory Enhanced LWR dry-run passed **60/60 components**, Deploy ID `0AfgK00000dnh8bSAA` (tests skipped). A focused Network/CustomSite dry-run using profile metadata API name `Admin` passed **2/2**, ID `0AfgK00000dnimDSAQ`; the standard profile UI label `System Administrator` had failed metadata resolution. PFE permission-set memberships remain in Network metadata. The Network and CustomSite update deployed successfully as `0AfgK00000dniuHSAQ` (2/2, tests skipped). The complete Enhanced LWR source deployment succeeded as `0AfgK00000dnhVBSAY` (60/60, tests skipped). No Core redeployment occurred.
+
+Publish command `sf community publish --name 'Plateforme PFE' --target-org pfe-new-dev-edition` returned status Live and URL `https://orgfarm-75de77f6fd-dev-ed.develop.my.site.com/plateformePfevforcesitevforcesite`; publish job `08PgK00001VwVEFUA3` completed without error. Target Network is Live, and both Site rows are Active with URL prefix `plateformePfe`. The Enhanced LWR public Builder route is `https://orgfarm-75de77f6fd-dev-ed.develop.my.site.com/plateformePfe/`; unauthenticated requests redirect to the login endpoint at the generated Community `vforcesite` path. HTTP checks for root, login, student `student-pfe`, teacher `my-pfe-subjects` and `my-supervised-projects`, and News `News_Detail__c` all returned HTTP 200 after login redirects. These checks confirm routing/login response, not successful authenticated portal operation; no external student/teacher/responsible test users were created.
+
+Branding verification is partial: the deployed bundle uses the Build Your Own LWR branding set and existing `portalLogo` asset, but source `mainAppPage` still has the generic HTML title `Welcome to LWC Communities!`; the exact text `The Missing Piece` is not present in the digital experience bundle. No additional branding changes were made during URL reconciliation. Verify/update the displayed branding title in Experience Builder before claiming the full brand requirement is met.
+
+## HTML document title update (2026-12-14)
+
+The generic title was in `force-app/main/default/digitalExperiences/site/Plateforme_PFE1/sfdc_cms__appPage/mainAppPage/content.json`, inside `contentBody.headMarkup`. The only content change is `<title>The Missing Piece | Academic Portal</title>`. A pre-change copy is at `deployment/backups/document-title/mainAppPage.content.json.before-title`.
+
+Focused Enhanced LWR dry-run succeeded (`0AfgK00000dnh0YSAQ`, 1 DigitalExperience app-page component); the single app-page component deployed successfully (`0AfgK00000dnLw6SAE`). Publish completed with status Live, job `08PgK00001Vvl2VUAR`. The public unauthenticated root URL redirects to Salesforce’s standard login document; its observed document title is `Login | Plateforme PFE`. Therefore the unauthenticated browser response does not expose the app-page title. The source of the authenticated app shell now contains the requested exact title, and it was included in the successful DigitalExperience deployment, but browser-level verification of the authenticated app shell was unavailable without an authenticated site user. No header, logo, site branding, routes, or business logic was changed.

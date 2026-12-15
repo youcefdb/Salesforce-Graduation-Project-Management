@@ -1,4 +1,6 @@
 import { createElement } from "@lwc/engine-dom";
+import fs from "fs";
+import path from "path";
 import PortalHeader from "c/portalHeader";
 
 describe("c-portal-header", () => {
@@ -91,5 +93,23 @@ describe("c-portal-header", () => {
     expect(navHandler.mock.calls[0][0].detail).toEqual({
       pageName: "Student_Profile__c"
     });
+  });
+
+  it("keeps :host sticky on portalHeader and avoids overflow:hidden in portalLayout", () => {
+    const headerCss = fs.readFileSync(
+      path.resolve(__dirname, "../portalHeader.css"),
+      "utf8"
+    );
+    const layoutCss = fs.readFileSync(
+      path.resolve(__dirname, "../../portalLayout/portalLayout.css"),
+      "utf8"
+    );
+
+    expect(headerCss).toMatch(/:host\s*\{[^}]*position:\s*sticky;/s);
+    expect(headerCss).toMatch(/:host\s*\{[^}]*top:\s*0;/s);
+    expect(headerCss).toMatch(/:host\s*\{[^}]*display:\s*block;/s);
+    expect(layoutCss).not.toMatch(
+      /\.pl-shell\s*\{[^}]*overflow(-x)?:\s*hidden;/s
+    );
   });
 });

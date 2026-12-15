@@ -1,8 +1,104 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
         <members>*</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Academic_Year__c</members>
+        <members>Department__c</members>
+        <members>Enseignant__c</members>
+        <members>Etudiant__c</members>
+        <members>Evaluation__c</members>
+        <members>Groupe_PFE__c</members>
+        <members>Jury__c</members>
+        <members>Membre_Groupe__c</members>
+        <members>Notification__c</members>
+        <members>PFE__c</members>
+        <members>Participation_Jury__c</members>
+        <members>Phase_PFE__c</members>
+        <members>Proces_Verbal__c</members>
+        <members>Promotion__c</members>
+        <members>Responsable_c__c</members>
+        <members>Salle__c</members>
+        <members>Soutenance__c</members>
+        <members>Sp_cialit__c</members>
+        <members>Sujet_PFE__c</members>
+        <members>Teacher_Department__c</members>
+        <members>disponibilite_enseignant__c</members>
+        <members>proposition_sujet__c</members>
         <name>CustomObject</name>
     </types>
-    <version>66.0</version>
+    <types>
+        <members
+    >AcceptatioAcceptation_Automatique_Sujet_Enseignantn_Automatique_Sujet_Enseignant</members>
+        <members>Create_Portal_Notification</members>
+        <members>Creation_Utilisateurs_Etudiants_Existants</members>
+        <members>My_Profile</members>
+        <members>Proposition_Sujet_PFE_Enseignant</members>
+        <members>Proposition_Sujet_PFE_Etudiant</members>
+        <members>Subject_Decision</members>
+        <members>Test_File_Upload</members>
+        <members>Validation_Sujet_Etudiant</members>
+        <members>Verifier_Etudiant_Connect</members>
+        <members>creation_automatique_compt_etudiant</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Academic_Year__c-Academic Year Layout</members>
+        <members>Department__c-Department Layout</members>
+        <members>Enseignant__c-Enseignant Layout</members>
+        <members>Etudiant__c-Etudiant Layout</members>
+        <members>Evaluation__c-Evaluation Layout</members>
+        <members>Groupe_PFE__c-Groupe_PFE Layout</members>
+        <members>Jury__c-Jury Layout</members>
+        <members>Membre_Groupe__c-Membre Groupe Layout</members>
+        <members>Notification__c-Notification Layout</members>
+        <members>PFE__c-PFE Layout</members>
+        <members>Participation_Jury__c-Participation Jury Layout</members>
+        <members>Phase_PFE__c-Phase PFE Layout</members>
+        <members>Proces_Verbal__c-Proces Verbal Layout</members>
+        <members>Promotion__c-Promotion Layout</members>
+        <members>Responsable_c__c-Responsable Layout</members>
+        <members>Salle__c-Salle Layout</members>
+        <members>Soutenance__c-Soutenance Layout</members>
+        <members>Sp_cialit__c-Spécialité Layout</members>
+        <members>Sujet_PFE__c-Sujet PFE Layout</members>
+        <members>Teacher_Department__c-Teacher Department Layout</members>
+        <members
+    >disponibilite_enseignant__c-disponibilite enseignant Layout</members>
+        <members>proposition_sujet__c-proposition_sujet Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Etudiant_PFE_Access</members>
+        <members>Experience_Profile_Manager</members>
+        <members>PFE_Responsable_Access</members>
+        <members>PFE_Student_Access</members>
+        <members>PFE_Teacher_Access</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>PFE_Responsable</members>
+        <members>PFE_Student</members>
+        <members>PFE_Teacher</members>
+        <name>PermissionSetGroup</name>
+    </types>
+    <types>
+        <members>portalLogo</members>
+        <name>StaticResource</name>
+    </types>
+    <types>
+        <members>PFE_Subject_Decision</members>
+        <name>CustomNotificationType</name>
+    </types>
+    <version>68.0</version>
 </Package>

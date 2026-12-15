@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Assigned Project",
+  "contentBody": {
+    "activeViewId": "studentAssignedProject",
+    "configurationTags": [],
+    "pageAccess": "RequiresLogin",
+    "routeType": "custom-student-assigned-project",
+    "urlPrefix": "student-assigned-project"
+  },
+  "urlName": "student-assigned-project"
+}

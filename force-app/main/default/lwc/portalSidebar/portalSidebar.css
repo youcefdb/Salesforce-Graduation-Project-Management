@@ -1,244 +1,297 @@
-@import 'c/profileDesignTokens';
+@import "c/profileDesignTokens";
 
 :host {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-self: stretch;
 }
 
 .ps-backdrop {
-    display: none;
+  display: none;
 }
 
 .ps-sidebar {
-    position: sticky;
-    top: var(--mp-header-height, 64px);
-    width: 260px;
-    height: calc(100vh - var(--mp-header-height, 64px));
-    max-height: calc(100vh - var(--mp-header-height, 64px));
-    flex-shrink: 0;
-    background-color: #0f172a;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-sizing: border-box;
+  position: sticky;
+  top: var(--mp-header-height, 64px);
+  width: 260px;
+  height: calc(100vh - var(--mp-header-height, 64px));
+  max-height: calc(100vh - var(--mp-header-height, 64px));
+  flex-shrink: 0;
+  background-color: #0f172a;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .ps-mobile-header {
-    display: none;
+  display: none;
 }
 
 .ps-nav {
-    padding: 20px 14px;
-    overflow-y: auto;
-    flex: 1;
-    min-height: 0;
+  padding: 20px 14px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .ps-section-label {
-    padding: 0 12px 12px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #94a3b8;
+  padding: 0 12px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
 }
 
 .ps-nav-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .ps-nav-li {
-    margin: 0;
-    padding: 0;
+  margin: 0;
+  padding: 0;
 }
 
 .ps-nav-item {
-    position: relative;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px 10px 14px;
-    border: none;
-    border-radius: var(--mp-radius-sm);
-    background-color: transparent;
-    color: #cbd5e1;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--mp-transition), color var(--mp-transition);
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border: none;
+  border-radius: var(--mp-radius-sm);
+  background-color: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--mp-transition),
+    color var(--mp-transition);
 }
 
 .ps-nav-item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .ps-nav-item-active {
-    background-color: rgba(59, 130, 246, 0.22);
-    color: #ffffff;
-    font-weight: 600;
+  background-color: rgba(59, 130, 246, 0.22);
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .ps-nav-item-active:hover {
-    background-color: rgba(59, 130, 246, 0.28);
-    color: #ffffff;
+  background-color: rgba(59, 130, 246, 0.28);
+  color: #ffffff;
 }
 
 .ps-nav-item-active::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 6px;
-    bottom: 6px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background-color: #3b82f6;
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background-color: #3b82f6;
 }
 
 .ps-nav-icon {
-    --slds-c-icon-color-foreground-default: #94a3b8;
-    flex-shrink: 0;
+  --slds-c-icon-color-foreground-default: #94a3b8;
+  flex-shrink: 0;
 }
 
 .ps-nav-item:hover .ps-nav-icon {
-    --slds-c-icon-color-foreground-default: #ffffff;
+  --slds-c-icon-color-foreground-default: #ffffff;
 }
 
 .ps-nav-icon-active {
-    --slds-c-icon-color-foreground-default: #60a5fa;
+  --slds-c-icon-color-foreground-default: #60a5fa;
 }
 
 .ps-nav-label {
-    line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-chevron-icon {
+  --slds-c-icon-color-foreground-default: #94a3b8;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.ps-nav-group-active {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.ps-submenu {
+  list-style: none;
+  margin: 4px 0 6px 14px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid rgba(148, 163, 184, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ps-subnav-item {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  border: none;
+  border-radius: var(--mp-radius-sm);
+  background-color: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--mp-transition),
+    color var(--mp-transition);
+}
+
+.ps-subnav-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 /* ── Logout Section (Always Pinned at Bottom) ── */
 .ps-footer {
-    flex-shrink: 0;
-    margin-top: auto;
-    padding: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    background-color: #0f172a;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0f172a;
 }
 
 .ps-logout-btn {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid transparent;
-    border-radius: var(--mp-radius-sm);
-    background-color: transparent;
-    color: #cbd5e1;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--mp-transition), color var(--mp-transition), border-color var(--mp-transition);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-sm);
+  background-color: transparent;
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--mp-transition),
+    color var(--mp-transition),
+    border-color var(--mp-transition);
 }
 
 .ps-logout-btn:hover {
-    background-color: rgba(239, 68, 68, 0.16);
-    color: #fca5a5;
-    border-color: rgba(239, 68, 68, 0.35);
+  background-color: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .ps-logout-icon {
-    --slds-c-icon-color-foreground-default: #94a3b8;
-    flex-shrink: 0;
+  --slds-c-icon-color-foreground-default: #94a3b8;
+  flex-shrink: 0;
 }
 
 .ps-logout-btn:hover .ps-logout-icon {
-    --slds-c-icon-color-foreground-default: #fca5a5;
+  --slds-c-icon-color-foreground-default: #fca5a5;
 }
 
 /* ── Tablet ── */
 @media (max-width: 1024px) and (min-width: 769px) {
-    .ps-sidebar {
-        width: 228px;
-    }
+  .ps-sidebar {
+    width: 228px;
+  }
 }
 
 /* ── Mobile Collapsible Drawer ── */
 @media (max-width: 768px) {
-    .ps-backdrop {
-        display: block;
-        position: fixed;
-        inset: 0;
-        z-index: 45;
-        background-color: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(2px);
-    }
+  .ps-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background-color: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+  }
 
-    .ps-sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        height: 100vh;
-        max-height: 100vh;
-        width: 280px;
-        max-width: 82vw;
-        z-index: 50;
-        transform: translateX(-100%);
-        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35);
-    }
+  .ps-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    max-height: 100vh;
+    width: 280px;
+    max-width: 82vw;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.35);
+  }
 
-    .ps-sidebar-open {
-        transform: translateX(0);
-    }
+  .ps-sidebar-open {
+    transform: translateX(0);
+  }
 
-    .ps-mobile-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 64px;
-        padding: 0 16px 0 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        flex-shrink: 0;
-    }
+  .ps-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 16px 0 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
 
-    .ps-mobile-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #f8fafc;
-        letter-spacing: 0.02em;
-    }
+  .ps-mobile-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f8fafc;
+    letter-spacing: 0.02em;
+  }
 
-    .ps-close-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: var(--mp-radius-sm);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background-color: rgba(255, 255, 255, 0.06);
-        cursor: pointer;
-    }
+  .ps-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--mp-radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+  }
 
-    .ps-close-icon {
-        --slds-c-icon-color-foreground-default: #e2e8f0;
-    }
+  .ps-close-icon {
+    --slds-c-icon-color-foreground-default: #e2e8f0;
+  }
 
-    .ps-section-label {
-        display: none;
-    }
+  .ps-section-label {
+    display: none;
+  }
 }

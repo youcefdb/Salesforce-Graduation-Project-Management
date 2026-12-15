@@ -1,149 +1,192 @@
 <template>
-    <div class="mp-page">
-        <div class="mp-container">
-            <header class="mp-page-header">
-                <div class="mp-page-icon-wrap">
-                    <lightning-icon icon-name="utility:education" size="small" class="mp-page-icon"></lightning-icon>
-                </div>
-                <div>
-                    <h1 class="mp-page-title">My PFE</h1>
-                    <p class="mp-page-subtitle">
-                        Track your assigned PFE project, submitted proposals, and available PFE subjects
-                    </p>
-                </div>
-            </header>
-
-            <template lwc:if={isLoading}>
-                <div class="mp-card mp-state-card">
-                    <div class="mp-loading-box">
-                        <lightning-spinner alternative-text="Loading PFE data" size="medium"></lightning-spinner>
-                        <p class="mp-loading-text">Loading PFE data&hellip;</p>
-                    </div>
-                </div>
-            </template>
-
-            <template lwc:elseif={errorMessage}>
-                <div class="mp-card mp-error-card" role="alert">
-                    <lightning-icon icon-name="utility:error" size="small" class="mp-error-icon"></lightning-icon>
-                    <div>
-                        <h2 class="mp-error-title">Unable to Load My PFE</h2>
-                        <p class="mp-error-message">{errorMessage}</p>
-                    </div>
-                </div>
-            </template>
-
-            <template lwc:else>
-                <section class="mp-card">
-                    <div class="mp-card-header">
-                        <div class="mp-card-header-left">
-                            <lightning-icon icon-name="utility:case" size="x-small" class="mp-card-header-icon"></lightning-icon>
-                            <h2 class="mp-card-title">Assigned PFE Project</h2>
-                        </div>
-                    </div>
-                    <div class="mp-card-body">
-                        <template lwc:if={hasActivePfe}>
-                            <p class="sp-item-title">{pfeData.pfeTitle}</p>
-                            <p class="sp-meta">
-                                Status: {pfeData.pfeStatus}
-                                <template lwc:if={pfeData.groupName}>
-                                    <span> &middot; Group: {pfeData.groupName}</span>
-                                </template>
-                                <template lwc:if={pfeData.supervisorName}>
-                                    <span> &middot; Supervisor: {pfeData.supervisorName}</span>
-                                </template>
-                            </p>
-                        </template>
-                        <template lwc:else>
-                            <p class="sp-muted">No PFE project is assigned yet.</p>
-                        </template>
-                    </div>
-                </section>
-
-                <section class="mp-card">
-                    <div class="mp-card-header">
-                        <div class="mp-card-header-left">
-                            <lightning-icon icon-name="utility:knowledge_base" size="x-small" class="mp-card-header-icon"></lightning-icon>
-                            <h2 class="mp-card-title">My Subject Proposals</h2>
-                        </div>
-                    </div>
-                    <div class="mp-card-body">
-                        <template lwc:if={hasMyProposals}>
-                            <div class="sp-list">
-                                <template for:each={myProposals} for:item="prop">
-                                    <div key={prop.id} class="sp-item">
-                                        <div class="sp-item-top">
-                                            <strong>{prop.title}</strong>
-                                            <span class="mp-badge mp-badge-neutral">{prop.decision}</span>
-                                        </div>
-                                        <template lwc:if={prop.description}>
-                                            <p class="sp-desc">{prop.description}</p>
-                                        </template>
-                                        <template lwc:if={prop.comment}>
-                                            <p class="sp-meta">Comment: {prop.comment}</p>
-                                        </template>
-                                    </div>
-                                </template>
-                            </div>
-                        </template>
-                        <template lwc:else>
-                            <p class="sp-muted">You have not submitted any PFE subject proposals yet.</p>
-                        </template>
-                    </div>
-                </section>
-
-                <section class="mp-card">
-                    <div class="mp-card-header">
-                        <div class="mp-card-header-left">
-                            <lightning-icon icon-name="utility:list" size="x-small" class="mp-card-header-icon"></lightning-icon>
-                            <h2 class="mp-card-title">Available PFE Subjects Catalogue</h2>
-                        </div>
-                    </div>
-                    <div class="mp-card-body">
-                        <template lwc:if={hasAvailableSubjects}>
-                            <div class="sp-list">
-                                <template for:each={availableSubjects} for:item="subj">
-                                    <div key={subj.id} class="sp-item">
-                                        <div class="sp-item-top">
-                                            <strong>{subj.title}</strong>
-                                            <span class="mp-badge mp-badge-accent">{subj.status}</span>
-                                        </div>
-                                        <p class="sp-meta">
-                                            <template lwc:if={subj.supervisorName}>
-                                                <span>Supervisor: {subj.supervisorName}</span>
-                                            </template>
-                                            <template lwc:if={subj.specialty}>
-                                                <span> &middot; {subj.specialty}</span>
-                                            </template>
-                                        </p>
-                                        <template lwc:if={subj.description}>
-                                            <p class="sp-desc">{subj.description}</p>
-                                        </template>
-                                        <template lwc:if={subj.hasDetails}>
-                                            <div class="sp-details">
-                                                <template lwc:if={subj.objectives}>
-                                                    <p class="sp-detail-row">
-                                                        <span class="sp-detail-label">Objectives:</span>
-                                                        <span>{subj.objectives}</span>
-                                                    </p>
-                                                </template>
-                                                <template lwc:if={subj.technologies}>
-                                                    <p class="sp-detail-row">
-                                                        <span class="sp-detail-label">Technologies:</span>
-                                                        <span>{subj.technologies}</span>
-                                                    </p>
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </div>
-                                </template>
-                            </div>
-                        </template>
-                        <template lwc:else>
-                            <p class="sp-muted">No available PFE subjects in the catalogue yet.</p>
-                        </template>
-                    </div>
-                </section>
-            </template>
+  <div class="mp-page">
+    <div class="mp-container">
+      <header class="mp-page-header">
+        <div class="mp-page-icon-wrap">
+          <lightning-icon
+            icon-name="utility:education"
+            size="small"
+            class="mp-page-icon"
+          ></lightning-icon>
         </div>
+        <div>
+          <h1 class="mp-page-title">{pageTitle}</h1>
+          <p class="mp-page-subtitle">{pageSubtitle}</p>
+        </div>
+      </header>
+
+      <template lwc:if={isLoading}>
+        <div class="mp-card mp-state-card">
+          <div class="mp-loading-box">
+            <lightning-spinner
+              alternative-text="Loading PFE data"
+              size="medium"
+            ></lightning-spinner>
+            <p class="mp-loading-text">Loading PFE data&hellip;</p>
+          </div>
+        </div>
+      </template>
+
+      <template lwc:elseif={errorMessage}>
+        <div class="mp-card mp-error-card" role="alert">
+          <lightning-icon
+            icon-name="utility:error"
+            size="small"
+            class="mp-error-icon"
+          ></lightning-icon>
+          <div>
+            <h2 class="mp-error-title">Unable to Load My PFE</h2>
+            <p class="mp-error-message">{errorMessage}</p>
+          </div>
+        </div>
+      </template>
+
+      <template lwc:else>
+        <template lwc:if={showAssignedSection}>
+          <section class="mp-card">
+            <div class="mp-card-header">
+              <div class="mp-card-header-left">
+                <lightning-icon
+                  icon-name="utility:case"
+                  size="x-small"
+                  class="mp-card-header-icon"
+                ></lightning-icon>
+                <h2 class="mp-card-title">Assigned PFE Project</h2>
+              </div>
+            </div>
+            <div class="mp-card-body">
+              <template lwc:if={hasActivePfe}>
+                <p class="sp-item-title">{pfeData.pfeTitle}</p>
+                <p class="sp-meta">
+                  Status: {pfeData.pfeStatus}
+                  <template lwc:if={pfeData.groupName}>
+                    <span> &middot; Group: {pfeData.groupName}</span>
+                  </template>
+                  <template lwc:if={pfeData.supervisorName}>
+                    <span> &middot; Supervisor: {pfeData.supervisorName}</span>
+                  </template>
+                </p>
+              </template>
+              <template lwc:else>
+                <p class="sp-muted">No PFE project is assigned yet.</p>
+              </template>
+            </div>
+          </section>
+        </template>
+
+        <template lwc:if={showProposalsSection}>
+          <section class="mp-card">
+            <div class="mp-card-header">
+              <div class="mp-card-header-left">
+                <lightning-icon
+                  icon-name="utility:knowledge_base"
+                  size="x-small"
+                  class="mp-card-header-icon"
+                ></lightning-icon>
+                <h2 class="mp-card-title">My Subject Proposals</h2>
+              </div>
+              <span class="mp-badge mp-badge-neutral">
+                Submitted: {proposalsCount} / {maxProposals}
+              </span>
+            </div>
+            <div class="mp-card-body">
+              <template lwc:if={isProposalLimitReached}>
+                <p class="sp-meta">
+                  Maximum allowed proposals ({maxProposals}) reached.
+                </p>
+              </template>
+              <template lwc:if={hasMyProposals}>
+                <div class="sp-list">
+                  <template for:each={myProposals} for:item="prop">
+                    <div key={prop.id} class="sp-item">
+                      <div class="sp-item-top">
+                        <strong>{prop.title}</strong>
+                        <span class="mp-badge mp-badge-neutral"
+                          >{prop.decision}</span
+                        >
+                      </div>
+                      <template lwc:if={prop.description}>
+                        <p class="sp-desc">{prop.description}</p>
+                      </template>
+                      <template lwc:if={prop.comment}>
+                        <p class="sp-meta">Comment: {prop.comment}</p>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </template>
+              <template lwc:else>
+                <p class="sp-muted">
+                  You have not submitted any PFE subject proposals yet.
+                </p>
+              </template>
+            </div>
+          </section>
+        </template>
+
+        <template lwc:if={showSubjectsSection}>
+          <section class="mp-card">
+            <div class="mp-card-header">
+              <div class="mp-card-header-left">
+                <lightning-icon
+                  icon-name="utility:list"
+                  size="x-small"
+                  class="mp-card-header-icon"
+                ></lightning-icon>
+                <h2 class="mp-card-title">Available PFE Subjects Catalogue</h2>
+              </div>
+            </div>
+            <div class="mp-card-body">
+              <template lwc:if={hasAvailableSubjects}>
+                <div class="sp-list">
+                  <template for:each={availableSubjects} for:item="subj">
+                    <div key={subj.id} class="sp-item">
+                      <div class="sp-item-top">
+                        <strong>{subj.title}</strong>
+                        <span class="mp-badge mp-badge-accent"
+                          >{subj.status}</span
+                        >
+                      </div>
+                      <p class="sp-meta">
+                        <template lwc:if={subj.supervisorName}>
+                          <span>Supervisor: {subj.supervisorName}</span>
+                        </template>
+                        <template lwc:if={subj.specialty}>
+                          <span> &middot; {subj.specialty}</span>
+                        </template>
+                      </p>
+                      <template lwc:if={subj.description}>
+                        <p class="sp-desc">{subj.description}</p>
+                      </template>
+                      <template lwc:if={subj.hasDetails}>
+                        <div class="sp-details">
+                          <template lwc:if={subj.objectives}>
+                            <p class="sp-detail-row">
+                              <span class="sp-detail-label">Objectives:</span>
+                              <span>{subj.objectives}</span>
+                            </p>
+                          </template>
+                          <template lwc:if={subj.technologies}>
+                            <p class="sp-detail-row">
+                              <span class="sp-detail-label">Technologies:</span>
+                              <span>{subj.technologies}</span>
+                            </p>
+                          </template>
+                        </div>
+                      </template>
+                    </div>
+                  </template>
+                </div>
+              </template>
+              <template lwc:else>
+                <p class="sp-muted">
+                  No available PFE subjects in the catalogue yet.
+                </p>
+              </template>
+            </div>
+          </section>
+        </template>
+      </template>
     </div>
+  </div>
 </template>

@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "My Subject Proposals",
+  "contentBody": {
+    "activeViewId": "studentProposals",
+    "configurationTags": [],
+    "pageAccess": "RequiresLogin",
+    "routeType": "custom-student-proposals",
+    "urlPrefix": "student-proposals"
+  },
+  "urlName": "student-proposals"
+}

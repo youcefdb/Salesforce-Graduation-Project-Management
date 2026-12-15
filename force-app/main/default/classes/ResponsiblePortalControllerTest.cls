@@ -120,6 +120,11 @@ private class ResponsiblePortalControllerTest {
     Test.stopTest();
 
     System.assertEquals(2, dash.pendingCount);
+    System.assertEquals(
+      2,
+      dash.pendingProposals.size(),
+      'Pending proposals should still map when optional relationship fields are unavailable.'
+    );
     System.assertEquals('Professeur', dash.academicGrade);
     System.assertEquals('INGENIEUR', dash.responsibleType);
     System.assertEquals(2, pageDto.proposals.size());
@@ -192,10 +197,12 @@ private class ResponsiblePortalControllerTest {
       WHERE Name = 'PFE_Responsable_Access'
       LIMIT 1
     ];
-    insert new PermissionSetAssignment(
-      AssigneeId = u.Id,
-      PermissionSetId = respPs.Id
-    );
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert new PermissionSetAssignment(
+        AssigneeId = u.Id,
+        PermissionSetId = respPs.Id
+      );
+    }
     return u;
   }
 

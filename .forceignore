@@ -16,3 +16,6 @@ node_modules/
 # Unrelated standard LiveChatTranscript layouts with Salesforce Metadata API height/width conflict
 force-app/main/default/layouts/LiveChatTranscriptActive-Chat Transcript %28In Progress%29 Layout.layout-meta.xml
 force-app/main/default/layouts/LiveChatTranscriptWaiting-Chat Transcript %28Waiting%29 Layout.layout-meta.xml
+
+# Empty, unreferenced Experience Builder view; original content was never committed.
+force-app/main/default/digitalExperiences/site/Plateforme_PFE1/sfdc_cms__view/studentCatalogue/**

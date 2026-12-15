@@ -888,8 +888,8 @@ public with sharing class ResponsiblePortalController {
             (String.isNotBlank(comment) ? ' Comment: ' + comment : '');
         }
         String targetRoute = isStudentProposal
-          ? '/plateformePfevforcesite/student-pfe?recordId=' + existing.Id
-          : '/plateformePfevforcesite/my-pfe-subjects?recordId=' + existing.Id;
+          ? '/plateformePfe/student-pfe?recordId=' + existing.Id
+          : '/plateformePfe/my-pfe-subjects?recordId=' + existing.Id;
 
         Notification__c notif = new Notification__c(
           Destinataire__c = recipientUserId,
@@ -930,13 +930,20 @@ public with sharing class ResponsiblePortalController {
       : null;
     item.refusalReason = p.isSet('Motif_Refus__c') ? p.Motif_Refus__c : null;
 
-    Sp_cialit__c spec = (Sp_cialit__c) p.getSObject('Specialite__r');
+    Sp_cialit__c spec = p.getPopulatedFieldsAsMap().containsKey('Specialite__r')
+      ? (Sp_cialit__c) p.getSObject('Specialite__r')
+      : null;
     item.specialtyName = (spec != null && spec.isSet('Name'))
       ? spec.Name
       : null;
 
-    Enseignant__c ens = (Enseignant__c) p.getSObject('Enseignant__r');
-    Etudiant__c etu = (Etudiant__c) p.getSObject('Etudiant_Propose__r');
+    Enseignant__c ens = p.getPopulatedFieldsAsMap().containsKey('Enseignant__r')
+      ? (Enseignant__c) p.getSObject('Enseignant__r')
+      : null;
+    Etudiant__c etu = p.getPopulatedFieldsAsMap()
+        .containsKey('Etudiant_Propose__r')
+      ? (Etudiant__c) p.getSObject('Etudiant_Propose__r')
+      : null;
     if (ens != null) {
       item.proposerType = 'Teacher';
       item.proposerName = joinName(
@@ -973,7 +980,9 @@ public with sharing class ResponsiblePortalController {
       ? s.Date_de_proposition__c
       : null;
 
-    Enseignant__c ens = (Enseignant__c) s.getSObject('Encadrant__r');
+    Enseignant__c ens = s.getPopulatedFieldsAsMap().containsKey('Encadrant__r')
+      ? (Enseignant__c) s.getSObject('Encadrant__r')
+      : null;
     if (ens != null) {
       item.supervisorName = joinName(
         ens.isSet('Prenom__c') ? ens.Prenom__c : null,

@@ -55,11 +55,27 @@ private class ResponsibleSubjectsControllerTest {
     return u;
   }
 
+  private static void assignPermissionSet(Id userId, String permissionSetName) {
+    PermissionSet ps = [
+      SELECT Id
+      FROM PermissionSet
+      WHERE Name = :permissionSetName
+      LIMIT 1
+    ];
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      insert new PermissionSetAssignment(
+        AssigneeId = userId,
+        PermissionSetId = ps.Id
+      );
+    }
+  }
+
   @IsTest
   static void testResponsibleOwnershipAndCrossUserIsolation() {
     User lmdUser = createUser('LMD1');
     User ingUser = createUser('ING1');
     User teacherOnlyUser = createUser('TCH1');
+    assignPermissionSet(teacherOnlyUser.Id, 'PFE_Teacher_Access');
 
     Academic_Year__c ay = new Academic_Year__c(
       Name = '2026-2027',
@@ -93,7 +109,10 @@ private class ResponsibleSubjectsControllerTest {
       Date_Recrutement__c = Date.today().addYears(-2),
       Utilisateur_Salesforce__c = teacherOnlyUser.Id
     );
-    insert new List<Enseignant__c>{ lmdTeacher, ingTeacher, regularTeacher };
+    Database.insert(
+      new List<Enseignant__c>{ lmdTeacher, ingTeacher, regularTeacher },
+      AccessLevel.SYSTEM_MODE
+    );
 
     insert new List<Responsable_c__c>{
       new Responsable_c__c(
@@ -478,7 +497,7 @@ private class ResponsibleSubjectsControllerTest {
       Date_Recrutement__c = Date.today().addYears(-5),
       Utilisateur_Salesforce__c = lmdUser.Id
     );
-    insert teacher;
+    Database.insert(teacher, AccessLevel.SYSTEM_MODE);
 
     insert new Responsable_c__c(
       Name = 'Resp Edge',

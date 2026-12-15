@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Statut__c</fullName>
     <label>Statut</label>
@@ -11,7 +11,7 @@
             <sorted>false</sorted>
             <value>
                 <fullName>Actif</fullName>
-                <default>true</default>
+                <default>false</default>
                 <label>Actif</label>
             </value>
             <value>
@@ -23,6 +23,16 @@
                 <fullName>Exclu</fullName>
                 <default>false</default>
                 <label>Exclu</label>
+            </value>
+            <value>
+                <fullName>En attente</fullName>
+                <default>true</default>
+                <label>En attente</label>
+            </value>
+            <value>
+                <fullName>Refusee</fullName>
+                <default>false</default>
+                <label>Refusee</label>
             </value>
         </valueSetDefinition>
     </valueSet>

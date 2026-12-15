@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "Available Subjects",
+  "contentBody": {
+    "activeViewId": "studentAvailableSubjects",
+    "configurationTags": [],
+    "pageAccess": "RequiresLogin",
+    "routeType": "custom-student-available-subjects",
+    "urlPrefix": "student-available-subjects"
+  },
+  "urlName": "student-available-subjects"
+}

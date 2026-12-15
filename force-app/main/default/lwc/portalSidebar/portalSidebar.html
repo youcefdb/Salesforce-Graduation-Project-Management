@@ -1,68 +1,113 @@
 <template>
-    <template lwc:if={isMobileOpen}>
-        <div
-            class="ps-backdrop"
-            aria-hidden="true"
-            onclick={handleCloseDrawer}
-        ></div>
-    </template>
+  <template lwc:if={isMobileOpen}>
+    <div
+      class="ps-backdrop"
+      aria-hidden="true"
+      onclick={handleCloseDrawer}
+    ></div>
+  </template>
 
-    <aside class={sidebarClass} aria-label="Portal Navigation">
-        <div class="ps-mobile-header">
-            <span class="ps-mobile-title">{sectionLabel}</span>
-            <button
+  <aside class={sidebarClass} aria-label="Portal Navigation">
+    <div class="ps-mobile-header">
+      <span class="ps-mobile-title">{sectionLabel}</span>
+      <button
+        type="button"
+        class="ps-close-btn"
+        aria-label="Close navigation menu"
+        onclick={handleCloseDrawer}
+      >
+        <lightning-icon
+          icon-name="utility:close"
+          size="x-small"
+          class="ps-close-icon"
+        ></lightning-icon>
+      </button>
+    </div>
+
+    <nav class="ps-nav" aria-label="Primary">
+      <div class="ps-section-label">{sectionLabel}</div>
+
+      <ul class="ps-nav-list">
+        <template for:each={computedItems} for:item="item">
+          <li key={item.id} class="ps-nav-li">
+            <template lwc:if={item.hasChildren}>
+              <button
                 type="button"
-                class="ps-close-btn"
-                aria-label="Close navigation menu"
-                onclick={handleCloseDrawer}
-            >
+                class={item.itemClass}
+                data-id={item.id}
+                aria-expanded={item.isExpanded}
+                aria-controls={item.submenuId}
+                onclick={handleGroupToggle}
+              >
                 <lightning-icon
-                    icon-name="utility:close"
-                    size="x-small"
-                    class="ps-close-icon"
+                  icon-name={item.iconName}
+                  size="x-small"
+                  class={item.iconClass}
                 ></lightning-icon>
-            </button>
-        </div>
+                <span class="ps-nav-label">{item.label}</span>
+                <lightning-icon
+                  icon-name={item.chevronIcon}
+                  size="xx-small"
+                  class="ps-chevron-icon"
+                ></lightning-icon>
+              </button>
 
-        <nav class="ps-nav" aria-label="Primary">
-            <div class="ps-section-label">{sectionLabel}</div>
-
-            <ul class="ps-nav-list">
-                <template for:each={computedItems} for:item="item">
-                    <li key={item.id} class="ps-nav-li">
-                        <button
-                            type="button"
-                            class={item.itemClass}
-                            data-id={item.id}
-                            data-page={item.pageName}
-                            aria-current={item.ariaCurrent}
-                            onclick={handleNavClick}
-                        >
-                            <lightning-icon
-                                icon-name={item.iconName}
-                                size="x-small"
-                                class={item.iconClass}
-                            ></lightning-icon>
-                            <span class="ps-nav-label">{item.label}</span>
-                        </button>
+              <template lwc:if={item.isExpanded}>
+                <ul id={item.submenuId} class="ps-submenu">
+                  <template for:each={item.children} for:item="child">
+                    <li key={child.id} class="ps-nav-li">
+                      <button
+                        type="button"
+                        class={child.itemClass}
+                        data-id={child.id}
+                        data-page={child.pageName}
+                        aria-current={child.ariaCurrent}
+                        onclick={handleNavClick}
+                      >
+                        <lightning-icon
+                          icon-name={child.iconName}
+                          size="x-small"
+                          class={child.iconClass}
+                        ></lightning-icon>
+                        <span class="ps-nav-label">{child.label}</span>
+                      </button>
                     </li>
-                </template>
-            </ul>
-        </nav>
+                  </template>
+                </ul>
+              </template>
+            </template>
 
-        <div class="ps-footer">
-            <button
+            <template lwc:else>
+              <button
                 type="button"
-                class="ps-logout-btn"
-                onclick={handleLogoutClick}
-            >
+                class={item.itemClass}
+                data-id={item.id}
+                data-page={item.pageName}
+                aria-current={item.ariaCurrent}
+                onclick={handleNavClick}
+              >
                 <lightning-icon
-                    icon-name="utility:logout"
-                    size="x-small"
-                    class="ps-logout-icon"
+                  icon-name={item.iconName}
+                  size="x-small"
+                  class={item.iconClass}
                 ></lightning-icon>
-                <span>Log Out</span>
-            </button>
-        </div>
-    </aside>
+                <span class="ps-nav-label">{item.label}</span>
+              </button>
+            </template>
+          </li>
+        </template>
+      </ul>
+    </nav>
+
+    <div class="ps-footer">
+      <button type="button" class="ps-logout-btn" onclick={handleLogoutClick}>
+        <lightning-icon
+          icon-name="utility:logout"
+          size="x-small"
+          class="ps-logout-icon"
+        ></lightning-icon>
+        <span>Log Out</span>
+      </button>
+    </div>
+  </aside>
 </template>
