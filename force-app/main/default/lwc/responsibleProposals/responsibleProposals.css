@@ -155,12 +155,325 @@
 .rp-modal-body {
     display: flex;
     flex-direction: column;
+    gap: 14px;
+    max-height: 72vh;
+    overflow-y: auto;
+    background-color: #f8fafc;
+}
+
+.rp-proposal-card {
+    transition: border-color var(--mp-transition), box-shadow var(--mp-transition);
+}
+
+.rp-proposal-card:hover {
+    border-color: #cbd5e1;
+}
+
+.rp-card-heading {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.rp-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rp-student-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--mp-text-secondary);
+}
+
+.rp-student-chip strong {
+    color: var(--mp-text-main);
+    font-weight: 600;
+}
+
+.rp-card-action-wrap {
+    flex-shrink: 0;
+}
+
+.rp-inspect-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: var(--mp-radius-sm);
+    border: 1px solid transparent;
+    background: var(--mp-primary-gradient);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--mp-btn-shadow);
+    transition: transform var(--mp-transition), box-shadow var(--mp-transition), background var(--mp-transition);
+}
+
+.rp-inspect-btn:hover:not(:disabled) {
+    background: var(--mp-primary-gradient-hover);
+    box-shadow: var(--mp-btn-shadow-hover);
+    transform: translateY(-1px);
+}
+
+.rp-inspect-btn:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+}
+
+.rp-inspect-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.rp-inspect-icon {
+    --slds-c-icon-color-foreground-default: #ffffff;
+}
+
+.rp-desc-clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.5;
+}
+
+.rp-card-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--mp-border);
+}
+
+.rp-status-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.rp-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rp-badge-pending {
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.rp-badge-success {
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.rp-badge-warning {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.rp-badge-danger {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.rp-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rp-meta-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: var(--mp-surface);
+    border: 1px solid var(--mp-border);
+    font-size: 11.5px;
+    color: var(--mp-text-secondary);
+}
+
+.rp-modal-container {
+    max-width: 780px;
+    width: 92vw;
+}
+
+.rp-modal-header {
+    text-align: left;
+}
+
+.rp-modal-header-main {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-right: 28px;
+}
+
+.rp-modal-eyebrow {
+    margin: 0 0 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mp-text-secondary);
+}
+
+.rp-modal-title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--mp-text-main);
+}
+
+.rp-modal-section {
+    background-color: #ffffff;
+    border: 1px solid var(--mp-border);
+    border-radius: var(--mp-radius-md);
+    padding: 14px 16px;
+}
+
+.rp-modal-decision-section {
+    border-color: #bfdbfe;
+}
+
+.rp-modal-section-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mp-text-secondary);
+}
+
+.rp-modal-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px 16px;
+}
+
+.rp-info-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rp-info-cell-wide {
+    grid-column: 1 / -1;
+}
+
+.rp-info-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--mp-text-secondary);
+}
+
+.rp-info-value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--mp-text-main);
+}
+
+.rp-modal-text-block {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.rp-modal-paragraph {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--mp-text-main);
+    white-space: pre-line;
+}
+
+.rp-modal-error-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+}
+
+.rp-modal-error-icon {
+    --slds-c-icon-color-foreground-default: #b91c1c;
+}
+
+.rp-modal-footer {
+    display: flex;
+    justify-content: flex-end;
     gap: 10px;
 }
 
 .rp-decision-form {
-    margin-top: 12px;
+    margin-top: 4px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+}
+
+.rp-search-bar {
+    padding: 12px 16px;
+    margin-bottom: 14px;
+}
+
+.rp-banner-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background-color: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #16a34a;
+    border-radius: 6px;
+}
+
+.rp-banner-success-icon {
+    --slds-c-icon-color-foreground-default: #16a34a;
+}
+
+.rp-banner-success-text {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.rp-modal-error {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #b91c1c;
+}
+
+@media (max-width: 640px) {
+    .rp-card-action-wrap,
+    .rp-inspect-btn {
+        width: 100%;
+    }
 }

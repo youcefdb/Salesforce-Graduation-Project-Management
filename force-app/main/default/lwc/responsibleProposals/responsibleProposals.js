@@ -1,8 +1,12 @@
 import { LightningElement, wire } from 'lwc';
+import { CurrentPageReference } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getProposalsAndCatalogue from '@salesforce/apex/ResponsiblePortalController.getProposalsAndCatalogue';
-import submitProposalDecision from '@salesforce/apex/ResponsiblePortalController.submitProposalDecision';
+import toutesPropositions from '@salesforce/apex/PropositionSujetController.toutesPropositions';
+import responsableAccepte from '@salesforce/apex/PropositionSujetController.responsableAccepte';
+import responsableRefuse from '@salesforce/apex/PropositionSujetController.responsableRefuse';
+import responsableDemandeModification from '@salesforce/apex/PropositionSujetController.responsableDemandeModification';
 import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
 function decodeRichText(value) {
@@ -26,31 +30,68 @@ function decodeRichText(value) {
         .trim();
 }
 
+function getDecisionBadgeClass(value) {
+    if (value === 'Approuvé' || value === 'Accepté' || value === 'Disponible') {
+        return 'rp-badge rp-badge-success';
+    }
+    if (value === 'Refusé') {
+        return 'rp-badge rp-badge-danger';
+    }
+    if (value === 'Modification demandée') {
+        return 'rp-badge rp-badge-warning';
+    }
+    return 'rp-badge rp-badge-pending';
+}
+
 export default class ResponsibleProposals extends LightningElement {
     wiredResult;
     pageData;
+    individualProposals = [];
+    searchTerm = '';
+    searchTimer;
     errorMessage = '';
+    successMessage = '';
+    modalErrorMessage = '';
     isLoading = true;
     activeTab = 'pending';
 
     selectedProposal = null;
-    decisionValue = 'Acceptée';
+    decisionValue = 'Accepté';
     decisionComment = '';
     isSubmitting = false;
 
     decisionOptions = [
-        { label: 'Accept Proposal (Add to Catalogue)', value: 'Acceptée' },
+        { label: 'Accept Proposal', value: 'Accepté' },
         { label: 'Request Modification', value: 'Modification demandée' },
-        { label: 'Reject Proposal', value: 'Refusée' }
+        { label: 'Reject Proposal', value: 'Refusé' }
     ];
     pendingMountRefresh = false;
+    targetRecordId = '';
+    hasHandledTargetRecord = false;
     unsubscribeRefresh;
+
+    @wire(CurrentPageReference)
+    handlePageReferenceChange(pageRef) {
+        const stateRecordId = pageRef?.state?.recordId;
+        const paramId =
+            stateRecordId ||
+            (typeof window !== 'undefined'
+                ? new URLSearchParams(window.location.search).get('recordId')
+                : '');
+        if (paramId && paramId !== this.targetRecordId) {
+            this.targetRecordId = paramId;
+            this.hasHandledTargetRecord = false;
+            this.focusTargetProposalIfReady();
+        }
+    }
 
     connectedCallback() {
         this.pendingMountRefresh = true;
+        this.loadIndividualProposals();
         this.unsubscribeRefresh = subscribeRefresh(
-            [REFRESH_DOMAIN.PROPOSALS, REFRESH_DOMAIN.SUBJECTS],
+            [REFRESH_DOMAIN.PROPOSALS, REFRESH_DOMAIN.SUBJECTS, REFRESH_DOMAIN.PROJECTS],
             () => {
+                this.loadIndividualProposals();
                 if (this.wiredResult) {
                     refreshApex(this.wiredResult);
                 }
@@ -59,8 +100,50 @@ export default class ResponsibleProposals extends LightningElement {
     }
 
     disconnectedCallback() {
+        if (this.searchTimer) {
+            window.clearTimeout(this.searchTimer);
+        }
         if (this.unsubscribeRefresh) {
             this.unsubscribeRefresh();
+        }
+    }
+
+    async loadIndividualProposals() {
+        try {
+            const rows = await toutesPropositions({ motCle: this.searchTerm });
+            this.individualProposals = (rows || []).map((row) => {
+                const status = row.Statut__c || 'En attente';
+                const teacherDecision = row.Validation_Encadrant__c || 'En attente';
+                const responsibleDecision = row.D_cision_responsable__c || 'En attente';
+                return {
+                    id: row.Id,
+                    title: row.Name,
+                    studentName: row.Etudiant_proposant__r?.Name || '—',
+                    studyPath: row.Etudiant_proposant__r?.Type_Etudiant__c || '',
+                    supervisorName: row.Encadrant__r?.Name || '',
+                    specialtyName: row.Specialite__c || '',
+                    submissionDate: row.Date_de_proposition__c || '',
+                    description: row.Description__c || '',
+                    objectives: decodeRichText(row.Objectifs_du_sujet__c),
+                    problemStatement: decodeRichText(row.Probl_matique_du_sujet__c),
+                    technologies: row.Technologies_utilisees__c || '',
+                    status,
+                    teacherDecision,
+                    responsibleDecision,
+                    statusBadgeClass: getDecisionBadgeClass(status),
+                    teacherBadgeClass: getDecisionBadgeClass(teacherDecision),
+                    responsibleBadgeClass: getDecisionBadgeClass(responsibleDecision),
+                    comment: row.Commentaire_responsable__c || ''
+                };
+            });
+            this.errorMessage = '';
+            this.focusTargetProposalIfReady();
+        } catch (err) {
+            this.individualProposals = [];
+            this.errorMessage =
+                err?.body?.message || err?.message || 'Unable to load individual proposals.';
+        } finally {
+            this.isLoading = false;
         }
     }
 
@@ -111,15 +194,17 @@ export default class ResponsibleProposals extends LightningElement {
     }
 
     get allProposals() {
-        return this.pageData?.proposals || [];
+        return this.individualProposals;
     }
 
     get pendingProposals() {
-        return this.allProposals.filter((p) => p.decision === 'En attente');
+        return this.allProposals.filter((p) => p.responsibleDecision === 'En attente');
     }
 
     get reviewedProposals() {
-        return this.allProposals.filter((p) => p.decision && p.decision !== 'En attente');
+        return this.allProposals.filter(
+            (p) => p.responsibleDecision && p.responsibleDecision !== 'En attente'
+        );
     }
 
     get catalogueSubjects() {
@@ -159,7 +244,20 @@ export default class ResponsibleProposals extends LightningElement {
     }
 
     get canDecideSelected() {
-        return this.selectedProposal?.decision === 'En attente';
+        return this.selectedProposal?.responsibleDecision === 'En attente';
+    }
+
+    get submitDecisionLabel() {
+        return this.isSubmitting ? 'Submitting...' : 'Submit Decision';
+    }
+
+    handleSearchChange(event) {
+        this.searchTerm = event.detail.value || '';
+        window.clearTimeout(this.searchTimer);
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.searchTimer = window.setTimeout(() => {
+            this.loadIndividualProposals();
+        }, 300);
     }
 
     handleTabClick(event) {
@@ -173,47 +271,104 @@ export default class ResponsibleProposals extends LightningElement {
         const id = event.currentTarget.dataset.id;
         const found = this.allProposals.find((p) => p.id === id);
         if (found) {
-            this.selectedProposal = found;
-            this.decisionValue = 'Acceptée';
-            this.decisionComment = found.comment || '';
+            this.openProposalModal(found);
         }
+    }
+
+    openProposalModal(found) {
+        this.selectedProposal = found;
+        this.decisionValue =
+            found.responsibleDecision && found.responsibleDecision !== 'En attente'
+                ? found.responsibleDecision
+                : 'Accepté';
+        this.decisionComment = found.comment || '';
+        this.modalErrorMessage = '';
+    }
+
+    focusTargetProposalIfReady() {
+        if (
+            !this.targetRecordId ||
+            this.hasHandledTargetRecord ||
+            this.individualProposals.length === 0
+        ) {
+            return;
+        }
+        const found = this.individualProposals.find((p) => p.id === this.targetRecordId);
+        if (!found) {
+            return;
+        }
+        this.hasHandledTargetRecord = true;
+        this.activeTab = found.responsibleDecision === 'En attente' ? 'pending' : 'reviewed';
+        this.openProposalModal(found);
     }
 
     handleCloseModal() {
         this.selectedProposal = null;
         this.decisionComment = '';
+        this.modalErrorMessage = '';
     }
 
     handleDecisionChange(event) {
         this.decisionValue = event.detail.value;
+        this.modalErrorMessage = '';
     }
 
     handleCommentChange(event) {
         this.decisionComment = event.detail.value;
+        this.modalErrorMessage = '';
     }
 
     async handleSubmitDecision() {
-        if (!this.selectedProposal) {
+        if (!this.selectedProposal || this.isSubmitting) {
+            return;
+        }
+        this.modalErrorMessage = '';
+        this.successMessage = '';
+        if (
+            this.decisionValue !== 'Accepté' &&
+            !String(this.decisionComment || '').trim()
+        ) {
+            this.modalErrorMessage =
+                'Please provide a comment when rejecting or requesting modifications.';
             return;
         }
         this.isSubmitting = true;
         try {
-            await submitProposalDecision({
-                proposalId: this.selectedProposal.id,
-                decision: this.decisionValue,
-                comment: this.decisionComment
-            });
-            this.showToast('Decision Saved', `Proposal marked as ${this.decisionValue}.`, 'success');
+            let res;
+            if (this.decisionValue === 'Accepté') {
+                res = await responsableAccepte({ sujetId: this.selectedProposal.id });
+            } else if (this.decisionValue === 'Modification demandée') {
+                res = await responsableDemandeModification({
+                    sujetId: this.selectedProposal.id,
+                    commentaire: this.decisionComment
+                });
+            } else {
+                res = await responsableRefuse({
+                    sujetId: this.selectedProposal.id,
+                    motif: this.decisionComment
+                });
+            }
+            if (!res?.ok) {
+                this.modalErrorMessage = res?.message || 'Unable to save decision.';
+                return;
+            }
+            this.successMessage = `Proposal decision saved (${this.decisionValue}).`;
+            this.showToast('Decision Saved', this.successMessage, 'success');
             this.selectedProposal = null;
             this.decisionComment = '';
-            await refreshApex(this.wiredResult);
+            await this.loadIndividualProposals();
+            if (this.wiredResult) {
+                await refreshApex(this.wiredResult);
+            }
             publishRefresh([
                 REFRESH_DOMAIN.PROPOSALS,
                 REFRESH_DOMAIN.SUBJECTS,
+                REFRESH_DOMAIN.PROJECTS,
                 REFRESH_DOMAIN.NOTIFICATIONS
             ]);
         } catch (err) {
             const msg = err?.body?.message || err?.message || 'Unable to save decision.';
+            this.modalErrorMessage = msg;
             this.showToast('Action Failed', msg, 'error');
         } finally {
             this.isSubmitting = false;

@@ -17,6 +17,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>PropositionSujetController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>ResponsiblePortalController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -55,6 +59,26 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Etudiant__c.Moyenne_3eme_Annee__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Etudiant__c.Moyenne_4eme_Annee__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Etudiant__c.Moyenne_M1__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Etudiant__c.Sp_cialit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Etudiant__c.Type_Etudiant__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -84,7 +108,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Notification__c.Date_Notification__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -94,7 +118,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Notification__c.Lien_Record__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -104,17 +128,17 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Notification__c.Message__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Notification__c.Titre__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>Notification__c.Type_Notification__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -290,15 +314,11 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>
-Create_Portal_Notification;
-    </flow>
+        <flow>Create_Portal_Notification</flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>
-Proposition_Sujet_PFE_Enseignant;
-    </flow>
+        <flow>Proposition_Sujet_PFE_Enseignant</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Responsable Access</label>
@@ -353,7 +373,7 @@ Proposition_Sujet_PFE_Enseignant;
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
+        <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
@@ -373,7 +393,7 @@ Proposition_Sujet_PFE_Enseignant;
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>false</allowCreate>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>

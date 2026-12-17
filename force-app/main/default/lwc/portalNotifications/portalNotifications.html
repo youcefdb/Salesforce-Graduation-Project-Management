@@ -157,7 +157,21 @@
                                 <article key={notif.id} style="border:1px solid #e2e8f0;border-radius:10px;padding:0.9rem 1rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
                                     <div>
                                         <div style="display:flex;align-items:center;gap:0.5rem;">
-                                            <strong style="color:#0f172a;font-size:0.95rem;">{notif.title}</strong>
+                                            <template lwc:if={notif.hasTargetLink}>
+                                                <button
+                                                    type="button"
+                                                    data-id={notif.id}
+                                                    data-url={notif.linkedRecordId}
+                                                    data-read={notif.isRead}
+                                                    onclick={handleOpenNotification}
+                                                    style="background:none;border:none;padding:0;margin:0;cursor:pointer;text-align:left;color:#1d4ed8;font-weight:700;font-size:0.95rem;text-decoration:underline;"
+                                                >
+                                                    {notif.title}
+                                                </button>
+                                            </template>
+                                            <template lwc:else>
+                                                <strong style="color:#0f172a;font-size:0.95rem;">{notif.title}</strong>
+                                            </template>
                                             <template lwc:if={notif.isRead}>
                                                 <span class="mp-badge mp-badge-neutral">Read</span>
                                             </template>
@@ -174,13 +188,27 @@
                                             </p>
                                         </template>
                                     </div>
-                                    <template lwc:if={notif.isRead}>
-                                    </template>
-                                    <template lwc:else>
-                                        <button type="button" class="nf-tab" data-id={notif.id} onclick={handleMarkRead}>
-                                            Mark Read
-                                        </button>
-                                    </template>
+                                    <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
+                                        <template lwc:if={notif.hasTargetLink}>
+                                            <button
+                                                type="button"
+                                                class="nf-tab"
+                                                data-id={notif.id}
+                                                data-url={notif.linkedRecordId}
+                                                data-read={notif.isRead}
+                                                onclick={handleOpenNotification}
+                                            >
+                                                View Proposal
+                                            </button>
+                                        </template>
+                                        <template lwc:if={notif.isRead}>
+                                        </template>
+                                        <template lwc:else>
+                                            <button type="button" class="nf-tab" data-id={notif.id} onclick={handleMarkRead}>
+                                                Mark Read
+                                            </button>
+                                        </template>
+                                    </div>
                                 </article>
                             </template>
                         </div>

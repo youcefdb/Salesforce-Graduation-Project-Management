@@ -1,0 +1,67 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Supervision Requests",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"367f9f1d-f951-437c-bada-f1a1755f7858\",\"columns\":[{\"UUID\":\"e27c71e6-3bbe-4b88-92a2-6dcf6f03166a\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":[]}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : { },
+              "definition" : "c:teacherSupervisionRequests",
+              "id" : "17068792-469b-412a-acf7-e0a878947051",
+              "type" : "component"
+            } ],
+            "id" : "e27c71e6-3bbe-4b88-92a2-6dcf6f03166a",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "367f9f1d-f951-437c-bada-f1a1755f7858",
+          "type" : "component"
+        } ],
+        "id" : "018b3e7f-7ad3-4203-9ee1-5e6d885a586d",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Supervision Requests",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "ff86fec6-53f1-4e26-b04b-3a8d41cba755",
+          "type" : "component"
+        } ],
+        "id" : "eaf13f95-2734-4628-98f3-b204ea684a60",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "d09aeb75-e1bc-4d77-a657-eb8212ad5956",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Portal",
+    "viewType" : "custom-teacher-supervision-requests"
+  },
+  "urlName" : "student-supervision-requests"
+}

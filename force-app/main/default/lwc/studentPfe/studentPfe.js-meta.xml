@@ -12,7 +12,7 @@
         name="section"
         type="String"
         default="all"
-        datasource="all,assigned,proposals,subjects"
+        datasource="all,assigned,proposals,preferences,subjects"
         label="Section"
       />
         </targetConfig>

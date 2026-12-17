@@ -85,4 +85,58 @@ private class StudentPortalControllerTest {
       'The PFE title should fall back to the PFE record when its related subject is unavailable.'
     );
   }
+
+  @IsTest
+  static void testIndividualPfeCompatibility() {
+    Etudiant__c student = new Etudiant__c(
+      Prenom__c = 'Yanis',
+      Nom__c = 'Brahimi',
+      Email__c = 'yanis.brahimi@university.edu',
+      Matricule__c = 'ETU-6002',
+      Type_Etudiant__c = 'Ingenieur',
+      Moyenne_3eme_Annee__c = 14.5,
+      Moyenne_4eme_Annee__c = 15.0,
+      Utilisateur_Salesforce__c = UserInfo.getUserId()
+    );
+    insert student;
+
+    Enseignant__c ens = new Enseignant__c(
+      Nom__c = 'Encadrant',
+      Prenom__c = 'Samir',
+      Matricule__c = 'TCH-6003',
+      Grade__c = 'MCA',
+      Date_Recrutement__c = Date.today().addYears(-3)
+    );
+    insert ens;
+
+    Sujet_PFE__c sujet = new Sujet_PFE__c(
+      Name = 'Individual AI Topic',
+      Description__c = 'Individual PFE subject',
+      Type_de_proposition__c = 'Étudiant',
+      Etudiant_proposant__c = student.Id,
+      Encadrant__c = ens.Id,
+      Date_de_proposition__c = Date.today(),
+      Statut__c = 'Disponible'
+    );
+    insert sujet;
+
+    PFE__c individualPfe = new PFE__c(
+      Etudiant__c = student.Id,
+      Sujet_PFE__c = sujet.Id,
+      Statut__c = 'En cours',
+      Date_Debut__c = Date.today().addDays(-5)
+    );
+    insert individualPfe;
+
+    Test.startTest();
+    StudentPortalController.StudentPfeDTO pfe = StudentPortalController.getStudentPfeData();
+    Test.stopTest();
+
+    System.assertEquals(true, pfe.hasActivePfe, 'Individual PFE should be detected.');
+    System.assertEquals(
+      'Individual AI Topic',
+      pfe.pfeTitle,
+      'Individual PFE title should resolve from Sujet_PFE__r.Name.'
+    );
+  }
 }

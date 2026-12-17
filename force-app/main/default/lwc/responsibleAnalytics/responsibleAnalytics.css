@@ -101,12 +101,17 @@
 
 /* ── Column & Histogram Charts ── */
 .ra-placeholder-chart,
-.ra-histogram-wrap {
+.ra-histogram-wrap,
+.ra-grad-wrap {
   display: flex;
   flex-direction: column;
   gap: var(--mp-space-2);
   flex: 1;
   justify-content: flex-end;
+}
+
+.ra-grad-wrap {
+  justify-content: stretch;
 }
 
 .ra-bars-plot {
@@ -119,6 +124,21 @@
   border-bottom: 1px solid var(--mp-border);
   background-color: var(--mp-surface);
   border-radius: var(--mp-radius-sm) var(--mp-radius-sm) 0 0;
+}
+
+.ra-grad-plot {
+  flex: 1;
+  min-height: 220px;
+  height: 100%;
+  gap: var(--mp-space-3);
+}
+
+.ra-grad-plot-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ra-grad-plot-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .ra-bars-plot-8 {

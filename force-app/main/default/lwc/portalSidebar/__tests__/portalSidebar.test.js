@@ -23,6 +23,7 @@ describe("c-portal-sidebar", () => {
     expect(labels).toEqual([
       "Dashboard",
       "My Supervised Projects",
+      "Supervision Requests",
       "My PFE Subjects",
       "My Archives",
       "Notifications",
@@ -83,6 +84,7 @@ describe("c-portal-sidebar", () => {
     expect(subLabels).toEqual([
       "Assigned Project",
       "My Subject Proposals",
+      "My Subject Preferences",
       "Available Subjects"
     ]);
 

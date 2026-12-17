@@ -26,6 +26,13 @@ const STUDENT_NAVIGATION = [
         iconName: "utility:knowledge_base"
       },
       {
+        id: "student-preferences",
+        label: "My Subject Preferences",
+        pageName: "Student_Preferences__c",
+        slug: "student-preferences",
+        iconName: "utility:favorite"
+      },
+      {
         id: "student-available-subjects",
         label: "Available Subjects",
         pageName: "Student_Available_Subjects__c",
@@ -66,6 +73,13 @@ const TEACHER_NAVIGATION = [
     iconName: "utility:case"
   },
   {
+    id: "teacher-supervision-requests",
+    label: "Supervision Requests",
+    pageName: "Teacher_Supervision_Requests__c",
+    slug: "student-supervision-requests",
+    iconName: "utility:approval"
+  },
+  {
     id: "pfe-subjects",
     label: "My PFE Subjects",
     pageName: "My_PFE_Subjects__c",
@@ -73,18 +87,18 @@ const TEACHER_NAVIGATION = [
     iconName: "utility:knowledge_base"
   },
   {
-    id: "teacher-archives",
-    label: "My Archives",
-    pageName: "Teacher_Archives__c",
-    slug: "my-archives",
-    iconName: "utility:archive"
-  },
-  {
     id: "notifications",
     label: "Notifications",
     pageName: "Notifications__c",
     slug: "notifications",
     iconName: "utility:notification"
+  },
+  {
+    id: "teacher-archives",
+    label: "My Archives",
+    pageName: "Teacher_Archives__c",
+    slug: "my-archives",
+    iconName: "utility:archive"
   },
   {
     id: "my-profile",
@@ -104,10 +118,17 @@ const RESPONSIBLE_NAVIGATION = [
     iconName: "utility:home"
   },
   {
-    id: "responsible-proposals",
-    label: "Subject Proposals",
-    pageName: "Responsible_Proposals__c",
-    slug: "responsible-proposals",
+    id: "supervised-projects",
+    label: "My Supervised Projects",
+    pageName: "My_Supervised_Projects__c",
+    slug: "my-supervised-projects",
+    iconName: "utility:case"
+  },
+  {
+    id: "teacher-supervision-requests",
+    label: "Supervision Requests",
+    pageName: "Teacher_Supervision_Requests__c",
+    slug: "student-supervision-requests",
     iconName: "utility:approval"
   },
   {
@@ -118,18 +139,11 @@ const RESPONSIBLE_NAVIGATION = [
     iconName: "utility:knowledge_base"
   },
   {
-    id: "responsible-archives",
-    label: "My Archives",
-    pageName: "Responsible_Archives__c",
-    slug: "responsible-archives",
-    iconName: "utility:archive"
-  },
-  {
-    id: "supervised-projects",
-    label: "My Supervised Projects",
-    pageName: "My_Supervised_Projects__c",
-    slug: "my-supervised-projects",
-    iconName: "utility:case"
+    id: "responsible-proposals",
+    label: "Subject Proposals",
+    pageName: "Responsible_Proposals__c",
+    slug: "responsible-proposals",
+    iconName: "utility:approval"
   },
   {
     id: "pfe-subjects",
@@ -144,6 +158,13 @@ const RESPONSIBLE_NAVIGATION = [
     pageName: "Notifications__c",
     slug: "notifications",
     iconName: "utility:notification"
+  },
+  {
+    id: "responsible-archives",
+    label: "My Archives",
+    pageName: "Responsible_Archives__c",
+    slug: "responsible-archives",
+    iconName: "utility:archive"
   },
   {
     id: "my-profile",
@@ -169,6 +190,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
     "Student_PFE__c",
     "Student_Assigned_Project__c",
     "Student_Proposals__c",
+    "Student_Preferences__c",
     "Student_Available_Subjects__c",
     "Notifications__c",
     "Student_Profile__c"
@@ -177,6 +199,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
     "Home",
     "Teacher_Dashboard__c",
     "My_Supervised_Projects__c",
+    "Teacher_Supervision_Requests__c",
     "My_PFE_Subjects__c",
     "Teacher_Archives__c",
     "Notifications__c",
@@ -188,6 +211,7 @@ const ROLE_ALLOWED_PAGES_MAP = {
     "Responsible_Subjects__c",
     "Responsible_Archives__c",
     "My_Supervised_Projects__c",
+    "Teacher_Supervision_Requests__c",
     "My_PFE_Subjects__c",
     "Notifications__c",
     "My_Profile__c"
@@ -200,6 +224,10 @@ export function getAllowedPagesForRole(portalType) {
 
 const SLUG_TO_PAGE_NAME = [
   { slug: "/my-supervised-projects", pageName: "My_Supervised_Projects__c" },
+  {
+    slug: "/student-supervision-requests",
+    pageName: "Teacher_Supervision_Requests__c"
+  },
   { slug: "/my-pfe-subjects", pageName: "My_PFE_Subjects__c" },
   { slug: "/my-archives", pageName: "Teacher_Archives__c" },
   { slug: "/my-profile", pageName: "My_Profile__c" },
@@ -210,6 +238,7 @@ const SLUG_TO_PAGE_NAME = [
     pageName: "Student_Assigned_Project__c"
   },
   { slug: "/student-proposals", pageName: "Student_Proposals__c" },
+  { slug: "/student-preferences", pageName: "Student_Preferences__c" },
   {
     slug: "/student-available-subjects",
     pageName: "Student_Available_Subjects__c"

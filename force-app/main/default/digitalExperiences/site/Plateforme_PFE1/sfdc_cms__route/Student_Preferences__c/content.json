@@ -1,0 +1,12 @@
+{
+  "type": "sfdc_cms__route",
+  "title": "My Subject Preferences",
+  "contentBody": {
+    "activeViewId": "studentPreferences",
+    "configurationTags": [],
+    "pageAccess": "RequiresLogin",
+    "routeType": "custom-student-preferences",
+    "urlPrefix": "student-preferences"
+  },
+  "urlName": "student-preferences"
+}

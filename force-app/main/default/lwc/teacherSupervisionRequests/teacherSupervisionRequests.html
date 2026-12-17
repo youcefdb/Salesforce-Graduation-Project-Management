@@ -1,0 +1,355 @@
+<template>
+  <div class="mp-page">
+    <div class="mp-container">
+      <header class="mp-page-header">
+        <div class="mp-page-icon-wrap">
+          <lightning-icon
+            icon-name="utility:approval"
+            size="small"
+            class="mp-page-icon"
+          ></lightning-icon>
+        </div>
+        <div>
+          <h1 class="mp-page-title">Supervision Requests</h1>
+          <p class="mp-page-subtitle">
+            Review individual PFE supervision requests submitted by students and
+            accept or refuse supervision.
+          </p>
+        </div>
+      </header>
+
+      <template lwc:if={successMessage}>
+        <div class="tsr-banner-success" role="status" aria-live="polite">
+          <lightning-icon
+            icon-name="utility:success"
+            size="x-small"
+            class="tsr-banner-success-icon"
+          ></lightning-icon>
+          <p class="tsr-banner-success-text">{successMessage}</p>
+        </div>
+      </template>
+
+      <template lwc:if={errorMessage}>
+        <div class="tsr-banner-error" role="alert">
+          <lightning-icon
+            icon-name="utility:warning"
+            size="x-small"
+            class="tsr-banner-error-icon"
+          ></lightning-icon>
+          <p class="tsr-banner-error-text">{errorMessage}</p>
+        </div>
+      </template>
+
+      <template lwc:if={isLoading}>
+        <div class="mp-card tsr-state-card">
+          <lightning-spinner
+            alternative-text="Loading supervision requests"
+            size="medium"
+          ></lightning-spinner>
+        </div>
+      </template>
+
+      <template lwc:elseif={hasRequests}>
+        <div class="tsr-list">
+          <template for:each={requests} for:item="req">
+            <article key={req.id} class={req.cardClass}>
+              <div class="tsr-card-top">
+                <div class="tsr-card-heading">
+                  <div class="tsr-title-row">
+                    <h2 class="tsr-card-title">{req.title}</h2>
+                    <template lwc:if={req.isHighlighted}>
+                      <span class="mp-badge mp-badge-accent">From Notification</span>
+                    </template>
+                    <span class={req.statusBadgeClass}>{req.status}</span>
+                  </div>
+                  <div class="tsr-student-bar">
+                    <span class="tsr-student-chip">
+                      <strong>Student:</strong> {req.studentName}
+                    </span>
+                    <template lwc:if={req.studyPath}>
+                      <span class="tsr-student-chip">
+                        <strong>Study Path:</strong> {req.studyPath}
+                      </span>
+                    </template>
+                    <template lwc:if={req.specialty}>
+                      <span class="tsr-student-chip">
+                        <strong>Specialty:</strong> {req.specialty}
+                      </span>
+                    </template>
+                    <template lwc:if={req.submissionDate}>
+                      <span class="tsr-student-chip">
+                        <strong>Submitted:</strong> {req.submissionDate}
+                      </span>
+                    </template>
+                  </div>
+                </div>
+                <div class="tsr-review-action-wrap">
+                  <button
+                    type="button"
+                    class="tsr-review-btn"
+                    data-id={req.id}
+                    disabled={isSubmitting}
+                    onclick={handleOpenReviewModal}
+                  >
+                    <lightning-icon
+                      icon-name="utility:preview"
+                      size="x-small"
+                      class="tsr-review-icon"
+                    ></lightning-icon>
+                    <span>Review Proposal</span>
+                  </button>
+                </div>
+              </div>
+
+              <template lwc:if={req.description}>
+                <p class="tsr-desc tsr-desc-clamped">{req.description}</p>
+              </template>
+
+              <template lwc:if={req.hasDetails}>
+                <div class="tsr-details">
+                  <template lwc:if={req.objectives}>
+                    <p class="tsr-detail-row">
+                      <span class="tsr-detail-label">Objectives:</span>
+                      <span>{req.objectives}</span>
+                    </p>
+                  </template>
+                  <template lwc:if={req.technologies}>
+                    <p class="tsr-detail-row">
+                      <span class="tsr-detail-label">Technologies:</span>
+                      <span>{req.technologies}</span>
+                    </p>
+                  </template>
+                </div>
+              </template>
+
+              <div class="tsr-card-footer-row">
+                <div class="tsr-badges">
+                  <span class={req.teacherBadgeClass}>
+                    Teacher: {req.teacherDecision}
+                  </span>
+                  <span class={req.responsibleBadgeClass}>
+                    Responsible: {req.responsibleDecision}
+                  </span>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </template>
+
+      <template lwc:else>
+        <div class="mp-card tsr-state-card">
+          <p class="tsr-empty-text">
+            No student supervision requests are assigned to you right now.
+          </p>
+        </div>
+      </template>
+
+      <template lwc:if={isReviewModalOpen}>
+        <section
+          role="dialog"
+          tabindex="-1"
+          aria-modal="true"
+          aria-labelledby="tsr-review-modal-title"
+          class="slds-modal slds-fade-in-open slds-modal_medium"
+        >
+          <div class="slds-modal__container tsr-modal-container">
+            <header class="slds-modal__header tsr-modal-header">
+              <button
+                type="button"
+                class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                title="Close"
+                disabled={isSubmitting}
+                onclick={handleCloseReviewModal}
+              >
+                <lightning-icon
+                  icon-name="utility:close"
+                  size="small"
+                  alternative-text="Close"
+                ></lightning-icon>
+              </button>
+              <div class="tsr-modal-header-main">
+                <div>
+                  <p class="tsr-modal-eyebrow">Supervision Request Review</p>
+                  <h2
+                    id="tsr-review-modal-title"
+                    class="slds-text-heading_medium tsr-modal-title"
+                  >
+                    {reviewModalRequest.title}
+                  </h2>
+                </div>
+                <span class={reviewModalRequest.statusBadgeClass}>
+                  {reviewModalRequest.status}
+                </span>
+              </div>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_large tsr-modal-body">
+              <section class="tsr-modal-section">
+                <h3 class="tsr-modal-section-title">Student Information</h3>
+                <div class="tsr-modal-info-grid">
+                  <div class="tsr-info-cell">
+                    <span class="tsr-info-label">Student Name</span>
+                    <span class="tsr-info-value">{reviewModalRequest.studentName}</span>
+                  </div>
+                  <template lwc:if={reviewModalRequest.studyPath}>
+                    <div class="tsr-info-cell">
+                      <span class="tsr-info-label">Study Path</span>
+                      <span class="tsr-info-value">{reviewModalRequest.studyPath}</span>
+                    </div>
+                  </template>
+                  <template lwc:if={reviewModalRequest.submissionDate}>
+                    <div class="tsr-info-cell">
+                      <span class="tsr-info-label">Submission Date</span>
+                      <span class="tsr-info-value">{reviewModalRequest.submissionDate}</span>
+                    </div>
+                  </template>
+                </div>
+              </section>
+
+              <section class="tsr-modal-section">
+                <h3 class="tsr-modal-section-title">Proposal Information</h3>
+                <div class="tsr-modal-info-grid">
+                  <div class="tsr-info-cell tsr-info-cell-wide">
+                    <span class="tsr-info-label">Proposal Title</span>
+                    <span class="tsr-info-value">{reviewModalRequest.title}</span>
+                  </div>
+                  <template lwc:if={reviewModalRequest.specialty}>
+                    <div class="tsr-info-cell">
+                      <span class="tsr-info-label">Specialty</span>
+                      <span class="tsr-info-value">{reviewModalRequest.specialty}</span>
+                    </div>
+                  </template>
+                  <template lwc:if={reviewModalRequest.technologies}>
+                    <div class="tsr-info-cell">
+                      <span class="tsr-info-label">Technologies</span>
+                      <span class="tsr-info-value">{reviewModalRequest.technologies}</span>
+                    </div>
+                  </template>
+                </div>
+                <template lwc:if={reviewModalRequest.description}>
+                  <div class="tsr-modal-text-block">
+                    <span class="tsr-info-label">Description</span>
+                    <p class="tsr-modal-paragraph">{reviewModalRequest.description}</p>
+                  </div>
+                </template>
+                <template lwc:if={reviewModalRequest.objectives}>
+                  <div class="tsr-modal-text-block">
+                    <span class="tsr-info-label">Objectives</span>
+                    <p class="tsr-modal-paragraph">{reviewModalRequest.objectives}</p>
+                  </div>
+                </template>
+                <template lwc:if={reviewModalRequest.problemStatement}>
+                  <div class="tsr-modal-text-block">
+                    <span class="tsr-info-label">Problem Statement</span>
+                    <p class="tsr-modal-paragraph">{reviewModalRequest.problemStatement}</p>
+                  </div>
+                </template>
+              </section>
+
+              <section class="tsr-modal-section">
+                <h3 class="tsr-modal-section-title">Approval Status</h3>
+                <div class="tsr-badges">
+                  <span class={reviewModalRequest.teacherBadgeClass}>
+                    Teacher: {reviewModalRequest.teacherDecision}
+                  </span>
+                  <span class={reviewModalRequest.responsibleBadgeClass}>
+                    Responsible: {reviewModalRequest.responsibleDecision}
+                  </span>
+                </div>
+              </section>
+
+              <template lwc:if={reviewModalRequest.canDecide}>
+                <section class="tsr-modal-section tsr-modal-decision-section">
+                  <h3 class="tsr-modal-section-title">Teacher Decision</h3>
+                  <lightning-textarea
+                    label="Refusal Reason / Comment (optional when refusing)"
+                    value={refusalComment}
+                    onchange={handleRefusalCommentChange}
+                  ></lightning-textarea>
+                </section>
+              </template>
+            </div>
+
+            <footer class="slds-modal__footer tsr-modal-footer">
+              <button
+                type="button"
+                class="tsr-btn-secondary"
+                disabled={isSubmitting}
+                onclick={handleCloseReviewModal}
+              >
+                Close
+              </button>
+              <template lwc:if={reviewModalRequest.canDecide}>
+                <button
+                  type="button"
+                  class="tsr-btn-danger"
+                  disabled={isSubmitting}
+                  onclick={handleRefuseFromReview}
+                >
+                  Refuse
+                </button>
+                <button
+                  type="button"
+                  class="tsr-btn-primary"
+                  data-id={reviewModalRequest.id}
+                  disabled={isSubmitting}
+                  onclick={handleAccept}
+                >
+                  Accept
+                </button>
+              </template>
+            </footer>
+          </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+      </template>
+
+      <template lwc:if={isRefuseModalOpen}>
+        <section
+          role="dialog"
+          tabindex="-1"
+          aria-modal="true"
+          class="slds-modal slds-fade-in-open"
+        >
+          <div class="slds-modal__container">
+            <header class="slds-modal__header">
+              <h2 class="slds-text-heading_medium">
+                Refuse Supervision Request
+              </h2>
+            </header>
+            <div class="slds-modal__content slds-p-around_medium tsr-modal-body">
+              <p>
+                <strong>Proposal:</strong> {selectedRequest.title}
+              </p>
+              <lightning-textarea
+                label="Reason / Comment (optional)"
+                value={refusalComment}
+                onchange={handleRefusalCommentChange}
+              ></lightning-textarea>
+            </div>
+            <footer class="slds-modal__footer">
+              <button
+                type="button"
+                class="tsr-btn-secondary"
+                disabled={isSubmitting}
+                onclick={handleCloseRefuseModal}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="tsr-btn-danger"
+                disabled={isSubmitting}
+                onclick={handleConfirmRefuse}
+              >
+                Confirm Refusal
+              </button>
+            </footer>
+          </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+      </template>
+    </div>
+  </div>
+</template>

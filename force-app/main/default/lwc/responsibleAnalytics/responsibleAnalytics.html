@@ -42,7 +42,7 @@
 
     <template lwc:else>
       <div class="ra-charts-grid">
-        <!-- Chart 1: Placeholder Column Chart -->
+        <!-- Chart 1: Performance Overview -->
         <article class="mp-card ra-chart-card">
           <div class="mp-card-header">
             <div class="mp-card-header-left">
@@ -53,36 +53,52 @@
               ></lightning-icon>
               <h3 class="mp-card-title">Performance Overview</h3>
             </div>
-            <span class="mp-badge mp-badge-neutral">Metric TBD</span>
+            <span class="mp-badge mp-badge-accent">{performanceBadgeLabel}</span>
           </div>
           <div class="mp-card-body ra-chart-body">
-            <div
-              class="ra-placeholder-chart"
-              aria-label="Placeholder column chart"
-            >
-              <div class="ra-bars-plot">
-                <template for:each={placeholderBars} for:item="bar">
-                  <div key={bar.id} class="ra-bar-col">
-                    <div class="ra-bar-track">
-                      <div
-                        class="ra-bar-fill ra-bar-placeholder"
-                        style={bar.heightStyle}
-                        title="Placeholder metric — to be defined"
-                      ></div>
+            <template lwc:if={hasPerformanceStudents}>
+              <div
+                class="ra-grad-wrap"
+                aria-label="Average academic performance by specialization"
+              >
+                <div class={performancePlotClass}>
+                  <template for:each={performanceBars} for:item="bar">
+                    <div
+                      key={bar.shortLabel}
+                      class="ra-bar-col"
+                      title={bar.tooltip}
+                    >
+                      <span class="ra-bar-count">{bar.scoreDisplay}</span>
+                      <div class="ra-bar-track">
+                        <div class="ra-bar-fill" style={bar.barStyle}></div>
+                      </div>
+                      <span class="ra-bar-xlabel">{bar.shortLabel}</span>
                     </div>
-                    <span class="ra-bar-xlabel">{bar.label}</span>
-                  </div>
-                </template>
+                  </template>
+                </div>
+                <p class="ra-axis-caption">
+                  Average Score (/20) &bull; {performanceMetricCaption}
+                </p>
               </div>
-            </div>
-            <p class="ra-chart-note">
-              Visual placeholder — final business metric will be connected in a
-              future update.
-            </p>
+            </template>
+            <template lwc:else>
+              <div class="pg-empty-state ra-empty-compact">
+                <div class="pg-empty-icon-wrap">
+                  <lightning-icon
+                    icon-name="utility:metrics"
+                    size="small"
+                  ></lightning-icon>
+                </div>
+                <p class="pg-empty-title">No academic averages yet</p>
+                <p class="pg-empty-desc">
+                  No qualifying student averages found for this study path.
+                </p>
+              </div>
+            </template>
           </div>
         </article>
 
-        <!-- Chart 2: Graduation Scores Histogram (/20) -->
+        <!-- Chart 2: Graduation Scores (/20) by Specialization -->
         <article class="mp-card ra-chart-card">
           <div class="mp-card-header">
             <div class="mp-card-header-left">
@@ -98,26 +114,26 @@
           <div class="mp-card-body ra-chart-body">
             <template lwc:if={hasGraduatedStudents}>
               <div
-                class="ra-histogram-wrap"
-                aria-label="Graduation scores histogram"
+                class="ra-grad-wrap"
+                aria-label="Average graduation scores by specialization"
               >
-                <div class="ra-bars-plot ra-bars-plot-8">
-                  <template for:each={histogramBars} for:item="bucket">
+                <div class={graduationPlotClass}>
+                  <template for:each={graduationScoreBars} for:item="bar">
                     <div
-                      key={bucket.label}
+                      key={bar.shortLabel}
                       class="ra-bar-col"
-                      title={bucket.tooltip}
+                      title={bar.tooltip}
                     >
-                      <span class="ra-bar-count">{bucket.count}</span>
+                      <span class="ra-bar-count">{bar.scoreDisplay}</span>
                       <div class="ra-bar-track">
-                        <div class="ra-bar-fill" style={bucket.barStyle}></div>
+                        <div class="ra-bar-fill" style={bar.barStyle}></div>
                       </div>
-                      <span class="ra-bar-xlabel">{bucket.label}</span>
+                      <span class="ra-bar-xlabel">{bar.shortLabel}</span>
                     </div>
                   </template>
                 </div>
                 <p class="ra-axis-caption">
-                  Score Intervals (/20) &bull; Y-axis: Students
+                  Average Score (/20) &bull; By Specialization
                 </p>
               </div>
             </template>

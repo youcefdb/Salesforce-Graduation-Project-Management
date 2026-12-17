@@ -107,8 +107,7 @@ public with sharing class PropositionSujetService {
     String description,
     String objectifs,
     String problematique,
-    String technologies,
-    String specialite,
+    String technologie
     Id enseignantId
   ) {
     verifierPeriodeOuverte();

@@ -6,19 +6,12 @@ import { REFRESH_DOMAIN, subscribeRefresh } from "c/portalRefreshBus";
 const BRANCH_COLORS = {
   SE: "#2563eb",
   AI: "#7c3aed",
-  NET: "#0d9488"
+  NET: "#0d9488",
+  SEC: "#d97706"
 };
 
 const PIE_RADIUS = 40;
 const PIE_CIRCUMFERENCE = 2 * Math.PI * PIE_RADIUS;
-
-const PLACEHOLDER_BARS = [
-  { id: "p1", label: "Cat A", heightStyle: "height: 48%;" },
-  { id: "p2", label: "Cat B", heightStyle: "height: 76%;" },
-  { id: "p3", label: "Cat C", heightStyle: "height: 60%;" },
-  { id: "p4", label: "Cat D", heightStyle: "height: 88%;" },
-  { id: "p5", label: "Cat E", heightStyle: "height: 38%;" }
-];
 
 export default class ResponsibleAnalytics extends LightningElement {
   wiredAnalyticsResult;
@@ -83,8 +76,53 @@ export default class ResponsibleAnalytics extends LightningElement {
     return this.analyticsData?.studyPathLabel || "";
   }
 
-  get placeholderBars() {
-    return PLACEHOLDER_BARS;
+  get totalPerformanceStudents() {
+    return this.analyticsData?.totalPerformanceStudents ?? 0;
+  }
+
+  get hasPerformanceStudents() {
+    return this.totalPerformanceStudents > 0;
+  }
+
+  get performanceBadgeLabel() {
+    const count = this.totalPerformanceStudents;
+    return count === 1 ? "1 Student" : `${count} Students`;
+  }
+
+  get performanceMetricCaption() {
+    return this.studyPathLabel === "LMD"
+      ? "M1 Average"
+      : "(ING3 + ING4) / 2";
+  }
+
+  get performanceBars() {
+    return this.mapScoreBars(this.analyticsData?.performanceByBranch || []);
+  }
+
+  get performancePlotClass() {
+    return this.performanceBars.length === 4
+      ? "ra-bars-plot ra-grad-plot ra-grad-plot-4"
+      : "ra-bars-plot ra-grad-plot ra-grad-plot-3";
+  }
+
+  mapScoreBars(items) {
+    return items.map((item) => {
+      const avg = Number(item.averageScore) || 0;
+      const clamped = Math.min(20, Math.max(0, avg));
+      const pct = Math.round((clamped / 20) * 100);
+      const count = item.studentCount || 0;
+      const scoreDisplay = count > 0 ? avg.toFixed(2) : "—";
+      const label = item.fullName || item.shortLabel;
+      return {
+        shortLabel: item.shortLabel,
+        fullName: label,
+        averageScore: avg,
+        studentCount: count,
+        scoreDisplay,
+        barStyle: `height: ${pct}%;`,
+        tooltip: `${label}: ${scoreDisplay}/20 (${count} ${count === 1 ? "student" : "students"})`
+      };
+    });
   }
 
   get totalGraduatedStudents() {
@@ -100,28 +138,15 @@ export default class ResponsibleAnalytics extends LightningElement {
     return count === 1 ? "1 Student" : `${count} Students`;
   }
 
-  get histogramBars() {
-    const buckets = this.analyticsData?.scoreHistogram || [];
-    let maxCount = 0;
-    buckets.forEach((b) => {
-      if ((b.count || 0) > maxCount) {
-        maxCount = b.count;
-      }
-    });
+  get graduationScoreBars() {
+    return this.mapScoreBars(this.analyticsData?.graduationScoresByBranch || []);
+  }
 
-    return buckets.map((b) => {
-      const count = b.count || 0;
-      const pct =
-        maxCount > 0
-          ? Math.max(count > 0 ? 8 : 0, Math.round((count / maxCount) * 100))
-          : 0;
-      return {
-        label: b.label,
-        count,
-        barStyle: `height: ${pct}%;`,
-        tooltip: `${b.label} (/20): ${count} ${count === 1 ? "student" : "students"}`
-      };
-    });
+  get graduationPlotClass() {
+    const count = this.graduationScoreBars.length;
+    return count === 4
+      ? "ra-bars-plot ra-grad-plot ra-grad-plot-4"
+      : "ra-bars-plot ra-grad-plot ra-grad-plot-3";
   }
 
   get totalBranchStudents() {

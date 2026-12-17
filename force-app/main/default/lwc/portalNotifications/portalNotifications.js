@@ -1,11 +1,12 @@
 import { LightningElement, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import getMyNotifications from '@salesforce/apex/PortalNotificationController.getMyNotifications';
 import markAsRead from '@salesforce/apex/PortalNotificationController.markAsRead';
 import markAllAsRead from '@salesforce/apex/PortalNotificationController.markAllAsRead';
 import { REFRESH_DOMAIN, subscribeRefresh, publishRefresh } from 'c/portalRefreshBus';
 
-export default class PortalNotifications extends LightningElement {
+export default class PortalNotifications extends NavigationMixin(LightningElement) {
     wiredResult;
     notifications = [];
     unreadCount = 0;
@@ -92,21 +93,30 @@ export default class PortalNotifications extends LightningElement {
 
     get filteredNotifications() {
         const term = (this.searchTerm || '').trim().toLowerCase();
-        return this.notifications.filter((n) => {
-            if (this.selectedFilter === 'unread' && n.isRead) {
-                return false;
-            }
-            if (this.selectedFilter === 'read' && !n.isRead) {
-                return false;
-            }
-            if (term) {
-                const hay = `${n.title || ''} ${n.message || ''} ${n.notificationType || ''}`.toLowerCase();
-                if (!hay.includes(term)) {
+        return this.notifications
+            .filter((n) => {
+                if (this.selectedFilter === 'unread' && n.isRead) {
                     return false;
                 }
-            }
-            return true;
-        });
+                if (this.selectedFilter === 'read' && !n.isRead) {
+                    return false;
+                }
+                if (term) {
+                    const hay = `${n.title || ''} ${n.message || ''} ${n.notificationType || ''}`.toLowerCase();
+                    if (!hay.includes(term)) {
+                        return false;
+                    }
+                }
+                return true;
+            })
+            .map((n) => ({
+                ...n,
+                hasTargetLink: Boolean(
+                    n.notificationType === 'Sujet' &&
+                    n.linkedRecordId &&
+                    String(n.linkedRecordId).startsWith('/plateformePfe/')
+                )
+            }));
     }
 
     get hasFilteredNotifications() {
@@ -146,5 +156,29 @@ export default class PortalNotifications extends LightningElement {
         } catch (err) {
             this.errorMessage = err?.body?.message || 'Unable to update notifications.';
         }
+    }
+
+    async handleOpenNotification(event) {
+        const id = event.currentTarget.dataset.id;
+        const url = event.currentTarget.dataset.url;
+        const isRead = event.currentTarget.dataset.read === 'true';
+        if (!url) {
+            return;
+        }
+        if (id && !isRead) {
+            try {
+                await markAsRead({ notificationId: id });
+                if (this.wiredResult) {
+                    await refreshApex(this.wiredResult);
+                }
+                publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
+            } catch {
+                // Navigation should still proceed even if markAsRead fails.
+            }
+        }
+        this[NavigationMixin.Navigate]({
+            type: 'standard__webPage',
+            attributes: { url }
+        });
     }
 }

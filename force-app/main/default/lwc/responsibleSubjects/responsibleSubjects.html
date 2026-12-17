@@ -275,77 +275,150 @@
         <template lwc:if={isDetailsModalOpen}>
             <div class="rs-modal-backdrop" role="presentation" onclick={handleCloseDetails}></div>
             <div class="rs-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="rs-details-title">
-                <div class="rs-modal-card">
-                    <div class="rs-modal-header">
-                        <h2 id="rs-details-title" class="rs-modal-title">{selectedSubject.title}</h2>
-                        <button type="button" class="rs-modal-close" aria-label="Close" onclick={handleCloseDetails}>
+                <div class="rs-modal-card rs-details-modal-card">
+                    <div class="rs-modal-header rs-details-header">
+                        <div class="rs-details-header-main">
+                            <div class="mp-page-icon-wrap rs-details-icon-wrap">
+                                <lightning-icon
+                                    icon-name="utility:knowledge_base"
+                                    size="small"
+                                    class="mp-page-icon"
+                                ></lightning-icon>
+                            </div>
+                            <div class="rs-details-title-wrap">
+                                <div class="rs-details-title-row">
+                                    <h2 id="rs-details-title" class="rs-modal-title rs-details-title">
+                                        {selectedSubject.title}
+                                    </h2>
+                                    <span class={selectedSubject.badgeClass}>{selectedSubject.status}</span>
+                                </div>
+                                <template lwc:if={selectedSubject.specialty}>
+                                    <p class="rs-details-subtitle">{selectedSubject.specialty}</p>
+                                </template>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            class="rs-modal-close rs-details-close"
+                            aria-label="Close"
+                            onclick={handleCloseDetails}
+                        >
                             <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
                         </button>
                     </div>
-                    <div class="rs-modal-body">
-                        <div class="rs-detail-grid">
-                            <div class="rs-detail-block">
-                                <span class="rs-detail-block-label">Status</span>
-                                <p class="rs-detail-block-val">{selectedSubject.status}</p>
+
+                    <div class="rs-modal-body rs-details-body">
+                        <section class="rs-details-section">
+                            <div class="rs-details-section-head">
+                                <lightning-icon
+                                    icon-name="utility:info"
+                                    size="x-small"
+                                    class="rs-details-section-icon"
+                                ></lightning-icon>
+                                <h3 class="rs-details-section-title">General Information</h3>
                             </div>
-                            <template lwc:if={selectedSubject.specialty}>
-                                <div class="rs-detail-block">
-                                    <span class="rs-detail-block-label">Specialty</span>
-                                    <p class="rs-detail-block-val">{selectedSubject.specialty}</p>
+                            <div class="rs-detail-grid rs-details-info-grid">
+                                <div class="rs-detail-block rs-details-info-cell">
+                                    <span class="rs-detail-block-label">Status</span>
+                                    <div>
+                                        <span class={selectedSubject.badgeClass}>{selectedSubject.status}</span>
+                                    </div>
                                 </div>
-                            </template>
-                            <template lwc:if={selectedSubject.teacherName}>
-                                <div class="rs-detail-block">
-                                    <span class="rs-detail-block-label">Proposing Teacher</span>
-                                    <p class="rs-detail-block-val">{selectedSubject.teacherName}</p>
-                                </div>
-                            </template>
-                            <template lwc:if={selectedSubject.proposingStudentName}>
-                                <div class="rs-detail-block">
-                                    <span class="rs-detail-block-label">Proposing Student</span>
-                                    <p class="rs-detail-block-val">{selectedSubject.proposingStudentName}</p>
-                                </div>
-                            </template>
-                            <template lwc:if={selectedSubject.proposalType}>
-                                <div class="rs-detail-block">
-                                    <span class="rs-detail-block-label">Proposal Type</span>
-                                    <p class="rs-detail-block-val">{selectedSubject.proposalType}</p>
-                                </div>
-                            </template>
-                            <template lwc:if={selectedSubject.formattedDate}>
-                                <div class="rs-detail-block">
-                                    <span class="rs-detail-block-label">Creation Date</span>
-                                    <p class="rs-detail-block-val">{selectedSubject.formattedDate}</p>
-                                </div>
-                            </template>
-                        </div>
+                                <template lwc:if={selectedSubject.specialty}>
+                                    <div class="rs-detail-block rs-details-info-cell">
+                                        <span class="rs-detail-block-label">Specialty</span>
+                                        <p class="rs-detail-block-val">{selectedSubject.specialty}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedSubject.teacherName}>
+                                    <div class="rs-detail-block rs-details-info-cell">
+                                        <span class="rs-detail-block-label">Proposing Teacher</span>
+                                        <p class="rs-detail-block-val">{selectedSubject.teacherName}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedSubject.proposingStudentName}>
+                                    <div class="rs-detail-block rs-details-info-cell">
+                                        <span class="rs-detail-block-label">Proposing Student</span>
+                                        <p class="rs-detail-block-val">{selectedSubject.proposingStudentName}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedSubject.proposalType}>
+                                    <div class="rs-detail-block rs-details-info-cell">
+                                        <span class="rs-detail-block-label">Proposal Type</span>
+                                        <p class="rs-detail-block-val">{selectedSubject.proposalType}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedSubject.formattedDate}>
+                                    <div class="rs-detail-block rs-details-info-cell">
+                                        <span class="rs-detail-block-label">Creation Date</span>
+                                        <p class="rs-detail-block-val">{selectedSubject.formattedDate}</p>
+                                    </div>
+                                </template>
+                            </div>
+                        </section>
 
                         <template lwc:if={selectedSubject.description}>
-                            <div class="rs-detail-block">
-                                <span class="rs-detail-block-label">Description</span>
-                                <p class="rs-detail-block-val">{selectedSubject.description}</p>
-                            </div>
+                            <section class="rs-details-section">
+                                <div class="rs-details-section-head">
+                                    <lightning-icon
+                                        icon-name="utility:description"
+                                        size="x-small"
+                                        class="rs-details-section-icon"
+                                    ></lightning-icon>
+                                    <h3 class="rs-details-section-title">Description</h3>
+                                </div>
+                                <p class="rs-detail-block-val rs-details-prose">{selectedSubject.description}</p>
+                            </section>
                         </template>
+
                         <template lwc:if={selectedSubject.decodedObjectives}>
-                            <div class="rs-detail-block">
-                                <span class="rs-detail-block-label">Objectives</span>
-                                <p class="rs-detail-block-val">{selectedSubject.decodedObjectives}</p>
-                            </div>
+                            <section class="rs-details-section rs-details-section-objectives">
+                                <div class="rs-details-section-head">
+                                    <lightning-icon
+                                        icon-name="utility:target"
+                                        size="x-small"
+                                        class="rs-details-section-icon"
+                                    ></lightning-icon>
+                                    <h3 class="rs-details-section-title">Objectives</h3>
+                                </div>
+                                <p class="rs-detail-block-val rs-details-prose">{selectedSubject.decodedObjectives}</p>
+                            </section>
                         </template>
+
                         <template lwc:if={selectedSubject.problematique}>
-                            <div class="rs-detail-block">
-                                <span class="rs-detail-block-label">Problem Statement</span>
-                                <p class="rs-detail-block-val">{selectedSubject.problematique}</p>
-                            </div>
+                            <section class="rs-details-section">
+                                <div class="rs-details-section-head">
+                                    <lightning-icon
+                                        icon-name="utility:help"
+                                        size="x-small"
+                                        class="rs-details-section-icon"
+                                    ></lightning-icon>
+                                    <h3 class="rs-details-section-title">Problem Statement</h3>
+                                </div>
+                                <p class="rs-detail-block-val rs-details-prose">{selectedSubject.problematique}</p>
+                            </section>
                         </template>
-                        <template lwc:if={selectedSubject.technologies}>
-                            <div class="rs-detail-block">
-                                <span class="rs-detail-block-label">Technologies &amp; Tools</span>
-                                <p class="rs-detail-block-val">{selectedSubject.technologies}</p>
-                            </div>
+
+                        <template lwc:if={selectedSubject.hasTechnologyTags}>
+                            <section class="rs-details-section">
+                                <div class="rs-details-section-head">
+                                    <lightning-icon
+                                        icon-name="utility:layers"
+                                        size="x-small"
+                                        class="rs-details-section-icon"
+                                    ></lightning-icon>
+                                    <h3 class="rs-details-section-title">Technologies &amp; Tools</h3>
+                                </div>
+                                <div class="rs-tech-chips">
+                                    <template for:each={selectedSubject.technologyTags} for:item="tech">
+                                        <span key={tech} class="rs-tech-chip">{tech}</span>
+                                    </template>
+                                </div>
+                            </section>
                         </template>
                     </div>
-                    <div class="rs-modal-footer">
+
+                    <div class="rs-modal-footer rs-details-footer">
                         <button type="button" class="rs-btn" onclick={handleCloseDetails}>Close</button>
                     </div>
                 </div>

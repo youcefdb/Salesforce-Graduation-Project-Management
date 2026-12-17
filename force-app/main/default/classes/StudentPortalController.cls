@@ -121,6 +121,8 @@ public with sharing class StudentPortalController {
           Date_Fin_Prevue__c,
           Sujet__c,
           Sujet__r.Name,
+          Sujet_PFE__c,
+          Sujet_PFE__r.Name,
           Groupe__c,
           Groupe__r.Name,
           Groupe__r.Name__c,
@@ -128,7 +130,7 @@ public with sharing class StudentPortalController {
           Encadrant__r.Prenom__c,
           Encadrant__r.Nom__c
         FROM PFE__c
-        WHERE Groupe__r.Chef_equipe__c = :studentId
+        WHERE Etudiant__c = :studentId OR Groupe__r.Chef_equipe__c = :studentId
         ORDER BY CreatedDate DESC
         LIMIT 1
       ];
@@ -241,13 +243,7 @@ public with sharing class StudentPortalController {
       if (!pfes.isEmpty()) {
         PFE__c pfe = pfes[0];
         dto.hasActivePfe = true;
-        SObject subj = pfe.getPopulatedFieldsAsMap().containsKey('Sujet__r')
-          ? pfe.getSObject('Sujet__r')
-          : null;
-        dto.activePfeTitle = (subj != null &&
-          String.isNotBlank((String) subj.get('Name')))
-          ? (String) subj.get('Name')
-          : pfe.Name;
+        dto.activePfeTitle = resolvePfeTitle(pfe);
         dto.activePfeStatus = pfe.isSet('Statut__c') ? pfe.Statut__c : null;
         Enseignant__c ens = pfe.getPopulatedFieldsAsMap()
             .containsKey('Encadrant__r')
@@ -302,13 +298,7 @@ public with sharing class StudentPortalController {
       if (!pfes.isEmpty()) {
         PFE__c pfe = pfes[0];
         dto.hasActivePfe = true;
-        SObject subj = pfe.getPopulatedFieldsAsMap().containsKey('Sujet__r')
-          ? pfe.getSObject('Sujet__r')
-          : null;
-        dto.pfeTitle = (subj != null &&
-          String.isNotBlank((String) subj.get('Name')))
-          ? (String) subj.get('Name')
-          : pfe.Name;
+        dto.pfeTitle = resolvePfeTitle(pfe);
         dto.pfeStatus = pfe.isSet('Statut__c') ? pfe.Statut__c : null;
         dto.startDate = pfe.isSet('Date_Debut__c') ? pfe.Date_Debut__c : null;
         dto.expectedEndDate = pfe.isSet('Date_Fin_Prevue__c')
@@ -404,6 +394,23 @@ public with sharing class StudentPortalController {
     }
 
     return dto;
+  }
+
+  private static String resolvePfeTitle(PFE__c pfe) {
+    Map<String, Object> populated = pfe.getPopulatedFieldsAsMap();
+    if (populated.containsKey('Sujet_PFE__r')) {
+      SObject sujetPfe = pfe.getSObject('Sujet_PFE__r');
+      if (sujetPfe != null && String.isNotBlank((String) sujetPfe.get('Name'))) {
+        return (String) sujetPfe.get('Name');
+      }
+    }
+    if (populated.containsKey('Sujet__r')) {
+      SObject subj = pfe.getSObject('Sujet__r');
+      if (subj != null && String.isNotBlank((String) subj.get('Name'))) {
+        return (String) subj.get('Name');
+      }
+    }
+    return pfe.Name;
   }
 
   private static String joinName(String firstName, String lastName) {

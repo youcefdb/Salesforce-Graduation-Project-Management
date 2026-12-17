@@ -13,6 +13,7 @@ export default class PortalHeader extends LightningElement {
   @api showPortalActions = false;
   @api canSwitchWorkspace = false;
   @api activeWorkspace = "";
+  @api unreadNotificationCount = 0;
 
   logoUrl = PORTAL_LOGO;
   isAccountMenuOpen = false;
@@ -52,6 +53,20 @@ export default class PortalHeader extends LightningElement {
 
   get showUserPhoto() {
     return Boolean(this.photoUrl && this.hasCustomPhoto);
+  }
+
+  get hasUnreadNotifications() {
+    return Number(this.unreadNotificationCount) > 0;
+  }
+
+  get unreadBadgeLabel() {
+    const count = Number(this.unreadNotificationCount) || 0;
+    return count > 99 ? "99+" : String(count);
+  }
+
+  get notificationsAriaLabel() {
+    const count = Number(this.unreadNotificationCount) || 0;
+    return count > 0 ? `Notifications (${count} unread)` : "Notifications";
   }
 
   get initials() {

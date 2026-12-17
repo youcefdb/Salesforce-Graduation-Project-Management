@@ -112,6 +112,7 @@ public with sharing class PortalContextController {
                     'Responsible_Subjects__c',
                     'Responsible_Archives__c',
                     'My_Supervised_Projects__c',
+                    'Teacher_Supervision_Requests__c',
                     'My_PFE_Subjects__c',
                     'Notifications__c',
                     'My_Profile__c'
@@ -125,6 +126,7 @@ public with sharing class PortalContextController {
                     'Home',
                     'Teacher_Dashboard__c',
                     'My_Supervised_Projects__c',
+                    'Teacher_Supervision_Requests__c',
                     'My_PFE_Subjects__c',
                     'Teacher_Archives__c',
                     'Notifications__c',

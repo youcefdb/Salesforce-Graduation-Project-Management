@@ -221,7 +221,7 @@ private class ResponsiblePortalControllerTest {
       for (ResponsiblePortalController.HistogramBucket b : dto.scoreHistogram) {
         System.assertEquals(0, b.count);
       }
-      System.assertEquals(3, dto.branchDistribution.size());
+      System.assertEquals(4, dto.branchDistribution.size());
       System.assertEquals('SE', dto.branchDistribution[0].shortLabel);
       System.assertEquals(
         'Software Engineering',
@@ -237,6 +237,9 @@ private class ResponsiblePortalControllerTest {
       System.assertEquals('NET', dto.branchDistribution[2].shortLabel);
       System.assertEquals('Networks', dto.branchDistribution[2].fullName);
       System.assertEquals(0, dto.branchDistribution[2].count);
+      System.assertEquals('SEC', dto.branchDistribution[3].shortLabel);
+      System.assertEquals('Security', dto.branchDistribution[3].fullName);
+      System.assertEquals(0, dto.branchDistribution[3].count);
     }
   }
 
@@ -245,6 +248,12 @@ private class ResponsiblePortalControllerTest {
     User lmdUser = createResponsibleSetup('LM1', 'LMD');
     User ingUser = createResponsibleSetup('IN1', 'INGENIEUR');
 
+    Sp_cialit__c seSpec = new Sp_cialit__c(Name = 'Software Engineer');
+    Sp_cialit__c aiSpec = new Sp_cialit__c(Name = 'Artificial Intelligence');
+    Sp_cialit__c netSpec = new Sp_cialit__c(Name = 'Networks');
+    Sp_cialit__c secSpec = new Sp_cialit__c(Name = 'Security');
+    insert new List<Sp_cialit__c>{ seSpec, aiSpec, netSpec, secSpec };
+
     Etudiant__c mSe1 = new Etudiant__c(
       Prenom__c = 'M1',
       Nom__c = 'SE1',
@@ -252,7 +261,8 @@ private class ResponsiblePortalControllerTest {
       Matricule__c = 'MAT-101',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 13,
-      Specialite__c = 'Software Engineering'
+      Sp_cialit__c = seSpec.Id,
+      Specialite__c = null
     );
     Etudiant__c mAi1 = new Etudiant__c(
       Prenom__c = 'M2',
@@ -261,7 +271,8 @@ private class ResponsiblePortalControllerTest {
       Matricule__c = 'MAT-102',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 14,
-      Specialite__c = 'Artificial Intelligence'
+      Sp_cialit__c = aiSpec.Id,
+      Specialite__c = 'Networks'
     );
     Etudiant__c mNet1 = new Etudiant__c(
       Prenom__c = 'M3',
@@ -270,6 +281,7 @@ private class ResponsiblePortalControllerTest {
       Matricule__c = 'MAT-103',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 12,
+      Sp_cialit__c = netSpec.Id,
       Specialite__c = 'Networks'
     );
     Etudiant__c mBlank = new Etudiant__c(
@@ -279,6 +291,7 @@ private class ResponsiblePortalControllerTest {
       Matricule__c = 'MAT-104',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 11,
+      Sp_cialit__c = null,
       Specialite__c = null
     );
     Etudiant__c mExited = new Etudiant__c(
@@ -288,7 +301,8 @@ private class ResponsiblePortalControllerTest {
       Matricule__c = 'MAT-105',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 10,
-      Specialite__c = 'Software Engineering'
+      Sp_cialit__c = seSpec.Id,
+      Specialite__c = null
     );
     Etudiant__c ingSe1 = new Etudiant__c(
       Prenom__c = 'I1',
@@ -298,9 +312,29 @@ private class ResponsiblePortalControllerTest {
       Type_Etudiant__c = 'Ingenieur',
       Moyenne_3eme_Annee__c = 15,
       Moyenne_4eme_Annee__c = 15,
-      Specialite__c = 'Networks'
+      Sp_cialit__c = netSpec.Id,
+      Specialite__c = null
     );
-    insert new List<Etudiant__c>{ mSe1, mAi1, mNet1, mBlank, mExited, ingSe1 };
+    Etudiant__c ingSec = new Etudiant__c(
+      Prenom__c = 'I2',
+      Nom__c = 'INGSEC',
+      Email__c = 'i2@univ.edu',
+      Matricule__c = 'MAT-202',
+      Type_Etudiant__c = 'Ingenieur',
+      Moyenne_3eme_Annee__c = 14,
+      Moyenne_4eme_Annee__c = 14,
+      Sp_cialit__c = secSpec.Id,
+      Specialite__c = null
+    );
+    insert new List<Etudiant__c>{
+      mSe1,
+      mAi1,
+      mNet1,
+      mBlank,
+      mExited,
+      ingSe1,
+      ingSec
+    };
 
     Groupe_PFE__c grp = new Groupe_PFE__c(Chef_equipe__c = mAi1.Id);
     insert grp;
@@ -417,11 +451,14 @@ private class ResponsiblePortalControllerTest {
         'Valide 19.00 and ING 18.50 must be excluded'
       );
 
-      // Master branches: SE=2 (mSe1, mExited), AI=1 (mAi1), NET=1 (mNet1); mBlank excluded
+      // Master branches: SE=2 (mSe1, mExited), AI=1 (mAi1), NET=1 (mNet1), SEC=0; mBlank excluded
       System.assertEquals(4, lmdDto.totalBranchStudents);
+      System.assertEquals(4, lmdDto.branchDistribution.size());
       System.assertEquals(2, lmdDto.branchDistribution[0].count);
       System.assertEquals(1, lmdDto.branchDistribution[1].count);
       System.assertEquals(1, lmdDto.branchDistribution[2].count);
+      System.assertEquals('SEC', lmdDto.branchDistribution[3].shortLabel);
+      System.assertEquals(0, lmdDto.branchDistribution[3].count);
     }
 
     System.runAs(ingUser) {
@@ -435,6 +472,7 @@ private class ResponsiblePortalControllerTest {
         '18-20 should contain ingSe1 18.50'
       );
       System.assertEquals(1, ingDto.totalBranchStudents);
+      System.assertEquals(3, ingDto.branchDistribution.size());
       System.assertEquals(0, ingDto.branchDistribution[0].count);
       System.assertEquals(0, ingDto.branchDistribution[1].count);
       System.assertEquals(1, ingDto.branchDistribution[2].count);
@@ -546,5 +584,499 @@ private class ResponsiblePortalControllerTest {
       threw,
       'Non-Responsible teacher must be denied analytics access'
     );
+  }
+
+  @IsTest
+  static void testSubmitProposalDecisionNotificationSecurity() {
+    User respUser = createUser('RN1');
+    User teacherUser = createUser('TN1');
+    User studentUser = createUser('SN1');
+
+    Academic_Year__c ay = new Academic_Year__c(
+      Name = '2026-2027',
+      Start_Date__c = Date.newInstance(2026, 9, 1),
+      End_Date__c = Date.newInstance(2027, 6, 30),
+      Status__c = 'Active'
+    );
+    insert ay;
+
+    Enseignant__c respTeacher = new Enseignant__c(
+      Nom__c = 'Resp',
+      Prenom__c = 'Notif',
+      Matricule__c = 'TCH-8101',
+      Grade__c = 'Professeur',
+      Date_Recrutement__c = Date.today().addYears(-5),
+      Utilisateur_Salesforce__c = respUser.Id
+    );
+    Enseignant__c regularTeacher = new Enseignant__c(
+      Nom__c = 'Reg',
+      Prenom__c = 'Teacher',
+      Matricule__c = 'TCH-8102',
+      Grade__c = 'MCA',
+      Date_Recrutement__c = Date.today().addYears(-3),
+      Utilisateur_Salesforce__c = teacherUser.Id
+    );
+    insert new List<Enseignant__c>{ respTeacher, regularTeacher };
+
+    insert new Responsable_c__c(
+      Name = 'Notif Resp - 2026-2027',
+      User__c = respUser.Id,
+      Academic_Year__c = ay.Id,
+      Type_responsable__c = 'INGENIEUR'
+    );
+
+    Sp_cialit__c spec = new Sp_cialit__c(Name = 'IA & Data');
+    insert spec;
+
+    Etudiant__c etu = new Etudiant__c(
+      Prenom__c = 'Amine',
+      Nom__c = 'Kaci',
+      Email__c = 'amine.kaci@university.edu',
+      Matricule__c = 'ETU-8101',
+      Type_Etudiant__c = 'Ingenieur',
+      Moyenne_3eme_Annee__c = 14.0,
+      Moyenne_4eme_Annee__c = 15.0,
+      Utilisateur_Salesforce__c = studentUser.Id
+    );
+    insert etu;
+
+    proposition_sujet__c prop = new proposition_sujet__c(
+      Name = 'Secure Notif Subject',
+      Description__c = 'Security test',
+      Technologies__c = 'Apex',
+      Specialite__c = spec.Id,
+      Etudiant_Propose__c = etu.Id,
+      Encadrant_Souhaite__c = regularTeacher.Id,
+      Decision_Enseignant__c = 'En attente',
+      Type_Sujets__c = 'classique',
+      Type_Sujet__c = 'En attente',
+      Decision_Responsable__c = 'En attente',
+      Nombre_Max_Etudiants__c = 1,
+      Date_Proposition__c = Date.today()
+    );
+    insert prop;
+
+    Boolean unauthorizedDenied = false;
+    System.runAs(teacherUser) {
+      try {
+        ResponsiblePortalController.submitProposalDecision(
+          prop.Id,
+          'Refusée',
+          'Unauthorized attempt'
+        );
+      } catch (AuraHandledException ex) {
+        unauthorizedDenied = true;
+      }
+    }
+    System.assertEquals(
+      true,
+      unauthorizedDenied,
+      'Non-Responsible user must not be able to submit proposal decisions or create notifications.'
+    );
+    System.assertEquals(
+      0,
+      [SELECT COUNT() FROM Notification__c WHERE Destinataire__c = :studentUser.Id]
+    );
+
+    System.runAs(respUser) {
+      ResponsiblePortalController.submitProposalDecision(
+        prop.Id,
+        'Modification demandée',
+        'Add architecture diagram.'
+      );
+    }
+
+    List<Notification__c> notifs = [
+      SELECT Destinataire__c, Titre__c, Message__c, Type_Notification__c
+      FROM Notification__c
+      WHERE Destinataire__c = :studentUser.Id
+    ];
+    System.assertEquals(1, notifs.size());
+    System.assertEquals(studentUser.Id, notifs[0].Destinataire__c);
+    System.assertEquals('PFE Subject Modification Requested', notifs[0].Titre__c);
+    System.assertEquals(true, notifs[0].Message__c.contains('Add architecture diagram.'));
+    System.assertEquals('Sujet', notifs[0].Type_Notification__c);
+  }
+
+  @IsTest
+  static void testStudyPathAnalytics_GraduationScoresBySpecialization() {
+    User lmdUser = createResponsibleSetup('GS1', 'LMD');
+    User ingUser = createResponsibleSetup('GS2', 'INGENIEUR');
+
+    Sp_cialit__c seSpec = new Sp_cialit__c(Name = 'Software Engineer');
+    Sp_cialit__c aiSpec = new Sp_cialit__c(Name = 'Artificial Intelligence');
+    Sp_cialit__c netSpec = new Sp_cialit__c(Name = 'Networks');
+    Sp_cialit__c secSpec = new Sp_cialit__c(Name = 'Security');
+    insert new List<Sp_cialit__c>{ seSpec, aiSpec, netSpec, secSpec };
+
+    // Master students: legacy Specialite__c intentionally differs from Sp_cialit__c lookup
+    Etudiant__c mSe1 = new Etudiant__c(
+      Prenom__c = 'L1',
+      Nom__c = 'SE1',
+      Email__c = 'l1se@univ.edu',
+      Matricule__c = 'MAT-GS-1',
+      Type_Etudiant__c = 'Master',
+      Moyenne_M1__c = 14,
+      Specialite__c = 'Networks',
+      Sp_cialit__c = seSpec.Id
+    );
+    Etudiant__c mSe2 = new Etudiant__c(
+      Prenom__c = 'L2',
+      Nom__c = 'SE2',
+      Email__c = 'l2se@univ.edu',
+      Matricule__c = 'MAT-GS-2',
+      Type_Etudiant__c = 'Master',
+      Moyenne_M1__c = 15,
+      Sp_cialit__c = seSpec.Id
+    );
+    Etudiant__c mSec = new Etudiant__c(
+      Prenom__c = 'L3',
+      Nom__c = 'SEC',
+      Email__c = 'l3sec@univ.edu',
+      Matricule__c = 'MAT-GS-3',
+      Type_Etudiant__c = 'Master',
+      Moyenne_M1__c = 16,
+      Sp_cialit__c = secSpec.Id
+    );
+    Etudiant__c ingAi = new Etudiant__c(
+      Prenom__c = 'I1',
+      Nom__c = 'INGAI',
+      Email__c = 'i1ai@univ.edu',
+      Matricule__c = 'MAT-GS-4',
+      Type_Etudiant__c = 'Ingenieur',
+      Moyenne_3eme_Annee__c = 14,
+      Moyenne_4eme_Annee__c = 15,
+      Sp_cialit__c = aiSpec.Id
+    );
+    insert new List<Etudiant__c>{ mSe1, mSe2, mSec, ingAi };
+
+    Groupe_PFE__c grp = new Groupe_PFE__c(Chef_equipe__c = mSe1.Id);
+    insert grp;
+    // Duplicate active membership for mSe1 must be deduplicated
+    insert new List<Membre_Groupe__c>{
+      new Membre_Groupe__c(
+        Groupe__c = grp.Id,
+        Etudiant__c = mSe1.Id,
+        Statut__c = 'Actif'
+      ),
+      new Membre_Groupe__c(
+        Groupe__c = grp.Id,
+        Etudiant__c = mSe1.Id,
+        Statut__c = 'Actif'
+      ),
+      new Membre_Groupe__c(
+        Groupe__c = grp.Id,
+        Etudiant__c = mSe2.Id,
+        Statut__c = 'Actif'
+      )
+    };
+
+    PFE__c pfeGrp = new PFE__c(Groupe__c = grp.Id, Statut__c = 'Terminé');
+    PFE__c pfeSec = new PFE__c(Etudiant__c = mSec.Id, Statut__c = 'Terminé');
+    PFE__c pfeIng = new PFE__c(Etudiant__c = ingAi.Id, Statut__c = 'Terminé');
+    insert new List<PFE__c>{ pfeGrp, pfeSec, pfeIng };
+
+    Soutenance__c soutGrp = new Soutenance__c(
+      PFE__c = pfeGrp.Id,
+      Date_Soutenance__c = Date.today().addDays(-1)
+    );
+    Soutenance__c soutSec = new Soutenance__c(
+      PFE__c = pfeSec.Id,
+      Date_Soutenance__c = Date.today()
+    );
+    Soutenance__c soutIng = new Soutenance__c(
+      PFE__c = pfeIng.Id,
+      Date_Soutenance__c = Date.today()
+    );
+    insert new List<Soutenance__c>{ soutGrp, soutSec, soutIng };
+
+    insert new List<Proces_Verbal__c>{
+      // Older Admis PV ignored for latest selection
+      new Proces_Verbal__c(
+        Soutenance__c = soutGrp.Id,
+        Decision_Finale__c = 'Admis',
+        Note_Finale__c = 10.00,
+        Date_PV__c = Date.today().addDays(-10)
+      ),
+      // Latest Admis PV for group (mSe1 + mSe2 each get 16.00 once -> SE avg = 16.00)
+      new Proces_Verbal__c(
+        Soutenance__c = soutGrp.Id,
+        Decision_Finale__c = 'Admis',
+        Note_Finale__c = 16.00,
+        Date_PV__c = Date.today().addDays(-1)
+      ),
+      new Proces_Verbal__c(
+        Soutenance__c = soutSec.Id,
+        Decision_Finale__c = 'Admis',
+        Note_Finale__c = 18.00,
+        Date_PV__c = Date.today()
+      ),
+      new Proces_Verbal__c(
+        Soutenance__c = soutIng.Id,
+        Decision_Finale__c = 'Admis',
+        Note_Finale__c = 17.50,
+        Date_PV__c = Date.today()
+      )
+    };
+
+    System.runAs(lmdUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO lmdDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(4, lmdDto.graduationScoresByBranch.size());
+      System.assertEquals('SE', lmdDto.graduationScoresByBranch[0].shortLabel);
+      System.assertEquals(16.00, lmdDto.graduationScoresByBranch[0].averageScore);
+      System.assertEquals(2, lmdDto.graduationScoresByBranch[0].studentCount);
+      System.assertEquals('AI', lmdDto.graduationScoresByBranch[1].shortLabel);
+      System.assertEquals(0, lmdDto.graduationScoresByBranch[1].studentCount);
+      System.assertEquals('NET', lmdDto.graduationScoresByBranch[2].shortLabel);
+      System.assertEquals(0, lmdDto.graduationScoresByBranch[2].studentCount);
+      System.assertEquals('SEC', lmdDto.graduationScoresByBranch[3].shortLabel);
+      System.assertEquals(18.00, lmdDto.graduationScoresByBranch[3].averageScore);
+      System.assertEquals(1, lmdDto.graduationScoresByBranch[3].studentCount);
+    }
+
+    System.runAs(ingUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO ingDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(3, ingDto.graduationScoresByBranch.size());
+      System.assertEquals('AI', ingDto.graduationScoresByBranch[1].shortLabel);
+      System.assertEquals(17.50, ingDto.graduationScoresByBranch[1].averageScore);
+      System.assertEquals(1, ingDto.graduationScoresByBranch[1].studentCount);
+    }
+  }
+
+  @IsTest
+  static void testStudyPathAnalytics_PerformanceOverview_LmdAndIngIsolation() {
+    User lmdUser = createResponsibleSetup('PO1', 'LMD');
+    User ingUser = createResponsibleSetup('PO2', 'INGENIEUR');
+
+    Sp_cialit__c seSpec = new Sp_cialit__c(Name = 'Software Engineer');
+    Sp_cialit__c aiSpec = new Sp_cialit__c(Name = 'Artificial Intelligence');
+    Sp_cialit__c netSpec = new Sp_cialit__c(Name = 'Networks');
+    Sp_cialit__c secSpec = new Sp_cialit__c(Name = 'Security');
+    insert new List<Sp_cialit__c>{ seSpec, aiSpec, netSpec, secSpec };
+
+    insert new List<Etudiant__c>{
+      // LMD: SE (14 + 16) / 2 = 15.00; SEC = 17.00
+      new Etudiant__c(
+        Prenom__c = 'P1',
+        Nom__c = 'LmdSe1',
+        Email__c = 'p1@univ.edu',
+        Matricule__c = 'MAT-PO-1',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 14.00,
+        Sp_cialit__c = seSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'P2',
+        Nom__c = 'LmdSe2',
+        Email__c = 'p2@univ.edu',
+        Matricule__c = 'MAT-PO-2',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 16.00,
+        Sp_cialit__c = seSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'P4',
+        Nom__c = 'LmdSec',
+        Email__c = 'p4@univ.edu',
+        Matricule__c = 'MAT-PO-4',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 17.00,
+        Sp_cialit__c = secSpec.Id
+      ),
+      // ING: AI ((12+16)/2 = 14, (18+18)/2 = 18) -> avg = 16.00; SEC excluded
+      new Etudiant__c(
+        Prenom__c = 'P5',
+        Nom__c = 'IngAi1',
+        Email__c = 'p5@univ.edu',
+        Matricule__c = 'MAT-PO-5',
+        Type_Etudiant__c = 'Ingenieur',
+        Moyenne_3eme_Annee__c = 12.00,
+        Moyenne_4eme_Annee__c = 16.00,
+        Sp_cialit__c = aiSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'P6',
+        Nom__c = 'IngAi2',
+        Email__c = 'p6@univ.edu',
+        Matricule__c = 'MAT-PO-6',
+        Type_Etudiant__c = 'Ingenieur',
+        Moyenne_3eme_Annee__c = 18.00,
+        Moyenne_4eme_Annee__c = 18.00,
+        Sp_cialit__c = aiSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'P9',
+        Nom__c = 'IngSecExcluded',
+        Email__c = 'p9@univ.edu',
+        Matricule__c = 'MAT-PO-9',
+        Type_Etudiant__c = 'Ingenieur',
+        Moyenne_3eme_Annee__c = 15.00,
+        Moyenne_4eme_Annee__c = 15.00,
+        Sp_cialit__c = secSpec.Id
+      )
+    };
+
+    // Verify NULL academic average exclusion (cannot be inserted due to org Validation Rule)
+    ResponsiblePortalController.StudyPathAnalyticsDTO nullLmd = ResponsiblePortalController.computePerformanceForStudents(
+      new List<Etudiant__c>{
+        new Etudiant__c(Moyenne_M1__c = null, Sp_cialit__r = seSpec),
+        new Etudiant__c(Moyenne_M1__c = 15.00, Sp_cialit__r = seSpec)
+      },
+      'Master'
+    );
+    System.assertEquals(1, nullLmd.totalPerformanceStudents);
+    System.assertEquals(15.00, nullLmd.performanceByBranch[0].averageScore);
+
+    ResponsiblePortalController.StudyPathAnalyticsDTO nullIng = ResponsiblePortalController.computePerformanceForStudents(
+      new List<Etudiant__c>{
+        new Etudiant__c(
+          Moyenne_3eme_Annee__c = null,
+          Moyenne_4eme_Annee__c = 15.00,
+          Sp_cialit__r = aiSpec
+        ),
+        new Etudiant__c(
+          Moyenne_3eme_Annee__c = 15.00,
+          Moyenne_4eme_Annee__c = null,
+          Sp_cialit__r = netSpec
+        ),
+        new Etudiant__c(
+          Moyenne_3eme_Annee__c = 12.00,
+          Moyenne_4eme_Annee__c = 16.00,
+          Sp_cialit__r = aiSpec
+        )
+      },
+      'Ingenieur'
+    );
+    System.assertEquals(1, nullIng.totalPerformanceStudents);
+    System.assertEquals(14.00, nullIng.performanceByBranch[1].averageScore);
+    System.assertEquals(0, nullIng.performanceByBranch[2].studentCount);
+
+    System.runAs(lmdUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO lmdDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(3, lmdDto.totalPerformanceStudents);
+      System.assertEquals(4, lmdDto.performanceByBranch.size());
+      System.assertEquals('SE', lmdDto.performanceByBranch[0].shortLabel);
+      System.assertEquals(15.00, lmdDto.performanceByBranch[0].averageScore);
+      System.assertEquals(2, lmdDto.performanceByBranch[0].studentCount);
+      System.assertEquals('AI', lmdDto.performanceByBranch[1].shortLabel);
+      System.assertEquals(0, lmdDto.performanceByBranch[1].studentCount);
+      System.assertEquals('NET', lmdDto.performanceByBranch[2].shortLabel);
+      System.assertEquals(0, lmdDto.performanceByBranch[2].studentCount);
+      System.assertEquals('SEC', lmdDto.performanceByBranch[3].shortLabel);
+      System.assertEquals(17.00, lmdDto.performanceByBranch[3].averageScore);
+      System.assertEquals(1, lmdDto.performanceByBranch[3].studentCount);
+    }
+
+    System.runAs(ingUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO ingDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(2, ingDto.totalPerformanceStudents);
+      System.assertEquals(3, ingDto.performanceByBranch.size());
+      System.assertEquals('SE', ingDto.performanceByBranch[0].shortLabel);
+      System.assertEquals(0, ingDto.performanceByBranch[0].studentCount);
+      System.assertEquals('AI', ingDto.performanceByBranch[1].shortLabel);
+      System.assertEquals(16.00, ingDto.performanceByBranch[1].averageScore);
+      System.assertEquals(2, ingDto.performanceByBranch[1].studentCount);
+      System.assertEquals('NET', ingDto.performanceByBranch[2].shortLabel);
+      System.assertEquals(0, ingDto.performanceByBranch[2].studentCount);
+    }
+  }
+
+  @IsTest
+  static void testStudyPathAnalytics_BranchCategories_LmdIncludesZeroSecAndIngExcludesSec() {
+    User lmdUser = createResponsibleSetup('BC1', 'LMD');
+    User ingUser = createResponsibleSetup('BC2', 'INGENIEUR');
+
+    Sp_cialit__c seSpec = new Sp_cialit__c(Name = 'Software Engineer');
+    Sp_cialit__c aiSpec = new Sp_cialit__c(Name = 'Artificial Intelligence');
+    Sp_cialit__c netSpec = new Sp_cialit__c(Name = 'Networks');
+    Sp_cialit__c secSpec = new Sp_cialit__c(Name = 'Security');
+    insert new List<Sp_cialit__c>{ seSpec, aiSpec, netSpec, secSpec };
+
+    insert new List<Etudiant__c>{
+      // LMD students (no Security student -> SEC must still appear with count 0)
+      new Etudiant__c(
+        Prenom__c = 'L1',
+        Nom__c = 'Se',
+        Email__c = 'bc1@univ.edu',
+        Matricule__c = 'MAT-BC-1',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 14.00,
+        Sp_cialit__c = seSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'L2',
+        Nom__c = 'Ai',
+        Email__c = 'bc2@univ.edu',
+        Matricule__c = 'MAT-BC-2',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 15.00,
+        Sp_cialit__c = aiSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'L3',
+        Nom__c = 'Net',
+        Email__c = 'bc3@univ.edu',
+        Matricule__c = 'MAT-BC-3',
+        Type_Etudiant__c = 'Master',
+        Moyenne_M1__c = 13.00,
+        Sp_cialit__c = netSpec.Id
+      ),
+      // INGENIEUR students (includes a Security student -> SEC must still be excluded)
+      new Etudiant__c(
+        Prenom__c = 'I1',
+        Nom__c = 'Se',
+        Email__c = 'bc4@univ.edu',
+        Matricule__c = 'MAT-BC-4',
+        Type_Etudiant__c = 'Ingenieur',
+        Moyenne_3eme_Annee__c = 14.00,
+        Moyenne_4eme_Annee__c = 15.00,
+        Sp_cialit__c = seSpec.Id
+      ),
+      new Etudiant__c(
+        Prenom__c = 'I2',
+        Nom__c = 'Sec',
+        Email__c = 'bc5@univ.edu',
+        Matricule__c = 'MAT-BC-5',
+        Type_Etudiant__c = 'Ingenieur',
+        Moyenne_3eme_Annee__c = 16.00,
+        Moyenne_4eme_Annee__c = 17.00,
+        Sp_cialit__c = secSpec.Id
+      )
+    };
+
+    System.runAs(lmdUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO lmdDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(3, lmdDto.totalBranchStudents);
+      System.assertEquals(4, lmdDto.branchDistribution.size());
+      System.assertEquals('SE', lmdDto.branchDistribution[0].shortLabel);
+      System.assertEquals(1, lmdDto.branchDistribution[0].count);
+      System.assertEquals('AI', lmdDto.branchDistribution[1].shortLabel);
+      System.assertEquals(1, lmdDto.branchDistribution[1].count);
+      System.assertEquals('NET', lmdDto.branchDistribution[2].shortLabel);
+      System.assertEquals(1, lmdDto.branchDistribution[2].count);
+      System.assertEquals('SEC', lmdDto.branchDistribution[3].shortLabel);
+      System.assertEquals(0, lmdDto.branchDistribution[3].count);
+    }
+
+    System.runAs(ingUser) {
+      ResponsiblePortalController.StudyPathAnalyticsDTO ingDto = ResponsiblePortalController.getStudyPathAnalytics();
+      System.assertEquals(1, ingDto.totalBranchStudents);
+      System.assertEquals(3, ingDto.branchDistribution.size());
+      System.assertEquals('SE', ingDto.branchDistribution[0].shortLabel);
+      System.assertEquals(1, ingDto.branchDistribution[0].count);
+      System.assertEquals('AI', ingDto.branchDistribution[1].shortLabel);
+      System.assertEquals(0, ingDto.branchDistribution[1].count);
+      System.assertEquals('NET', ingDto.branchDistribution[2].shortLabel);
+      System.assertEquals(0, ingDto.branchDistribution[2].count);
+      for (
+        ResponsiblePortalController.BranchSlice slice : ingDto.branchDistribution
+      ) {
+        System.assertNotEquals(
+          'SEC',
+          slice.shortLabel,
+          'SEC must never appear in INGENIEUR branch distribution'
+        );
+      }
+    }
   }
 }

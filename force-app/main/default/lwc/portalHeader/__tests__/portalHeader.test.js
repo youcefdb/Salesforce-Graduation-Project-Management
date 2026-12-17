@@ -112,4 +112,33 @@ describe("c-portal-header", () => {
       /\.pl-shell\s*\{[^}]*overflow(-x)?:\s*hidden;/s
     );
   });
+
+  it("displays unread badge for 1, multiple, 99+, and hides when 0", async () => {
+    const element = createElement("c-portal-header", {
+      is: PortalHeader
+    });
+    element.showPortalActions = true;
+    element.unreadNotificationCount = 0;
+    document.body.appendChild(element);
+
+    expect(element.shadowRoot.querySelector(".ph-notif-badge")).toBeNull();
+
+    element.unreadNotificationCount = 1;
+    await Promise.resolve();
+    expect(
+      element.shadowRoot.querySelector(".ph-notif-badge").textContent
+    ).toBe("1");
+
+    element.unreadNotificationCount = 12;
+    await Promise.resolve();
+    expect(
+      element.shadowRoot.querySelector(".ph-notif-badge").textContent
+    ).toBe("12");
+
+    element.unreadNotificationCount = 120;
+    await Promise.resolve();
+    expect(
+      element.shadowRoot.querySelector(".ph-notif-badge").textContent
+    ).toBe("99+");
+  });
 });

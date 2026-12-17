@@ -12,9 +12,11 @@ public with sharing class ResponsiblePortalController {
   private static final String BRANCH_CODE_SE = 'SE';
   private static final String BRANCH_CODE_AI = 'AI';
   private static final String BRANCH_CODE_NET = 'NET';
+  private static final String BRANCH_CODE_SEC = 'SEC';
   private static final String BRANCH_FULL_SE = 'Software Engineering';
   private static final String BRANCH_FULL_AI = 'Artificial Intelligence';
   private static final String BRANCH_FULL_NET = 'Networks';
+  private static final String BRANCH_FULL_SEC = 'Security';
   private static final Integer DASHBOARD_PREVIEW_LIMIT = 6;
   private static final Integer LIST_LIMIT = 100;
 
@@ -162,6 +164,29 @@ public with sharing class ResponsiblePortalController {
     }
   }
 
+  public class GraduationScoreByBranch {
+    @AuraEnabled
+    public String shortLabel;
+    @AuraEnabled
+    public String fullName;
+    @AuraEnabled
+    public Decimal averageScore;
+    @AuraEnabled
+    public Integer studentCount;
+
+    public GraduationScoreByBranch(
+      String shortLabel,
+      String fullName,
+      Decimal averageScore,
+      Integer studentCount
+    ) {
+      this.shortLabel = shortLabel;
+      this.fullName = fullName;
+      this.averageScore = averageScore;
+      this.studentCount = studentCount;
+    }
+  }
+
   public class StudyPathAnalyticsDTO {
     @AuraEnabled
     public String studyPathLabel;
@@ -170,9 +195,15 @@ public with sharing class ResponsiblePortalController {
     @AuraEnabled
     public Integer totalGraduatedStudents;
     @AuraEnabled
+    public Integer totalPerformanceStudents;
+    @AuraEnabled
     public Integer totalBranchStudents;
     @AuraEnabled
     public List<HistogramBucket> scoreHistogram;
+    @AuraEnabled
+    public List<GraduationScoreByBranch> graduationScoresByBranch;
+    @AuraEnabled
+    public List<GraduationScoreByBranch> performanceByBranch;
     @AuraEnabled
     public List<BranchSlice> branchDistribution;
     @AuraEnabled
@@ -180,8 +211,11 @@ public with sharing class ResponsiblePortalController {
 
     public StudyPathAnalyticsDTO() {
       this.totalGraduatedStudents = 0;
+      this.totalPerformanceStudents = 0;
       this.totalBranchStudents = 0;
       this.scoreHistogram = new List<HistogramBucket>();
+      this.graduationScoresByBranch = new List<GraduationScoreByBranch>();
+      this.performanceByBranch = new List<GraduationScoreByBranch>();
       this.branchDistribution = new List<BranchSlice>();
       this.warnings = new List<String>();
     }
@@ -307,7 +341,7 @@ public with sharing class ResponsiblePortalController {
     }
 
     public void insertNotification(Notification__c notif) {
-      insert notif;
+      Database.insert(notif, AccessLevel.SYSTEM_MODE);
     }
   }
 
@@ -326,8 +360,107 @@ public with sharing class ResponsiblePortalController {
       dto.studyPathLabel = responsibleType;
       dto.studentTrack = allowedStudentTrack;
       populateScoreHistogram(dto, allowedStudentTrack);
+      populatePerformanceOverview(dto, allowedStudentTrack);
       populateBranchDistribution(dto, allowedStudentTrack);
       return dto;
+    }
+
+    private void populatePerformanceOverview(
+      StudyPathAnalyticsDTO dto,
+      String allowedStudentTrack
+    ) {
+      List<Etudiant__c> students = [
+        SELECT
+          Sp_cialit__r.Name,
+          Moyenne_M1__c,
+          Moyenne_3eme_Annee__c,
+          Moyenne_4eme_Annee__c
+        FROM Etudiant__c
+        WHERE Type_Etudiant__c = :allowedStudentTrack AND Sp_cialit__c != NULL
+      ];
+      populatePerformanceOverviewFromStudents(
+        dto,
+        students,
+        allowedStudentTrack
+      );
+    }
+
+    public void populatePerformanceOverviewFromStudents(
+      StudyPathAnalyticsDTO dto,
+      List<Etudiant__c> students,
+      String allowedStudentTrack
+    ) {
+      Boolean isLmd = allowedStudentTrack == STUDENT_TRACK_MASTER;
+      List<String> targetBranches = isLmd
+        ? new List<String>{
+            BRANCH_CODE_SE,
+            BRANCH_CODE_AI,
+            BRANCH_CODE_NET,
+            BRANCH_CODE_SEC
+          }
+        : new List<String>{ BRANCH_CODE_SE, BRANCH_CODE_AI, BRANCH_CODE_NET };
+
+      Map<String, Decimal> sumByBranch = new Map<String, Decimal>();
+      Map<String, Integer> countByBranch = new Map<String, Integer>();
+      for (String code : targetBranches) {
+        sumByBranch.put(code, 0);
+        countByBranch.put(code, 0);
+      }
+
+      Integer validCount = 0;
+      for (Etudiant__c stu : students) {
+        String branchCode = normalizeBranchCode(
+          stu.Sp_cialit__r != null ? stu.Sp_cialit__r.Name : null
+        );
+        if (branchCode == null || !sumByBranch.containsKey(branchCode)) {
+          continue;
+        }
+
+        Decimal studentAvg;
+        if (isLmd) {
+          if (stu.Moyenne_M1__c == null) {
+            continue;
+          }
+          studentAvg = stu.Moyenne_M1__c;
+        } else {
+          if (
+            stu.Moyenne_3eme_Annee__c == null ||
+            stu.Moyenne_4eme_Annee__c == null
+          ) {
+            continue;
+          }
+          studentAvg = (stu.Moyenne_3eme_Annee__c + stu.Moyenne_4eme_Annee__c) /
+            2;
+        }
+
+        validCount++;
+        sumByBranch.put(branchCode, sumByBranch.get(branchCode) + studentAvg);
+        countByBranch.put(branchCode, countByBranch.get(branchCode) + 1);
+      }
+
+      Map<String, String> branchFullNames = new Map<String, String>{
+        BRANCH_CODE_SE => BRANCH_FULL_SE,
+        BRANCH_CODE_AI => BRANCH_FULL_AI,
+        BRANCH_CODE_NET => BRANCH_FULL_NET,
+        BRANCH_CODE_SEC => BRANCH_FULL_SEC
+      };
+
+      dto.totalPerformanceStudents = validCount;
+      for (String code : targetBranches) {
+        Integer branchCnt = countByBranch.get(code);
+        Decimal avg = branchCnt > 0
+          ? sumByBranch.get(code)
+              .divide(Decimal.valueOf(branchCnt), 2, RoundingMode.HALF_UP)
+          : 0;
+        dto.performanceByBranch.add(
+          new GraduationScoreByBranch(
+            code,
+            branchFullNames.get(code),
+            avg,
+            branchCnt
+          )
+        );
+      }
     }
 
     private void populateScoreHistogram(
@@ -357,6 +490,7 @@ public with sharing class ResponsiblePortalController {
       ];
 
       Map<Id, Decimal> latestScoreByStudentId = new Map<Id, Decimal>();
+      Map<Id, String> branchByStudentId = new Map<Id, String>();
 
       if (!qualifyingPvs.isEmpty()) {
         Set<Id> pfeIds = new Set<Id>();
@@ -366,7 +500,12 @@ public with sharing class ResponsiblePortalController {
 
         Map<Id, PFE__c> pfeById = new Map<Id, PFE__c>(
           [
-            SELECT Id, Etudiant__c, Etudiant__r.Type_Etudiant__c, Groupe__c
+            SELECT
+              Id,
+              Etudiant__c,
+              Etudiant__r.Type_Etudiant__c,
+              Etudiant__r.Sp_cialit__r.Name,
+              Groupe__c
             FROM PFE__c
             WHERE Id IN :pfeIds
           ]
@@ -379,10 +518,13 @@ public with sharing class ResponsiblePortalController {
           }
         }
 
-        Map<Id, List<Id>> activeStudentsByGroupId = new Map<Id, List<Id>>();
+        Map<Id, List<Membre_Groupe__c>> activeMembersByGroupId = new Map<Id, List<Membre_Groupe__c>>();
         if (!groupIds.isEmpty()) {
           for (Membre_Groupe__c member : [
-            SELECT Groupe__c, Etudiant__c
+            SELECT
+              Groupe__c,
+              Etudiant__c,
+              Etudiant__r.Sp_cialit__r.Name
             FROM Membre_Groupe__c
             WHERE
               Groupe__c IN :groupIds
@@ -390,11 +532,13 @@ public with sharing class ResponsiblePortalController {
               AND Etudiant__c != NULL
               AND Etudiant__r.Type_Etudiant__c = :allowedStudentTrack
           ]) {
-            if (!activeStudentsByGroupId.containsKey(member.Groupe__c)) {
-              activeStudentsByGroupId.put(member.Groupe__c, new List<Id>());
+            if (!activeMembersByGroupId.containsKey(member.Groupe__c)) {
+              activeMembersByGroupId.put(
+                member.Groupe__c,
+                new List<Membre_Groupe__c>()
+              );
             }
-            activeStudentsByGroupId.get(member.Groupe__c)
-              .add(member.Etudiant__c);
+            activeMembersByGroupId.get(member.Groupe__c).add(member);
           }
         }
 
@@ -411,15 +555,37 @@ public with sharing class ResponsiblePortalController {
             !latestScoreByStudentId.containsKey(pfe.Etudiant__c)
           ) {
             latestScoreByStudentId.put(pfe.Etudiant__c, pv.Note_Finale__c);
+            String specName = pfe.Etudiant__r.Sp_cialit__r != null
+              ? pfe.Etudiant__r.Sp_cialit__r.Name
+              : null;
+            branchByStudentId.put(
+              pfe.Etudiant__c,
+              normalizeBranchCode(specName)
+            );
           }
 
           if (
             pfe.Groupe__c != null &&
-            activeStudentsByGroupId.containsKey(pfe.Groupe__c)
+            activeMembersByGroupId.containsKey(pfe.Groupe__c)
           ) {
-            for (Id studentId : activeStudentsByGroupId.get(pfe.Groupe__c)) {
-              if (!latestScoreByStudentId.containsKey(studentId)) {
-                latestScoreByStudentId.put(studentId, pv.Note_Finale__c);
+            for (
+              Membre_Groupe__c member : activeMembersByGroupId.get(
+                pfe.Groupe__c
+              )
+            ) {
+              if (!latestScoreByStudentId.containsKey(member.Etudiant__c)) {
+                latestScoreByStudentId.put(
+                  member.Etudiant__c,
+                  pv.Note_Finale__c
+                );
+                String specName = (member.Etudiant__r != null &&
+                  member.Etudiant__r.Sp_cialit__r != null)
+                  ? member.Etudiant__r.Sp_cialit__r.Name
+                  : null;
+                branchByStudentId.put(
+                  member.Etudiant__c,
+                  normalizeBranchCode(specName)
+                );
               }
             }
           }
@@ -428,8 +594,21 @@ public with sharing class ResponsiblePortalController {
 
       List<Integer> counts = new List<Integer>{ 0, 0, 0, 0, 0, 0, 0, 0 };
       Integer validCount = 0;
+      Map<String, Decimal> sumByBranch = new Map<String, Decimal>{
+        BRANCH_CODE_SE => 0,
+        BRANCH_CODE_AI => 0,
+        BRANCH_CODE_NET => 0,
+        BRANCH_CODE_SEC => 0
+      };
+      Map<String, Integer> countByBranch = new Map<String, Integer>{
+        BRANCH_CODE_SE => 0,
+        BRANCH_CODE_AI => 0,
+        BRANCH_CODE_NET => 0,
+        BRANCH_CODE_SEC => 0
+      };
 
-      for (Decimal score : latestScoreByStudentId.values()) {
+      for (Id studentId : latestScoreByStudentId.keySet()) {
+        Decimal score = latestScoreByStudentId.get(studentId);
         if (score == null || score < 0 || score > 20) {
           continue;
         }
@@ -451,6 +630,12 @@ public with sharing class ResponsiblePortalController {
         } else {
           counts[7]++;
         }
+
+        String branchCode = branchByStudentId.get(studentId);
+        if (branchCode != null && sumByBranch.containsKey(branchCode)) {
+          sumByBranch.put(branchCode, sumByBranch.get(branchCode) + score);
+          countByBranch.put(branchCode, countByBranch.get(branchCode) + 1);
+        }
       }
 
       dto.totalGraduatedStudents = validCount;
@@ -464,21 +649,53 @@ public with sharing class ResponsiblePortalController {
         new HistogramBucket('16–18', counts[6]),
         new HistogramBucket('18–20', counts[7])
       };
+
+      List<String> targetBranches = allowedStudentTrack == STUDENT_TRACK_MASTER
+        ? new List<String>{
+            BRANCH_CODE_SE,
+            BRANCH_CODE_AI,
+            BRANCH_CODE_NET,
+            BRANCH_CODE_SEC
+          }
+        : new List<String>{ BRANCH_CODE_SE, BRANCH_CODE_AI, BRANCH_CODE_NET };
+      Map<String, String> branchFullNames = new Map<String, String>{
+        BRANCH_CODE_SE => BRANCH_FULL_SE,
+        BRANCH_CODE_AI => BRANCH_FULL_AI,
+        BRANCH_CODE_NET => BRANCH_FULL_NET,
+        BRANCH_CODE_SEC => BRANCH_FULL_SEC
+      };
+      for (String code : targetBranches) {
+        Integer branchCnt = countByBranch.get(code);
+        Decimal avg = branchCnt > 0
+          ? sumByBranch.get(code)
+              .divide(Decimal.valueOf(branchCnt), 2, RoundingMode.HALF_UP)
+          : 0;
+        dto.graduationScoresByBranch.add(
+          new GraduationScoreByBranch(
+            code,
+            branchFullNames.get(code),
+            avg,
+            branchCnt
+          )
+        );
+      }
     }
 
     private void populateBranchDistribution(
       StudyPathAnalyticsDTO dto,
       String allowedStudentTrack
     ) {
+      Boolean isLmd = allowedStudentTrack == STUDENT_TRACK_MASTER;
       Integer seCount = 0;
       Integer aiCount = 0;
       Integer netCount = 0;
+      Integer secCount = 0;
 
       for (AggregateResult ar : [
-        SELECT Specialite__c branch, COUNT(Id) cnt
+        SELECT Sp_cialit__r.Name branch, COUNT(Id) cnt
         FROM Etudiant__c
-        WHERE Type_Etudiant__c = :allowedStudentTrack AND Specialite__c != NULL
-        GROUP BY Specialite__c
+        WHERE Type_Etudiant__c = :allowedStudentTrack AND Sp_cialit__c != NULL
+        GROUP BY Sp_cialit__r.Name
       ]) {
         String code = normalizeBranchCode((String) ar.get('branch'));
         Integer cnt = (Integer) ar.get('cnt');
@@ -488,10 +705,12 @@ public with sharing class ResponsiblePortalController {
           aiCount += cnt;
         } else if (code == BRANCH_CODE_NET) {
           netCount += cnt;
+        } else if (isLmd && code == BRANCH_CODE_SEC) {
+          secCount += cnt;
         }
       }
 
-      Integer total = seCount + aiCount + netCount;
+      Integer total = seCount + aiCount + netCount + (isLmd ? secCount : 0);
       dto.totalBranchStudents = total;
       dto.branchDistribution = new List<BranchSlice>{
         new BranchSlice(
@@ -513,40 +732,21 @@ public with sharing class ResponsiblePortalController {
           computePercentage(netCount, total)
         )
       };
+      if (isLmd) {
+        dto.branchDistribution.add(
+          new BranchSlice(
+            BRANCH_CODE_SEC,
+            BRANCH_FULL_SEC,
+            secCount,
+            computePercentage(secCount, total)
+          )
+        );
+      }
     }
   }
 
   private static String normalizeBranchCode(String rawBranch) {
-    if (String.isBlank(rawBranch)) {
-      return null;
-    }
-    String normalized = rawBranch.trim().toLowerCase();
-    if (
-      normalized == 'software engineering' ||
-      normalized == 'se' ||
-      normalized == 'gl' ||
-      normalized == 'si' ||
-      normalized == 'informatique'
-    ) {
-      return BRANCH_CODE_SE;
-    }
-    if (
-      normalized == 'artificial intelligence' ||
-      normalized == 'ai' ||
-      normalized == 'ia'
-    ) {
-      return BRANCH_CODE_AI;
-    }
-    if (
-      normalized == 'networks' ||
-      normalized == 'net' ||
-      normalized == 'rsd' ||
-      normalized == 'réseaux' ||
-      normalized == 'reseaux'
-    ) {
-      return BRANCH_CODE_NET;
-    }
-    return null;
+    return SpecializationNormalizer.toAnalyticsCode(rawBranch);
   }
 
   private static Decimal computePercentage(Integer part, Integer total) {
@@ -571,6 +771,21 @@ public with sharing class ResponsiblePortalController {
   }
 
   @TestVisible
+  private static StudyPathAnalyticsDTO computePerformanceForStudents(
+    List<Etudiant__c> students,
+    String allowedStudentTrack
+  ) {
+    StudyPathAnalyticsDTO dto = new StudyPathAnalyticsDTO();
+    new AnalyticsReader()
+      .populatePerformanceOverviewFromStudents(
+        dto,
+        students,
+        allowedStudentTrack
+      );
+    return dto;
+  }
+
+  @TestVisible
   private static void assertAnalyticsReadAccess() {
     if (
       !Schema.sObjectType.Etudiant__c.isAccessible() ||
@@ -587,6 +802,10 @@ public with sharing class ResponsiblePortalController {
     Boolean hasFieldAccess =
       Schema.sObjectType.Etudiant__c.fields.Type_Etudiant__c.isAccessible() &&
       Schema.sObjectType.Etudiant__c.fields.Specialite__c.isAccessible() &&
+      Schema.sObjectType.Etudiant__c.fields.Sp_cialit__c.isAccessible() &&
+      Schema.sObjectType.Etudiant__c.fields.Moyenne_M1__c.isAccessible() &&
+      Schema.sObjectType.Etudiant__c.fields.Moyenne_3eme_Annee__c.isAccessible() &&
+      Schema.sObjectType.Etudiant__c.fields.Moyenne_4eme_Annee__c.isAccessible() &&
       Schema.sObjectType.Proces_Verbal__c.fields.Note_Finale__c.isAccessible() &&
       Schema.sObjectType.Proces_Verbal__c.fields.Decision_Finale__c.isAccessible() &&
       Schema.sObjectType.Proces_Verbal__c.fields.Date_PV__c.isAccessible() &&
@@ -850,7 +1069,7 @@ public with sharing class ResponsiblePortalController {
     }
 
     Boolean decisionChanged = existing.Decision_Responsable__c != decision;
-    if (decisionChanged && Schema.sObjectType.Notification__c.isCreateable()) {
+    if (decisionChanged) {
       Enseignant__c ens = (Enseignant__c) existing.getSObject('Enseignant__r');
       Etudiant__c etu = (Etudiant__c) existing.getSObject(
         'Etudiant_Propose__r'

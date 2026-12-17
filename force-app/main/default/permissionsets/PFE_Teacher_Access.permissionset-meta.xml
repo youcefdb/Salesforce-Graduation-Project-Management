@@ -13,6 +13,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>PropositionSujetController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>ProfilePhotoController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -186,9 +190,7 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>
-Proposition_Sujet_PFE_Enseignant;
-    </flow>
+        <flow>Proposition_Sujet_PFE_Enseignant</flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Teacher Access</label>
@@ -253,7 +255,7 @@ Proposition_Sujet_PFE_Enseignant;
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>false</allowCreate>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>false</allowEdit>
         <allowRead>true</allowRead>

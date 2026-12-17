@@ -1,6 +1,10 @@
 import { createElement } from "@lwc/engine-dom";
 import PortalLayout from "c/portalLayout";
 import getPortalUserContext from "@salesforce/apex/PortalContextController.getPortalUserContext";
+import getUnreadNotificationCount from "@salesforce/apex/PortalNotificationController.getUnreadNotificationCount";
+import { CurrentPageReference } from "lightning/navigation";
+import { refreshApex } from "@salesforce/apex";
+import { REFRESH_DOMAIN, publishRefresh } from "c/portalRefreshBus";
 import LightningConfirm from "lightning/confirm";
 
 jest.mock(
@@ -9,6 +13,21 @@ jest.mock(
     const { createApexTestWireAdapter } = require("@salesforce/sfdx-lwc-jest");
     return { default: createApexTestWireAdapter(jest.fn()) };
   },
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/PortalNotificationController.getUnreadNotificationCount",
+  () => {
+    const { createApexTestWireAdapter } = require("@salesforce/sfdx-lwc-jest");
+    return { default: createApexTestWireAdapter(jest.fn()) };
+  },
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex",
+  () => ({ refreshApex: jest.fn(() => Promise.resolve()) }),
   { virtual: true }
 );
 
@@ -262,5 +281,31 @@ describe("c-portal-layout dual workspace", () => {
     await Promise.resolve();
 
     expect(header.activeWorkspace).toBe("RESPONSIBLE");
+  });
+
+  it("wires unread notification count to header and refreshes on NOTIFICATIONS event and page navigation", async () => {
+    const element = createElement("c-portal-layout", { is: PortalLayout });
+    document.body.appendChild(element);
+
+    getPortalUserContext.emit(STUDENT_CONTEXT);
+    getUnreadNotificationCount.emit(4);
+    await Promise.resolve();
+
+    const header = element.shadowRoot.querySelector("c-portal-header");
+    expect(header.unreadNotificationCount).toBe(4);
+
+    refreshApex.mockClear();
+    publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
+    await Promise.resolve();
+    expect(refreshApex).toHaveBeenCalledTimes(1);
+
+    refreshApex.mockClear();
+    CurrentPageReference.emit({ attributes: { name: "Student_PFE__c" } });
+    await Promise.resolve();
+    expect(refreshApex).toHaveBeenCalledTimes(1);
+
+    getUnreadNotificationCount.emit(0);
+    await Promise.resolve();
+    expect(header.unreadNotificationCount).toBe(0);
   });
 });

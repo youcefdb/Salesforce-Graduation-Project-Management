@@ -86,38 +86,524 @@
                 <h2 class="mp-card-title">My Subject Proposals</h2>
               </div>
               <span class="mp-badge mp-badge-neutral">
-                Submitted: {proposalsCount} / {maxProposals}
+                {proposalQuotaBadge}
               </span>
             </div>
             <div class="mp-card-body">
-              <template lwc:if={isProposalLimitReached}>
-                <p class="sp-meta">
-                  Maximum allowed proposals ({maxProposals}) reached.
+              <template lwc:if={proposalSuccessMessage}>
+                <div class="sp-feedback-success" role="status" aria-live="polite">
+                  <lightning-icon
+                    icon-name="utility:success"
+                    size="x-small"
+                    class="sp-feedback-success-icon"
+                  ></lightning-icon>
+                  <p class="sp-feedback-success-text">{proposalSuccessMessage}</p>
+                </div>
+              </template>
+              <template lwc:if={proposalErrorMessage}>
+                <div class="sp-feedback-error" role="alert">
+                  <lightning-icon
+                    icon-name="utility:warning"
+                    size="x-small"
+                    class="sp-feedback-error-icon"
+                  ></lightning-icon>
+                  <p class="sp-feedback-error-text">{proposalErrorMessage}</p>
+                </div>
+              </template>
+
+              <template lwc:if={isProposalLoading}>
+                <div class="sp-loading-inline">
+                  <lightning-spinner
+                    alternative-text="Loading proposal"
+                    size="small"
+                  ></lightning-spinner>
+                </div>
+              </template>
+              <template lwc:elseif={hasIndividualProposal}>
+                <article class="sp-item sp-proposal-card sp-prop-card">
+                  <header class="sp-prop-header">
+                    <div class="sp-prop-title-wrap">
+                      <div class="sp-prop-title-row">
+                        <h3 class="sp-prop-title">{individualProposal.Name}</h3>
+                        <template lwc:if={isProposalHighlighted}>
+                          <span class="mp-badge mp-badge-accent">
+                            From Notification
+                          </span>
+                        </template>
+                      </div>
+                      <template lwc:if={individualProposal.Date_de_proposition__c}>
+                        <p class="sp-prop-date">
+                          Submitted {individualProposal.Date_de_proposition__c}
+                        </p>
+                      </template>
+                    </div>
+                    <span class={proposalOverallBadgeClass}>
+                      {individualProposal.Statut__c}
+                    </span>
+                  </header>
+
+                  <div class="sp-supervisor-bar">
+                    <div class="sp-supervisor-info">
+                      <span class="sp-supervisor-icon-wrap">
+                        <lightning-icon
+                          icon-name="utility:user"
+                          size="x-small"
+                          class="sp-supervisor-icon"
+                        ></lightning-icon>
+                      </span>
+                      <div>
+                        <span class="sp-supervisor-label">Requested Supervisor</span>
+                        <span class="sp-supervisor-name">{individualSupervisorName}</span>
+                      </div>
+                    </div>
+                    <template lwc:if={individualProposal.Specialite__c}>
+                      <span class="sp-specialty-pill">
+                        {individualProposal.Specialite__c}
+                      </span>
+                    </template>
+                  </div>
+
+                  <section class="sp-approval-section" aria-label="Approval Progress">
+                    <h4 class="sp-section-heading">Approval Progress</h4>
+                    <div class="sp-approval-grid">
+                      <div class="sp-approval-item">
+                        <span class="sp-approval-role">Teacher Decision</span>
+                        <span class={proposalTeacherBadgeClass}>
+                          {individualProposal.Validation_Encadrant__c}
+                        </span>
+                      </div>
+                      <div class="sp-approval-item">
+                        <span class="sp-approval-role">Responsible Decision</span>
+                        <span class={proposalResponsibleBadgeClass}>
+                          {individualProposal.D_cision_responsable__c}
+                        </span>
+                      </div>
+                    </div>
+                  </section>
+
+                  <template lwc:if={hasProposalDetails}>
+                    <section class="sp-prop-details-section" aria-label="Proposal Details">
+                      <h4 class="sp-section-heading">Proposal Details</h4>
+                      <template lwc:if={individualProposal.Description__c}>
+                        <div class="sp-prop-detail-block">
+                          <span class="sp-prop-detail-label">Description</span>
+                          <p class="sp-prop-detail-text">
+                            {individualProposal.Description__c}
+                          </p>
+                        </div>
+                      </template>
+                      <template lwc:if={individualProposal.Objectifs_du_sujet__c}>
+                        <div class="sp-prop-detail-block">
+                          <span class="sp-prop-detail-label">Objectives</span>
+                          <p class="sp-prop-detail-text">
+                            {individualProposal.Objectifs_du_sujet__c}
+                          </p>
+                        </div>
+                      </template>
+                      <template lwc:if={individualProposal.Probl_matique_du_sujet__c}>
+                        <div class="sp-prop-detail-block">
+                          <span class="sp-prop-detail-label">Problem Statement</span>
+                          <p class="sp-prop-detail-text">
+                            {individualProposal.Probl_matique_du_sujet__c}
+                          </p>
+                        </div>
+                      </template>
+                      <template lwc:if={hasProposalTechnologyTags}>
+                        <div class="sp-prop-detail-block">
+                          <span class="sp-prop-detail-label">Technologies</span>
+                          <div class="sp-tech-chips">
+                            <template for:each={proposalTechnologyTags} for:item="tech">
+                              <span key={tech} class="sp-tech-chip">{tech}</span>
+                            </template>
+                          </div>
+                        </div>
+                      </template>
+                      <template lwc:if={individualProposal.Commentaire_responsable__c}>
+                        <div class="sp-prop-comment-box">
+                          <span class="sp-prop-detail-label">Responsible Comment</span>
+                          <p class="sp-prop-detail-text">
+                            {individualProposal.Commentaire_responsable__c}
+                          </p>
+                        </div>
+                      </template>
+                    </section>
+                  </template>
+                </article>
+
+                <template lwc:if={isModificationRequested}>
+                  <div class="sp-action-panel sp-action-warning">
+                    <h3 class="sp-action-title">
+                      Modification Requested — Update &amp; Resubmit
+                    </h3>
+                    <div class="sp-form-grid">
+                      <lightning-input
+                        label="Title"
+                        value={proposalTitle}
+                        required
+                        onchange={handleProposalTitleChange}
+                      ></lightning-input>
+                      <lightning-textarea
+                        label="Description"
+                        value={proposalDescription}
+                        onchange={handleProposalDescriptionChange}
+                      ></lightning-textarea>
+                      <lightning-textarea
+                        label="Objectives"
+                        value={proposalObjectives}
+                        onchange={handleProposalObjectivesChange}
+                      ></lightning-textarea>
+                      <lightning-textarea
+                        label="Problem Statement"
+                        value={proposalProblem}
+                        onchange={handleProposalProblemChange}
+                      ></lightning-textarea>
+                      <lightning-input
+                        label="Technologies"
+                        value={proposalTechnologies}
+                        onchange={handleProposalTechnologiesChange}
+                      ></lightning-input>
+                    </div>
+                    <div class="sp-form-actions">
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-primary"
+                        disabled={isSubmittingProposal}
+                        onclick={handleResubmitProposal}
+                      >
+                        {resubmitButtonLabel}
+                      </button>
+                    </div>
+                  </div>
+                </template>
+
+                <template lwc:if={isSupervisorRefused}>
+                  <div class="sp-action-panel sp-action-danger">
+                    <h3 class="sp-action-title">
+                      Requested Supervisor Refused — Choose Another Supervisor
+                    </h3>
+                    <lightning-combobox
+                      label="New Requested Supervisor"
+                      value={newSupervisorId}
+                      placeholder="Select a supervisor"
+                      options={supervisorOptions}
+                      required
+                      onchange={handleNewSupervisorChange}
+                    ></lightning-combobox>
+                    <div class="sp-form-actions">
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-primary"
+                        disabled={isSubmittingProposal}
+                        onclick={handleChangeSupervisor}
+                      >
+                        {changeSupervisorButtonLabel}
+                      </button>
+                    </div>
+                  </div>
+                </template>
+              </template>
+              <template lwc:elseif={hasIndividualPfeActif}>
+                <p class="sp-muted">
+                  You already have an approved PFE project ({individualPfeActif.Statut__c}).
                 </p>
               </template>
-              <template lwc:if={hasMyProposals}>
-                <div class="sp-list">
-                  <template for:each={myProposals} for:item="prop">
-                    <div key={prop.id} class="sp-item">
-                      <div class="sp-item-top">
-                        <strong>{prop.title}</strong>
-                        <span class="mp-badge mp-badge-neutral"
-                          >{prop.decision}</span
-                        >
+              <template lwc:else>
+                <div class="sp-action-panel sp-proposal-empty-cta">
+                  <div>
+                    <h3 class="sp-action-title">No Active Subject Proposal</h3>
+                    <p class="sp-muted">
+                      You have not submitted an individual PFE subject proposal yet.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-primary"
+                    onclick={handleOpenCreateProposalModal}
+                  >
+                    Create Subject Proposal
+                  </button>
+                </div>
+              </template>
+            </div>
+          </section>
+
+          <template lwc:if={isCreateProposalModalOpen}>
+            <section
+              role="dialog"
+              tabindex="-1"
+              aria-modal="true"
+              aria-labelledby="create-proposal-modal-title"
+              class="slds-modal slds-fade-in-open slds-modal_large"
+            >
+              <div class="slds-modal__container sp-create-modal-container">
+                <header class="slds-modal__header sp-create-modal-header">
+                  <button
+                    type="button"
+                    class="slds-button slds-button_icon slds-modal__close sp-modal-close-btn"
+                    title="Close"
+                    disabled={isSubmittingProposal}
+                    onclick={handleCloseCreateProposalModal}
+                  >
+                    <lightning-icon
+                      icon-name="utility:close"
+                      size="small"
+                      alternative-text="Close"
+                      class="sp-modal-close-icon"
+                    ></lightning-icon>
+                  </button>
+                  <div class="sp-create-modal-header-main">
+                    <div class="mp-page-icon-wrap sp-create-modal-icon-wrap">
+                      <lightning-icon
+                        icon-name="utility:education"
+                        size="small"
+                        class="mp-page-icon"
+                      ></lightning-icon>
+                    </div>
+                    <div>
+                      <h2
+                        id="create-proposal-modal-title"
+                        class="slds-text-heading_medium sp-create-modal-title"
+                      >
+                        Create Subject Proposal
+                      </h2>
+                      <p class="sp-create-modal-subtitle">
+                        Submit your Individual PFE topic and select a requested academic supervisor for review.
+                      </p>
+                    </div>
+                  </div>
+                </header>
+                <div class="slds-modal__content sp-create-modal-body">
+                  <template lwc:if={proposalErrorMessage}>
+                    <div class="sp-feedback-error" role="alert">
+                      <lightning-icon
+                        icon-name="utility:warning"
+                        size="x-small"
+                        class="sp-feedback-error-icon"
+                      ></lightning-icon>
+                      <p class="sp-feedback-error-text">{proposalErrorMessage}</p>
+                    </div>
+                  </template>
+
+                  <div class="sp-form-section">
+                    <div class="sp-form-section-heading-row">
+                      <span class="sp-form-section-badge">01</span>
+                      <h3 class="sp-form-section-heading">Basic Information</h3>
+                    </div>
+                    <div class="sp-basic-grid">
+                      <div class="sp-field-full">
+                        <lightning-input
+                          class="sp-create-required"
+                          label="Title"
+                          value={proposalTitle}
+                          placeholder="Enter a clear, concise title for your PFE subject"
+                          message-when-value-missing="Proposal title is required."
+                          required={hasAttemptedProposalSubmit}
+                          onchange={handleProposalTitleChange}
+                        ></lightning-input>
                       </div>
-                      <template lwc:if={prop.description}>
-                        <p class="sp-desc">{prop.description}</p>
-                      </template>
-                      <template lwc:if={prop.comment}>
-                        <p class="sp-meta">Comment: {prop.comment}</p>
-                      </template>
+                      <div class="sp-field-full">
+                        <lightning-combobox
+                          class="sp-create-required"
+                          label="Requested Supervisor"
+                          value={proposalSupervisorId}
+                          placeholder="Select a supervisor"
+                          options={supervisorOptions}
+                          dropdown-alignment="auto"
+                          message-when-value-missing="Please select a requested supervisor."
+                          required={hasAttemptedProposalSubmit}
+                          onchange={handleProposalSupervisorChange}
+                        ></lightning-combobox>
+                      </div>
+                      <div>
+                        <lightning-input
+                          label="Specialty"
+                          value={proposalSpecialty}
+                          placeholder="e.g., Software Engineering, AI, Networks"
+                          onchange={handleProposalSpecialtyChange}
+                        ></lightning-input>
+                      </div>
+                      <div>
+                        <lightning-input
+                          label="Technologies"
+                          value={proposalTechnologies}
+                          placeholder="e.g., React, Salesforce, Python, Docker"
+                          onchange={handleProposalTechnologiesChange}
+                        ></lightning-input>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sp-form-section sp-form-section-separated">
+                    <div class="sp-form-section-heading-row">
+                      <span class="sp-form-section-badge">02</span>
+                      <h3 class="sp-form-section-heading">Proposal Details</h3>
+                    </div>
+                    <div class="sp-details-grid">
+                      <div class="sp-field-full">
+                        <lightning-textarea
+                          class="sp-modal-textarea"
+                          label="Description"
+                          value={proposalDescription}
+                          placeholder="Summarize the context, scope, and expected deliverables of your project..."
+                          onchange={handleProposalDescriptionChange}
+                        ></lightning-textarea>
+                      </div>
+                      <div>
+                        <lightning-textarea
+                          class="sp-modal-textarea"
+                          label="Objectives"
+                          value={proposalObjectives}
+                          placeholder="List the main academic and technical objectives you aim to achieve..."
+                          onchange={handleProposalObjectivesChange}
+                        ></lightning-textarea>
+                      </div>
+                      <div>
+                        <lightning-textarea
+                          class="sp-modal-textarea"
+                          label="Problem Statement"
+                          value={proposalProblem}
+                          placeholder="Describe the problem or challenge this PFE addresses..."
+                          onchange={handleProposalProblemChange}
+                        ></lightning-textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <footer class="slds-modal__footer sp-modal-footer sp-create-modal-footer">
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-secondary"
+                    disabled={isSubmittingProposal}
+                    onclick={handleCloseCreateProposalModal}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-primary"
+                    disabled={isSubmittingProposal}
+                    onclick={handleCreateProposal}
+                  >
+                    {submitProposalButtonLabel}
+                  </button>
+                </footer>
+              </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open sp-create-modal-backdrop"></div>
+          </template>
+        </template>
+
+        <template lwc:if={showPreferencesSection}>
+          <section class="mp-card">
+            <div class="mp-card-header">
+              <div class="mp-card-header-left">
+                <lightning-icon
+                  icon-name="utility:favorite"
+                  size="x-small"
+                  class="mp-card-header-icon"
+                ></lightning-icon>
+                <h2 class="mp-card-title">My Subject Preferences</h2>
+              </div>
+              <span class="mp-badge mp-badge-neutral">
+                Selected: {stagedPreferencesCount} / {maxPreferences}
+              </span>
+            </div>
+            <div class="mp-card-body">
+              <template lwc:if={hasStagedPreferences}>
+                <div class="sp-list">
+                  <template for:each={orderedPreferences} for:item="pref">
+                    <div key={pref.subjectId} class="sp-item sp-pref-row">
+                      <div class="sp-pref-info">
+                        <div class="sp-pref-title-row">
+                          <span class="mp-badge mp-badge-accent">
+                            {pref.priorityLabel}
+                          </span>
+                          <strong>{pref.title}</strong>
+                        </div>
+                        <template lwc:if={pref.supervisorName}>
+                          <p class="sp-meta">Supervisor: {pref.supervisorName}</p>
+                        </template>
+                      </div>
+                      <div class="sp-pref-controls">
+                        <label class="sp-pref-label">
+                          Priority
+                          <input
+                            type="number"
+                            min="1"
+                            max="10"
+                            step="1"
+                            value={pref.rank}
+                            data-id={pref.subjectId}
+                            class={pref.rankInputClass}
+                            aria-invalid={pref.isRankInvalid}
+                            disabled={isPreferencesLocked}
+                            oninput={handleRankChange}
+                            onchange={handleRankChange}
+                          />
+                        </label>
+                        <template lwc:if={showRemoveButtons}>
+                          <button
+                            type="button"
+                            class="pg-btn pg-btn-secondary"
+                            data-id={pref.subjectId}
+                            onclick={handleRemovePreference}
+                          >
+                            Remove
+                          </button>
+                        </template>
+                      </div>
                     </div>
                   </template>
                 </div>
+                <div class="sp-item-actions sp-pref-footer">
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-secondary"
+                    disabled={isResetDisabled}
+                    onclick={handleResetPreferences}
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    class="pg-btn pg-btn-primary sp-pref-save-btn"
+                    disabled={isSaveDisabled}
+                    onclick={handleSavePreferences}
+                  >
+                    <template lwc:if={showSavedButtonIcon}>
+                      <lightning-icon
+                        icon-name="utility:check"
+                        size="xx-small"
+                        class="sp-pref-save-icon"
+                      ></lightning-icon>
+                    </template>
+                    <span>{saveButtonLabel}</span>
+                  </button>
+                </div>
+                <template lwc:if={preferencesSuccess}>
+                  <div class="sp-pref-success" role="status" aria-live="polite">
+                    <lightning-icon
+                      icon-name="utility:success"
+                      size="x-small"
+                      class="sp-pref-success-icon"
+                    ></lightning-icon>
+                    <p class="sp-pref-success-text">{preferencesSuccess}</p>
+                  </div>
+                </template>
+                <template lwc:if={preferencesError}>
+                  <div class="sp-pref-error" role="alert">
+                    <lightning-icon
+                      icon-name="utility:warning"
+                      size="x-small"
+                      class="sp-pref-error-icon"
+                    ></lightning-icon>
+                    <p class="sp-pref-error-text">{preferencesError}</p>
+                  </div>
+                </template>
               </template>
               <template lwc:else>
                 <p class="sp-muted">
-                  You have not submitted any PFE subject proposals yet.
+                  No subjects staged yet. Browse Available Subjects and click "Add to Preferences" to select 10 subjects and assign priorities from 1 to 10.
                 </p>
               </template>
             </div>
@@ -135,53 +621,184 @@
                 ></lightning-icon>
                 <h2 class="mp-card-title">Available PFE Subjects Catalogue</h2>
               </div>
+              <div class="sp-cat-header-badges">
+                <span class="mp-badge mp-badge-neutral">
+                  Showing {filteredAvailableSubjectsCount} / {availableSubjectsCount}
+                </span>
+                <span class="mp-badge mp-badge-accent">
+                  Staged: {stagedPreferencesCount} / {maxPreferences}
+                </span>
+              </div>
             </div>
             <div class="mp-card-body">
               <template lwc:if={hasAvailableSubjects}>
-                <div class="sp-list">
-                  <template for:each={availableSubjects} for:item="subj">
-                    <div key={subj.id} class="sp-item">
-                      <div class="sp-item-top">
-                        <strong>{subj.title}</strong>
-                        <span class="mp-badge mp-badge-accent"
-                          >{subj.status}</span
-                        >
-                      </div>
-                      <p class="sp-meta">
-                        <template lwc:if={subj.supervisorName}>
-                          <span>Supervisor: {subj.supervisorName}</span>
-                        </template>
-                        <template lwc:if={subj.specialty}>
-                          <span> &middot; {subj.specialty}</span>
-                        </template>
-                      </p>
-                      <template lwc:if={subj.description}>
-                        <p class="sp-desc">{subj.description}</p>
-                      </template>
-                      <template lwc:if={subj.hasDetails}>
-                        <div class="sp-details">
-                          <template lwc:if={subj.objectives}>
-                            <p class="sp-detail-row">
-                              <span class="sp-detail-label">Objectives:</span>
-                              <span>{subj.objectives}</span>
-                            </p>
+                <div class="sp-cat-toolbar" role="search" aria-label="Filter PFE subjects">
+                  <div class="sp-cat-search-wrap">
+                    <lightning-icon
+                      icon-name="utility:search"
+                      size="xx-small"
+                      class="sp-cat-search-icon"
+                    ></lightning-icon>
+                    <input
+                      type="search"
+                      class="sp-cat-input sp-cat-search-input"
+                      placeholder="Search by subject title or supervisor..."
+                      aria-label="Search by subject title or supervisor"
+                      value={subjectSearchTerm}
+                      oninput={handleSubjectSearchChange}
+                    />
+                  </div>
+                  <div class="sp-cat-controls">
+                    <select
+                      class="sp-cat-select"
+                      aria-label="Sort subjects"
+                      value={subjectSortBy}
+                      onchange={handleSubjectSortChange}
+                    >
+                      <option value="titleAsc">Title (A–Z)</option>
+                      <option value="titleDesc">Title (Z–A)</option>
+                      <option value="supervisorAsc">Supervisor (A–Z)</option>
+                    </select>
+                    <template lwc:if={hasActiveSubjectFilters}>
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-secondary sp-cat-clear-btn"
+                        onclick={handleClearSubjectFilters}
+                      >
+                        Clear
+                      </button>
+                    </template>
+                  </div>
+                </div>
+
+                <template lwc:if={hasFilteredAvailableSubjects}>
+                  <div class="sp-cat-grid">
+                    <template for:each={filteredAvailableSubjects} for:item="subj">
+                      <article key={subj.id} class={subj.cardClass}>
+                        <div class="sp-cat-card-head">
+                          <h3 class="sp-cat-title">{subj.title}</h3>
+                          <span class="mp-badge mp-badge-accent"
+                            >{subj.status}</span
+                          >
+                        </div>
+
+                        <div class="sp-cat-meta">
+                          <template lwc:if={subj.supervisorName}>
+                            <span class="sp-cat-meta-chip">
+                              <lightning-icon
+                                icon-name="utility:user"
+                                size="xx-small"
+                                class="sp-cat-meta-icon"
+                              ></lightning-icon>
+                              <span>{subj.supervisorName}</span>
+                            </span>
                           </template>
-                          <template lwc:if={subj.technologies}>
-                            <p class="sp-detail-row">
-                              <span class="sp-detail-label">Technologies:</span>
-                              <span>{subj.technologies}</span>
-                            </p>
+                          <template lwc:if={subj.specialty}>
+                            <span class="sp-cat-meta-chip">
+                              <lightning-icon
+                                icon-name="utility:topic"
+                                size="xx-small"
+                                class="sp-cat-meta-icon"
+                              ></lightning-icon>
+                              <span>{subj.specialty}</span>
+                            </span>
                           </template>
                         </div>
-                      </template>
-                    </div>
-                  </template>
-                </div>
+
+                        <template lwc:if={subj.description}>
+                          <p class="sp-cat-desc">{subj.description}</p>
+                        </template>
+
+                        <template lwc:if={subj.hasDetails}>
+                          <div class="sp-cat-details">
+                            <template lwc:if={subj.objectives}>
+                              <div class="sp-cat-detail-row">
+                                <span class="sp-cat-detail-label">Objectives</span>
+                                <p class="sp-cat-detail-val">{subj.objectives}</p>
+                              </div>
+                            </template>
+                            <template lwc:if={subj.technologies}>
+                              <div class="sp-cat-detail-row">
+                                <span class="sp-cat-detail-label">Technologies</span>
+                                <p class="sp-cat-detail-val">{subj.technologies}</p>
+                              </div>
+                            </template>
+                          </div>
+                        </template>
+
+                        <template lwc:if={subj.showLimitWarning}>
+                          <div class="sp-cat-card-warning" role="alert">
+                            <lightning-icon
+                              icon-name="utility:warning"
+                              size="x-small"
+                              class="sp-cat-card-warning-icon"
+                            ></lightning-icon>
+                            <p class="sp-cat-card-warning-text">
+                              Maximum of 10 subjects reached. Remove one of your selected subjects to add this one.
+                            </p>
+                          </div>
+                        </template>
+
+                        <div class="sp-cat-footer">
+                          <template lwc:if={subj.isAddedToPreferences}>
+                            <span class="sp-cat-added-hint">
+                              <lightning-icon
+                                icon-name="utility:check"
+                                size="xx-small"
+                                class="sp-cat-added-icon"
+                              ></lightning-icon>
+                              <span>In your preferences</span>
+                            </span>
+                          </template>
+                          <button
+                            type="button"
+                            class={subj.preferenceButtonClass}
+                            data-id={subj.id}
+                            data-title={subj.title}
+                            data-supervisor={subj.supervisorName}
+                            disabled={isSavingPreferences}
+                            onclick={handleAddToPreferences}
+                          >
+                            {subj.preferenceButtonLabel}
+                          </button>
+                        </div>
+                      </article>
+                    </template>
+                  </div>
+                </template>
+                <template lwc:else>
+                  <div class="sp-cat-empty" role="status">
+                    <lightning-icon
+                      icon-name="utility:search"
+                      size="medium"
+                      class="sp-cat-empty-icon"
+                    ></lightning-icon>
+                    <h3 class="sp-cat-empty-title">No Matching Subjects</h3>
+                    <p class="sp-cat-empty-text">
+                      Try adjusting your search term or availability filter.
+                    </p>
+                    <button
+                      type="button"
+                      class="pg-btn pg-btn-secondary"
+                      onclick={handleClearSubjectFilters}
+                    >
+                      Reset Filters
+                    </button>
+                  </div>
+                </template>
               </template>
               <template lwc:else>
-                <p class="sp-muted">
-                  No available PFE subjects in the catalogue yet.
-                </p>
+                <div class="sp-cat-empty" role="status">
+                  <lightning-icon
+                    icon-name="utility:list"
+                    size="medium"
+                    class="sp-cat-empty-icon"
+                  ></lightning-icon>
+                  <h3 class="sp-cat-empty-title">No Available Subjects Yet</h3>
+                  <p class="sp-cat-empty-text">
+                    Available PFE subjects will appear here once published in the catalogue.
+                  </p>
+                </div>
               </template>
             </div>
           </section>

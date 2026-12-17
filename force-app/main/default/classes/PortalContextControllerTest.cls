@@ -207,6 +207,9 @@ private class PortalContextControllerTest {
     System.assertEquals('LMD', ctx.responsibleType);
     System.assertEquals('Responsible_Dashboard__c', ctx.homePageName);
     System.assert(ctx.allowedPages.contains('My_Supervised_Projects__c'));
+    System.assert(
+      ctx.allowedPages.contains('Teacher_Supervision_Requests__c')
+    );
     System.assert(ctx.allowedPages.contains('My_PFE_Subjects__c'));
     System.assert(ctx.allowedPages.contains('Responsible_Dashboard__c'));
     System.assert(ctx.allowedPages.contains('Responsible_Proposals__c'));

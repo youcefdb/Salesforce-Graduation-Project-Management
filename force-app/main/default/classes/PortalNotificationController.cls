@@ -1,6 +1,8 @@
 public with sharing class PortalNotificationController {
     private static final Integer NOTIFICATION_LIMIT = 100;
     private static final String CONNECT_NOTIFICATIONS_PATH = '/services/data/v68.0/connect/notifications';
+    @TestVisible
+    private static Boolean allowConnectCalloutInTests = false;
 
     public class NotificationDTO {
         @AuraEnabled public String id;
@@ -57,6 +59,14 @@ public with sharing class PortalNotificationController {
         public void saveUpdates(List<Notification__c> records) {
             update records;
         }
+
+        public Integer countUnreadByUser(Id userId) {
+            return Database.countQueryWithBinds(
+                'SELECT COUNT() FROM Notification__c WHERE Destinataire__c = :userId AND Lu__c = false',
+                new Map<String, Object>{ 'userId' => userId },
+                AccessLevel.SYSTEM_MODE
+            );
+        }
     }
 
     @AuraEnabled(cacheable=true)
@@ -98,6 +108,14 @@ public with sharing class PortalNotificationController {
         return result;
     }
 
+    @AuraEnabled(cacheable=true)
+    public static Integer getUnreadNotificationCount() {
+        if (!Schema.sObjectType.Notification__c.isAccessible()) {
+            return 0;
+        }
+        return new NotificationReader().countUnreadByUser(UserInfo.getUserId());
+    }
+
     @AuraEnabled
     public static void markAsRead(String notificationId) {
         if (String.isBlank(notificationId)) {
@@ -137,9 +155,18 @@ public with sharing class PortalNotificationController {
         }
     }
 
+    private static String resolveConnectAuthToken() {
+        if (Test.isRunningTest()) {
+            return allowConnectCalloutInTests ? 'test-session-token' : null;
+        }
+        String sessionId = UserInfo.getSessionId();
+        return String.isBlank(sessionId) ? null : sessionId;
+    }
+
     private static List<NotificationDTO> fetchConnectNotifications() {
         List<NotificationDTO> items = new List<NotificationDTO>();
-        if (Test.isRunningTest() || String.isBlank(UserInfo.getSessionId())) {
+        String authToken = resolveConnectAuthToken();
+        if (String.isBlank(authToken)) {
             return items;
         }
         try {
@@ -150,7 +177,7 @@ public with sharing class PortalNotificationController {
                 '?size=' + NOTIFICATION_LIMIT
             );
             req.setMethod('GET');
-            req.setHeader('Authorization', 'Bearer ' + UserInfo.getSessionId());
+            req.setHeader('Authorization', 'Bearer ' + authToken);
             HttpResponse res = new Http().send(req);
 
 System.debug(LoggingLevel.ERROR,
@@ -224,14 +251,15 @@ if (res.getStatusCode() != 200 ||
     }
 
     private static void patchConnectNotifications(String notificationIds, Boolean isRead, String beforeIso) {
-        if (Test.isRunningTest() || String.isBlank(UserInfo.getSessionId())) {
+        String authToken = resolveConnectAuthToken();
+        if (String.isBlank(authToken)) {
             return;
         }
         try {
             HttpRequest req = new HttpRequest();
             req.setEndpoint(URL.getOrgDomainUrl().toExternalForm() + CONNECT_NOTIFICATIONS_PATH);
             req.setMethod('PATCH');
-            req.setHeader('Authorization', 'Bearer ' + UserInfo.getSessionId());
+            req.setHeader('Authorization', 'Bearer ' + authToken);
             req.setHeader('Content-Type', 'application/json');
             Map<String, Object> body = new Map<String, Object>{ 'read' => isRead };
             if (String.isNotBlank(notificationIds)) {

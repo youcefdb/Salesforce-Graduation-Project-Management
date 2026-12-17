@@ -11,6 +11,7 @@ import NAME_FIELD from "@salesforce/schema/User.Name";
 import SMALL_PHOTO_FIELD from "@salesforce/schema/User.SmallPhotoUrl";
 import IS_PHOTO_ACTIVE_FIELD from "@salesforce/schema/User.IsProfilePhotoActive";
 import getPortalUserContext from "@salesforce/apex/PortalContextController.getPortalUserContext";
+import getUnreadNotificationCount from "@salesforce/apex/PortalNotificationController.getUnreadNotificationCount";
 import {
   WORKSPACE_TEACHER,
   WORKSPACE_RESPONSIBLE,
@@ -37,10 +38,13 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
   userRecord;
   wiredUserResult;
   wiredContextResult;
+  wiredUnreadCountResult;
   portalContext;
   contextError = false;
   activeWorkspace = "";
+  unreadNotificationCount = 0;
   unsubscribeRefresh;
+  unsubscribeNotificationsRefresh;
 
   connectedCallback() {
     this.unsubscribeRefresh = subscribeRefresh(
@@ -61,11 +65,22 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         }
       }
     );
+    this.unsubscribeNotificationsRefresh = subscribeRefresh(
+      [REFRESH_DOMAIN.NOTIFICATIONS],
+      () => {
+        if (this.wiredUnreadCountResult) {
+          refreshApex(this.wiredUnreadCountResult);
+        }
+      }
+    );
   }
 
   disconnectedCallback() {
     if (this.unsubscribeRefresh) {
       this.unsubscribeRefresh();
+    }
+    if (this.unsubscribeNotificationsRefresh) {
+      this.unsubscribeNotificationsRefresh();
     }
   }
 
@@ -73,6 +88,9 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
   wiredPageReference(pageRef) {
     this.currentPageRef = pageRef;
     this.redirectNonTeacherFromRootIfNeeded();
+    if (this.wiredUnreadCountResult) {
+      refreshApex(this.wiredUnreadCountResult);
+    }
   }
 
   @wire(getRecord, { recordId: "$userId", fields: USER_FIELDS })
@@ -98,6 +116,17 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
       this.activeWorkspace = "";
       this.contextError = true;
       this.isContextLoading = false;
+    }
+  }
+
+  @wire(getUnreadNotificationCount)
+  wiredUnreadCount(result) {
+    this.wiredUnreadCountResult = result;
+    const { data, error } = result;
+    if (typeof data === "number") {
+      this.unreadNotificationCount = Math.max(0, data);
+    } else if (error) {
+      this.unreadNotificationCount = 0;
     }
   }
 

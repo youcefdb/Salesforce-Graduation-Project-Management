@@ -25,6 +25,13 @@
                 </button>
             </div>
 
+            <template lwc:if={successMessage}>
+                <div class="rp-banner-success" role="status" aria-live="polite">
+                    <lightning-icon icon-name="utility:success" size="x-small" class="rp-banner-success-icon"></lightning-icon>
+                    <p class="rp-banner-success-text">{successMessage}</p>
+                </div>
+            </template>
+
             <template lwc:if={isLoading}>
                 <div class="mp-card mp-state-card">
                     <div class="mp-loading-box">
@@ -109,40 +116,91 @@
                 </template>
 
                 <template lwc:else>
+                    <div class="mp-card rp-search-bar">
+                        <lightning-input
+                            type="search"
+                            label="Search Proposals"
+                            variant="label-hidden"
+                            placeholder="Search proposals by title..."
+                            value={searchTerm}
+                            onchange={handleSearchChange}
+                        ></lightning-input>
+                    </div>
                     <template lwc:if={hasDisplayedProposals}>
                         <div class="rp-list">
                             <template for:each={displayedProposals} for:item="prop">
-                                <article key={prop.id} class="mp-card rp-item">
+                                <article key={prop.id} class="mp-card rp-item rp-proposal-card">
                                     <div class="rp-item-top">
-                                        <div>
-                                            <h2 class="rp-item-title">{prop.title}</h2>
-                                            <p class="rp-item-meta">
-                                                <span>{prop.proposerType}: {prop.proposerName}</span>
-                                                <template lwc:if={prop.specialtyName}>
-                                                    <span> &middot; {prop.specialtyName}</span>
+                                        <div class="rp-card-heading">
+                                            <div class="rp-title-row">
+                                                <h2 class="rp-item-title">{prop.title}</h2>
+                                                <span class={prop.statusBadgeClass}>{prop.status}</span>
+                                            </div>
+                                            <div class="rp-student-bar">
+                                                <span class="rp-student-chip">
+                                                    <strong>Student:</strong> {prop.studentName}
+                                                </span>
+                                                <template lwc:if={prop.studyPath}>
+                                                    <span class="rp-student-chip">
+                                                        <strong>Study Path:</strong> {prop.studyPath}
+                                                    </span>
+                                                </template>
+                                                <template lwc:if={prop.supervisorName}>
+                                                    <span class="rp-student-chip">
+                                                        <strong>Supervisor:</strong> {prop.supervisorName}
+                                                    </span>
                                                 </template>
                                                 <template lwc:if={prop.submissionDate}>
-                                                    <span> &middot; Submitted {prop.submissionDate}</span>
+                                                    <span class="rp-student-chip">
+                                                        <strong>Submitted:</strong> {prop.submissionDate}
+                                                    </span>
                                                 </template>
-                                            </p>
+                                            </div>
                                         </div>
-                                        <div class="rp-actions">
-                                            <span class="mp-badge mp-badge-neutral">{prop.decision}</span>
+                                        <div class="rp-card-action-wrap">
                                             <button
                                                 type="button"
-                                                class="rp-btn-secondary"
+                                                class="rp-inspect-btn"
                                                 data-id={prop.id}
                                                 onclick={handleOpenProposal}
                                             >
-                                                Inspect &amp; Decide
+                                                <lightning-icon
+                                                    icon-name="utility:preview"
+                                                    size="x-small"
+                                                    class="rp-inspect-icon"
+                                                ></lightning-icon>
+                                                <span>Inspect &amp; Decide</span>
                                             </button>
                                         </div>
                                     </div>
+
                                     <template lwc:if={prop.description}>
-                                        <p class="rp-desc">{prop.description}</p>
+                                        <p class="rp-desc rp-desc-clamped">{prop.description}</p>
                                     </template>
+
+                                    <div class="rp-card-footer-row">
+                                        <div class="rp-status-group">
+                                            <span class={prop.teacherBadgeClass}>
+                                                Teacher: {prop.teacherDecision}
+                                            </span>
+                                            <span class={prop.responsibleBadgeClass}>
+                                                Responsible: {prop.responsibleDecision}
+                                            </span>
+                                        </div>
+                                        <div class="rp-card-tags">
+                                            <template lwc:if={prop.specialtyName}>
+                                                <span class="rp-meta-tag">{prop.specialtyName}</span>
+                                            </template>
+                                            <template lwc:if={prop.technologies}>
+                                                <span class="rp-meta-tag">{prop.technologies}</span>
+                                            </template>
+                                        </div>
+                                    </div>
+
                                     <template lwc:if={prop.comment}>
-                                        <p class="rp-comment">Comment: {prop.comment}</p>
+                                        <p class="rp-comment">
+                                            <strong>Decision Comment:</strong> {prop.comment}
+                                        </p>
                                     </template>
                                 </article>
                             </template>
@@ -157,41 +215,159 @@
             </template>
 
             <template lwc:if={isModalOpen}>
-                <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
-                    <div class="slds-modal__container">
-                        <header class="slds-modal__header">
-                            <h2 class="slds-text-heading_medium">{selectedProposal.title}</h2>
+                <section
+                    role="dialog"
+                    tabindex="-1"
+                    aria-modal="true"
+                    aria-labelledby="rp-review-modal-title"
+                    class="slds-modal slds-fade-in-open slds-modal_medium"
+                >
+                    <div class="slds-modal__container rp-modal-container">
+                        <header class="slds-modal__header rp-modal-header">
+                            <button
+                                type="button"
+                                class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                                title="Close"
+                                disabled={isSubmitting}
+                                onclick={handleCloseModal}
+                            >
+                                <lightning-icon
+                                    icon-name="utility:close"
+                                    size="small"
+                                    alternative-text="Close"
+                                ></lightning-icon>
+                            </button>
+                            <div class="rp-modal-header-main">
+                                <div>
+                                    <p class="rp-modal-eyebrow">Proposal Review &amp; Decision</p>
+                                    <h2 id="rp-review-modal-title" class="slds-text-heading_medium rp-modal-title">
+                                        {selectedProposal.title}
+                                    </h2>
+                                </div>
+                                <span class={selectedProposal.statusBadgeClass}>
+                                    {selectedProposal.status}
+                                </span>
+                            </div>
                         </header>
-                        <div class="slds-modal__content slds-p-around_medium rp-modal-body">
-                            <p><strong>Proposer:</strong> {selectedProposal.proposerType} — {selectedProposal.proposerName}</p>
-                            <template lwc:if={selectedProposal.specialtyName}>
-                                <p><strong>Specialty:</strong> {selectedProposal.specialtyName}</p>
-                            </template>
-                            <template lwc:if={selectedProposal.technologies}>
-                                <p><strong>Technologies:</strong> {selectedProposal.technologies}</p>
-                            </template>
-                            <template lwc:if={selectedProposal.description}>
-                                <p><strong>Description:</strong> {selectedProposal.description}</p>
-                            </template>
+
+                        <div class="slds-modal__content slds-p-around_large rp-modal-body">
+                            <section class="rp-modal-section">
+                                <h3 class="rp-modal-section-title">Student Information</h3>
+                                <div class="rp-modal-info-grid">
+                                    <div class="rp-info-cell">
+                                        <span class="rp-info-label">Student Name</span>
+                                        <span class="rp-info-value">{selectedProposal.studentName}</span>
+                                    </div>
+                                    <template lwc:if={selectedProposal.studyPath}>
+                                        <div class="rp-info-cell">
+                                            <span class="rp-info-label">Study Path</span>
+                                            <span class="rp-info-value">{selectedProposal.studyPath}</span>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={selectedProposal.supervisorName}>
+                                        <div class="rp-info-cell">
+                                            <span class="rp-info-label">Requested Supervisor</span>
+                                            <span class="rp-info-value">{selectedProposal.supervisorName}</span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </section>
+
+                            <section class="rp-modal-section">
+                                <h3 class="rp-modal-section-title">Proposal Details</h3>
+                                <div class="rp-modal-info-grid">
+                                    <div class="rp-info-cell rp-info-cell-wide">
+                                        <span class="rp-info-label">Proposal Title</span>
+                                        <span class="rp-info-value">{selectedProposal.title}</span>
+                                    </div>
+                                    <template lwc:if={selectedProposal.specialtyName}>
+                                        <div class="rp-info-cell">
+                                            <span class="rp-info-label">Specialty</span>
+                                            <span class="rp-info-value">{selectedProposal.specialtyName}</span>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={selectedProposal.technologies}>
+                                        <div class="rp-info-cell">
+                                            <span class="rp-info-label">Technologies</span>
+                                            <span class="rp-info-value">{selectedProposal.technologies}</span>
+                                        </div>
+                                    </template>
+                                </div>
+                                <template lwc:if={selectedProposal.description}>
+                                    <div class="rp-modal-text-block">
+                                        <span class="rp-info-label">Description</span>
+                                        <p class="rp-modal-paragraph">{selectedProposal.description}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedProposal.objectives}>
+                                    <div class="rp-modal-text-block">
+                                        <span class="rp-info-label">Objectives</span>
+                                        <p class="rp-modal-paragraph">{selectedProposal.objectives}</p>
+                                    </div>
+                                </template>
+                                <template lwc:if={selectedProposal.problemStatement}>
+                                    <div class="rp-modal-text-block">
+                                        <span class="rp-info-label">Problem Statement</span>
+                                        <p class="rp-modal-paragraph">{selectedProposal.problemStatement}</p>
+                                    </div>
+                                </template>
+                            </section>
+
+                            <section class="rp-modal-section">
+                                <h3 class="rp-modal-section-title">Approval Status</h3>
+                                <div class="rp-status-group">
+                                    <span class={selectedProposal.teacherBadgeClass}>
+                                        Teacher: {selectedProposal.teacherDecision}
+                                    </span>
+                                    <span class={selectedProposal.responsibleBadgeClass}>
+                                        Responsible: {selectedProposal.responsibleDecision}
+                                    </span>
+                                </div>
+                                <template lwc:if={selectedProposal.comment}>
+                                    <div class="rp-modal-text-block">
+                                        <span class="rp-info-label">Recorded Comment</span>
+                                        <p class="rp-modal-paragraph">{selectedProposal.comment}</p>
+                                    </div>
+                                </template>
+                            </section>
 
                             <template lwc:if={canDecideSelected}>
-                                <div class="rp-decision-form">
-                                    <lightning-combobox
-                                        label="Responsible Decision"
-                                        value={decisionValue}
-                                        options={decisionOptions}
-                                        onchange={handleDecisionChange}
-                                    ></lightning-combobox>
-                                    <lightning-textarea
-                                        label="Decision Comment (required for Rejection or Modification)"
-                                        value={decisionComment}
-                                        onchange={handleCommentChange}
-                                    ></lightning-textarea>
-                                </div>
+                                <section class="rp-modal-section rp-modal-decision-section">
+                                    <h3 class="rp-modal-section-title">Responsible Decision</h3>
+                                    <template lwc:if={modalErrorMessage}>
+                                        <div class="rp-modal-error-box" role="alert">
+                                            <lightning-icon
+                                                icon-name="utility:warning"
+                                                size="x-small"
+                                                class="rp-modal-error-icon"
+                                            ></lightning-icon>
+                                            <p class="rp-modal-error">{modalErrorMessage}</p>
+                                        </div>
+                                    </template>
+                                    <div class="rp-decision-form">
+                                        <lightning-combobox
+                                            label="Decision"
+                                            value={decisionValue}
+                                            options={decisionOptions}
+                                            onchange={handleDecisionChange}
+                                        ></lightning-combobox>
+                                        <lightning-textarea
+                                            label="Decision Comment (required for Rejection or Modification)"
+                                            value={decisionComment}
+                                            onchange={handleCommentChange}
+                                        ></lightning-textarea>
+                                    </div>
+                                </section>
                             </template>
                         </div>
-                        <footer class="slds-modal__footer">
-                            <button type="button" class="rp-btn-secondary" onclick={handleCloseModal}>
+
+                        <footer class="slds-modal__footer rp-modal-footer">
+                            <button
+                                type="button"
+                                class="rp-btn-secondary"
+                                disabled={isSubmitting}
+                                onclick={handleCloseModal}
+                            >
                                 Close
                             </button>
                             <template lwc:if={canDecideSelected}>
@@ -201,7 +377,7 @@
                                     disabled={isSubmitting}
                                     onclick={handleSubmitDecision}
                                 >
-                                    Submit Decision
+                                    {submitDecisionLabel}
                                 </button>
                             </template>
                         </footer>

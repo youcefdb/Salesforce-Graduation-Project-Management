@@ -1,0 +1,5 @@
+{
+  "apiName": "Teacher_Supervision_Requests__c",
+  "type": "sfdc_cms__route",
+  "path": "routes"
+}

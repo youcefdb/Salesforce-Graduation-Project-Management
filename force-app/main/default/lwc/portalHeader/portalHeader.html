@@ -41,7 +41,7 @@
                     type="button"
                     class="ph-icon-btn"
                     title="Notifications"
-                    aria-label="Notifications"
+                    aria-label={notificationsAriaLabel}
                     onclick={handleNotificationsClick}
                 >
                     <lightning-icon
@@ -49,6 +49,9 @@
                         size="small"
                         class="ph-icon-slate"
                     ></lightning-icon>
+                    <template lwc:if={hasUnreadNotifications}>
+                        <span class="ph-notif-badge" aria-hidden="true">{unreadBadgeLabel}</span>
+                    </template>
                 </button>
 
                 <div class="ph-divider" aria-hidden="true"></div>

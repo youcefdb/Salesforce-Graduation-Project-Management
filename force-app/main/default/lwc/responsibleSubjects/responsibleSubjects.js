@@ -119,9 +119,15 @@ export default class ResponsibleSubjects extends LightningElement {
         const items = this.pageData?.subjects || [];
         return items.map((subj) => {
             const decodedObjectives = decodeRichText(subj.objectives);
+            const technologyTags = String(subj.technologies || '')
+                .split(/[,;/]+/)
+                .map((tag) => tag.trim())
+                .filter(Boolean);
             return {
                 ...subj,
                 decodedObjectives,
+                technologyTags,
+                hasTechnologyTags: technologyTags.length > 0,
                 formattedDate: this.formatDate(subj.proposalDate),
                 badgeClass: this.getBadgeClass(subj.status),
                 hasDetails: Boolean(decodedObjectives || subj.technologies)
