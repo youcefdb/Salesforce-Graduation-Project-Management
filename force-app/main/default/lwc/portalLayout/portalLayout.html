@@ -20,8 +20,14 @@
         can-switch-workspace={canSwitchWorkspace}
         active-workspace={activeWorkspace}
         unread-notification-count={unreadNotificationCount}
+        recent-notifications={recentNotifications}
+        is-notifications-loading={isNotificationsLoading}
+        has-notifications-error={hasNotificationsError}
         ontogglemenu={handleToggleMenu}
         onnavigate={handleNavigate}
+        onmarknotificationread={handleMarkNotificationRead}
+        onmarkallnotificationsread={handleMarkAllNotificationsRead}
+        onopennotification={handleOpenNotification}
         onswitchworkspace={handleSwitchWorkspace}
         onlogout={handleLogout}
       ></c-portal-header>

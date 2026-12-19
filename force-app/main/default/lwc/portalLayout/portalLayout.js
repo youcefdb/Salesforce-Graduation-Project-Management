@@ -12,6 +12,9 @@ import SMALL_PHOTO_FIELD from "@salesforce/schema/User.SmallPhotoUrl";
 import IS_PHOTO_ACTIVE_FIELD from "@salesforce/schema/User.IsProfilePhotoActive";
 import getPortalUserContext from "@salesforce/apex/PortalContextController.getPortalUserContext";
 import getUnreadNotificationCount from "@salesforce/apex/PortalNotificationController.getUnreadNotificationCount";
+import getRecentNotifications from "@salesforce/apex/PortalNotificationController.getRecentNotifications";
+import markAsRead from "@salesforce/apex/PortalNotificationController.markAsRead";
+import markAllAsRead from "@salesforce/apex/PortalNotificationController.markAllAsRead";
 import {
   WORKSPACE_TEACHER,
   WORKSPACE_RESPONSIBLE,
@@ -20,7 +23,11 @@ import {
   resolveActiveNavId,
   resolveCurrentPageName
 } from "c/portalNavigationConfig";
-import { REFRESH_DOMAIN, subscribeRefresh } from "c/portalRefreshBus";
+import {
+  REFRESH_DOMAIN,
+  subscribeRefresh,
+  publishRefresh
+} from "c/portalRefreshBus";
 
 const USER_FIELDS = [NAME_FIELD, SMALL_PHOTO_FIELD, IS_PHOTO_ACTIVE_FIELD];
 
@@ -39,10 +46,14 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
   wiredUserResult;
   wiredContextResult;
   wiredUnreadCountResult;
+  wiredRecentNotificationsResult;
   portalContext;
   contextError = false;
   activeWorkspace = "";
   unreadNotificationCount = 0;
+  recentNotifications = [];
+  isNotificationsLoading = true;
+  hasNotificationsError = false;
   unsubscribeRefresh;
   unsubscribeNotificationsRefresh;
 
@@ -68,9 +79,7 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
     this.unsubscribeNotificationsRefresh = subscribeRefresh(
       [REFRESH_DOMAIN.NOTIFICATIONS],
       () => {
-        if (this.wiredUnreadCountResult) {
-          refreshApex(this.wiredUnreadCountResult);
-        }
+        this.refreshNotificationsState();
       }
     );
   }
@@ -88,8 +97,8 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
   wiredPageReference(pageRef) {
     this.currentPageRef = pageRef;
     this.redirectNonTeacherFromRootIfNeeded();
-    if (this.wiredUnreadCountResult) {
-      refreshApex(this.wiredUnreadCountResult);
+    if (this.wiredUnreadCountResult || this.wiredRecentNotificationsResult) {
+      this.refreshNotificationsState();
     }
   }
 
@@ -128,6 +137,32 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
     } else if (error) {
       this.unreadNotificationCount = 0;
     }
+  }
+
+  @wire(getRecentNotifications, { limitSize: 8 })
+  wiredRecentNotifications(result) {
+    this.wiredRecentNotificationsResult = result;
+    const { data, error } = result;
+    if (Array.isArray(data)) {
+      this.recentNotifications = data;
+      this.hasNotificationsError = false;
+      this.isNotificationsLoading = false;
+    } else if (error) {
+      this.recentNotifications = [];
+      this.hasNotificationsError = true;
+      this.isNotificationsLoading = false;
+    }
+  }
+
+  refreshNotificationsState() {
+    const tasks = [];
+    if (this.wiredUnreadCountResult) {
+      tasks.push(refreshApex(this.wiredUnreadCountResult));
+    }
+    if (this.wiredRecentNotificationsResult) {
+      tasks.push(refreshApex(this.wiredRecentNotificationsResult));
+    }
+    return Promise.all(tasks);
   }
 
   get canSwitchWorkspace() {
@@ -488,6 +523,64 @@ export default class PortalLayout extends NavigationMixin(LightningElement) {
         window.location.assign(`${prefix}/secur/logout.jsp`);
       }
     }
+  }
+
+  async handleMarkNotificationRead(event) {
+    const notificationId = event.detail?.id;
+    if (!notificationId) {
+      return;
+    }
+    try {
+      await markAsRead({ notificationId });
+      await this.refreshNotificationsState();
+      publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
+    } catch {
+      this.showToast(
+        "Update Failed",
+        "Unable to mark notification as read.",
+        "error"
+      );
+    }
+  }
+
+  async handleMarkAllNotificationsRead() {
+    try {
+      await markAllAsRead();
+      await this.refreshNotificationsState();
+      publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
+    } catch {
+      this.showToast(
+        "Update Failed",
+        "Unable to mark notifications as read.",
+        "error"
+      );
+    }
+  }
+
+  async handleOpenNotification(event) {
+    const { id, url, isRead } = event.detail || {};
+    this.isMobileMenuOpen = false;
+    if (id && !isRead) {
+      try {
+        await markAsRead({ notificationId: id });
+        await this.refreshNotificationsState();
+        publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
+      } catch {
+        // Navigation should still proceed even if markAsRead fails.
+      }
+    }
+    if (url && String(url).startsWith("/plateformePfe/")) {
+      try {
+        this[NavigationMixin.Navigate]({
+          type: "standard__webPage",
+          attributes: { url }
+        });
+      } catch {
+        this.navigateToPage("Notifications__c");
+      }
+      return;
+    }
+    this.navigateToPage("Notifications__c");
   }
 
   showToast(title, message, variant) {

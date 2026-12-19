@@ -1,172 +1,298 @@
 <template>
-    <header class="ph-header" role="banner">
-        <div class="ph-left">
-            <template lwc:if={showPortalActions}>
-                <button
-                    type="button"
-                    class="ph-menu-toggle"
-                    aria-label="Toggle navigation menu"
-                    aria-expanded={isMobileMenuOpen}
-                    onclick={handleToggleMenu}
-                >
-                    <lightning-icon
-                        icon-name="utility:rows"
-                        size="small"
-                        class="ph-icon-slate"
-                    ></lightning-icon>
-                </button>
-            </template>
+  <header class="ph-header" role="banner" onkeydown={handleHeaderKeyDown}>
+    <div class="ph-left">
+      <template lwc:if={showPortalActions}>
+        <button
+          type="button"
+          class="ph-menu-toggle"
+          aria-label="Toggle navigation menu"
+          aria-expanded={isMobileMenuOpen}
+          onclick={handleToggleMenu}
+        >
+          <lightning-icon
+            icon-name="utility:rows"
+            size="small"
+            class="ph-icon-slate"
+          ></lightning-icon>
+        </button>
+      </template>
 
-            <button
-                type="button"
-                class="ph-brand"
-                onclick={handleLogoClick}
-                aria-label="Go to Dashboard"
+      <button
+        type="button"
+        class="ph-brand"
+        onclick={handleLogoClick}
+        aria-label="Go to Dashboard"
+      >
+        <img src={logoUrl} alt="PFE Platform Logo" class="ph-logo" />
+        <div class="ph-brand-text">
+          <span class="ph-platform-name">{platformName}</span>
+          <span class="ph-portal-tag">Academic Portal</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="ph-right">
+      <template lwc:if={showPortalActions}>
+        <div class="ph-notif-wrap">
+          <button
+            type="button"
+            class="ph-icon-btn"
+            title="Notifications"
+            aria-label={notificationsAriaLabel}
+            aria-haspopup="true"
+            aria-expanded={isNotificationsOpen}
+            onclick={handleNotificationsClick}
+          >
+            <lightning-icon
+              icon-name="utility:notification"
+              size="small"
+              class="ph-icon-slate"
+            ></lightning-icon>
+            <template lwc:if={hasUnreadNotifications}>
+              <span class="ph-notif-badge" aria-hidden="true"
+                >{unreadBadgeLabel}</span
+              >
+            </template>
+          </button>
+
+          <template lwc:if={isNotificationsOpen}>
+            <div
+              class="ph-menu-backdrop"
+              onclick={handleCloseNotifications}
+              aria-hidden="true"
+            ></div>
+            <section
+              class="ph-notif-dropdown"
+              role="dialog"
+              aria-label="Recent Notifications"
             >
-                <img
-                    src={logoUrl}
-                    alt="PFE Platform Logo"
-                    class="ph-logo"
-                />
-                <div class="ph-brand-text">
-                    <span class="ph-platform-name">{platformName}</span>
-                    <span class="ph-portal-tag">Academic Portal</span>
+              <header class="ph-notif-dropdown-header">
+                <div class="ph-notif-header-left">
+                  <h2 class="ph-notif-heading">Notifications</h2>
+                  <span class="ph-notif-unread-pill">{unreadSummaryLabel}</span>
                 </div>
-            </button>
+                <template lwc:if={hasUnreadNotifications}>
+                  <button
+                    type="button"
+                    class="ph-notif-mark-all"
+                    onclick={handleMarkAllRead}
+                  >
+                    Mark All Read
+                  </button>
+                </template>
+              </header>
+
+              <div class="ph-notif-dropdown-body">
+                <template lwc:if={showNotificationsLoader}>
+                  <div class="ph-notif-state">
+                    <lightning-spinner
+                      alternative-text="Loading notifications"
+                      size="small"
+                    ></lightning-spinner>
+                  </div>
+                </template>
+                <template lwc:elseif={hasNotificationsError}>
+                  <div class="ph-notif-empty ph-notif-error" role="alert">
+                    <lightning-icon
+                      icon-name="utility:warning"
+                      size="small"
+                      class="ph-notif-empty-icon"
+                    ></lightning-icon>
+                    <p class="ph-notif-empty-text">
+                      Unable to load notifications right now.
+                    </p>
+                  </div>
+                </template>
+                <template lwc:elseif={hasRecentNotifications}>
+                  <ul class="ph-notif-list">
+                    <template for:each={displayNotifications} for:item="notif">
+                      <li key={notif.id} class={notif.itemClass}>
+                        <button
+                          type="button"
+                          class="ph-notif-item-btn"
+                          data-id={notif.id}
+                          data-url={notif.linkedRecordId}
+                          data-read={notif.isRead}
+                          onclick={handleNotificationItemClick}
+                        >
+                          <div class="ph-notif-item-top">
+                            <span class="ph-notif-item-title-row">
+                              <template lwc:if={notif.isRead}> </template>
+                              <template lwc:else>
+                                <span
+                                  class="ph-notif-unread-dot"
+                                  aria-hidden="true"
+                                ></span>
+                              </template>
+                              <span class="ph-notif-item-title"
+                                >{notif.title}</span
+                              >
+                            </span>
+                            <template lwc:if={notif.notificationDate}>
+                              <span class="ph-notif-item-time">
+                                <lightning-formatted-date-time
+                                  value={notif.notificationDate}
+                                  month="short"
+                                  day="2-digit"
+                                  hour="2-digit"
+                                  minute="2-digit"
+                                ></lightning-formatted-date-time>
+                              </span>
+                            </template>
+                          </div>
+                          <template lwc:if={notif.message}>
+                            <p class="ph-notif-item-msg">{notif.message}</p>
+                          </template>
+                        </button>
+                        <template lwc:if={notif.isRead}> </template>
+                        <template lwc:else>
+                          <button
+                            type="button"
+                            class="ph-notif-mark-one"
+                            data-id={notif.id}
+                            onclick={handleMarkOneRead}
+                          >
+                            Mark as Read
+                          </button>
+                        </template>
+                      </li>
+                    </template>
+                  </ul>
+                </template>
+                <template lwc:else>
+                  <div class="ph-notif-empty">
+                    <lightning-icon
+                      icon-name="utility:notification"
+                      size="small"
+                      class="ph-notif-empty-icon"
+                    ></lightning-icon>
+                    <p class="ph-notif-empty-text">No notifications yet.</p>
+                  </div>
+                </template>
+              </div>
+
+              <footer class="ph-notif-dropdown-footer">
+                <button
+                  type="button"
+                  class="ph-notif-view-all"
+                  onclick={handleViewAllNotifications}
+                >
+                  View All Notifications
+                </button>
+              </footer>
+            </section>
+          </template>
         </div>
 
-        <div class="ph-right">
-            <template lwc:if={showPortalActions}>
-                <button
-                    type="button"
-                    class="ph-icon-btn"
-                    title="Notifications"
-                    aria-label={notificationsAriaLabel}
-                    onclick={handleNotificationsClick}
-                >
-                    <lightning-icon
-                        icon-name="utility:notification"
-                        size="small"
-                        class="ph-icon-slate"
-                    ></lightning-icon>
-                    <template lwc:if={hasUnreadNotifications}>
-                        <span class="ph-notif-badge" aria-hidden="true">{unreadBadgeLabel}</span>
-                    </template>
-                </button>
+        <div class="ph-divider" aria-hidden="true"></div>
+      </template>
 
-                <div class="ph-divider" aria-hidden="true"></div>
+      <div class="ph-account-wrap">
+        <button
+          type="button"
+          class="ph-user-trigger"
+          title="Account"
+          aria-haspopup={showWorkspaceSwitcher}
+          aria-expanded={isAccountMenuOpen}
+          onclick={handleProfileClick}
+        >
+          <div class="ph-avatar">
+            <template lwc:if={showUserPhoto}>
+              <img src={photoUrl} alt={displayName} class="ph-avatar-img" />
             </template>
+            <template lwc:else>
+              <span class="ph-avatar-initials">{initials}</span>
+            </template>
+          </div>
 
-            <div class="ph-account-wrap">
-                <button
-                    type="button"
-                    class="ph-user-trigger"
-                    title="Account"
-                    aria-haspopup={showWorkspaceSwitcher}
-                    aria-expanded={isAccountMenuOpen}
-                    onclick={handleProfileClick}
-                >
-                    <div class="ph-avatar">
-                        <template lwc:if={showUserPhoto}>
-                            <img
-                                src={photoUrl}
-                                alt={displayName}
-                                class="ph-avatar-img"
-                            />
-                        </template>
-                        <template lwc:else>
-                            <span class="ph-avatar-initials">{initials}</span>
-                        </template>
-                    </div>
+          <div class="ph-user-info">
+            <span class="ph-user-name">{displayName}</span>
+            <template lwc:if={roleLabel}>
+              <span class="ph-user-role">{roleLabel}</span>
+            </template>
+          </div>
 
-                    <div class="ph-user-info">
-                        <span class="ph-user-name">{displayName}</span>
-                        <template lwc:if={roleLabel}>
-                            <span class="ph-user-role">{roleLabel}</span>
-                        </template>
-                    </div>
+          <template lwc:if={showWorkspaceSwitcher}>
+            <lightning-icon
+              icon-name="utility:chevrondown"
+              size="xx-small"
+              class="ph-chevron"
+            ></lightning-icon>
+          </template>
+        </button>
 
-                    <template lwc:if={showWorkspaceSwitcher}>
-                        <lightning-icon
-                            icon-name="utility:chevrondown"
-                            size="xx-small"
-                            class="ph-chevron"
-                        ></lightning-icon>
-                    </template>
-                </button>
-
-                <template lwc:if={isAccountMenuOpen}>
-                    <div
-                        class="ph-menu-backdrop"
-                        onclick={handleCloseAccountMenu}
-                        aria-hidden="true"
-                    ></div>
-                    <div class="ph-account-menu" role="menu">
-                        <div class="ph-menu-mode">
-                            <span class="ph-menu-mode-label">Current Mode</span>
-                            <span class="ph-menu-mode-value">{currentWorkspaceLabel}</span>
-                        </div>
-
-                        <div class="ph-menu-divider"></div>
-
-                        <button
-                            type="button"
-                            class="ph-menu-item ph-menu-switch"
-                            role="menuitem"
-                            onclick={handleSwitchWorkspaceClick}
-                        >
-                            <lightning-icon
-                                icon-name={switchActionIcon}
-                                size="x-small"
-                                class="ph-menu-icon"
-                            ></lightning-icon>
-                            <span>{switchActionLabel}</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="ph-menu-item"
-                            role="menuitem"
-                            onclick={handleMenuProfileClick}
-                        >
-                            <lightning-icon
-                                icon-name="utility:user"
-                                size="x-small"
-                                class="ph-menu-icon"
-                            ></lightning-icon>
-                            <span>My Profile</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="ph-menu-item ph-menu-logout"
-                            role="menuitem"
-                            onclick={handleLogoutClick}
-                        >
-                            <lightning-icon
-                                icon-name="utility:logout"
-                                size="x-small"
-                                class="ph-menu-icon"
-                            ></lightning-icon>
-                            <span>Log Out</span>
-                        </button>
-                    </div>
-                </template>
+        <template lwc:if={isAccountMenuOpen}>
+          <div
+            class="ph-menu-backdrop"
+            onclick={handleCloseAccountMenu}
+            aria-hidden="true"
+          ></div>
+          <div class="ph-account-menu" role="menu">
+            <div class="ph-menu-mode">
+              <span class="ph-menu-mode-label">Current Mode</span>
+              <span class="ph-menu-mode-value">{currentWorkspaceLabel}</span>
             </div>
 
+            <div class="ph-menu-divider"></div>
+
             <button
-                type="button"
-                class="ph-logout-btn"
-                title="Log Out"
-                aria-label="Log Out"
-                onclick={handleLogoutClick}
+              type="button"
+              class="ph-menu-item ph-menu-switch"
+              role="menuitem"
+              onclick={handleSwitchWorkspaceClick}
             >
-                <lightning-icon
-                    icon-name="utility:logout"
-                    size="x-small"
-                    class="ph-icon-logout"
-                ></lightning-icon>
+              <lightning-icon
+                icon-name={switchActionIcon}
+                size="x-small"
+                class="ph-menu-icon"
+              ></lightning-icon>
+              <span>{switchActionLabel}</span>
             </button>
-        </div>
-    </header>
+
+            <button
+              type="button"
+              class="ph-menu-item"
+              role="menuitem"
+              onclick={handleMenuProfileClick}
+            >
+              <lightning-icon
+                icon-name="utility:user"
+                size="x-small"
+                class="ph-menu-icon"
+              ></lightning-icon>
+              <span>My Profile</span>
+            </button>
+
+            <button
+              type="button"
+              class="ph-menu-item ph-menu-logout"
+              role="menuitem"
+              onclick={handleLogoutClick}
+            >
+              <lightning-icon
+                icon-name="utility:logout"
+                size="x-small"
+                class="ph-menu-icon"
+              ></lightning-icon>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <button
+        type="button"
+        class="ph-logout-btn"
+        title="Log Out"
+        aria-label="Log Out"
+        onclick={handleLogoutClick}
+      >
+        <lightning-icon
+          icon-name="utility:logout"
+          size="x-small"
+          class="ph-icon-logout"
+        ></lightning-icon>
+      </button>
+    </div>
+  </header>
 </template>

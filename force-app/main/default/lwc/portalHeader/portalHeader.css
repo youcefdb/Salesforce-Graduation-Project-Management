@@ -366,3 +366,236 @@
     font-size: 15px;
   }
 }
+
+.ph-notif-wrap {
+  position: relative;
+}
+
+.ph-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(380px, calc(100vw - 24px));
+  background-color: var(--mp-card-bg);
+  border: 1px solid var(--mp-border);
+  border-radius: var(--mp-radius-md);
+  box-shadow: var(--mp-shadow-lg);
+  z-index: 100;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ph-notif-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--mp-header-gradient);
+  border-bottom: 1px solid var(--mp-border);
+}
+
+.ph-notif-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ph-notif-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mp-text-main);
+}
+
+.ph-notif-unread-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--mp-radius-pill, 9999px);
+  background-color: var(--mp-accent-soft);
+  border: 1px solid var(--mp-accent-border);
+  color: var(--mp-primary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ph-notif-mark-all,
+.ph-notif-mark-one {
+  border: none;
+  background: transparent;
+  color: var(--mp-accent);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition:
+    background-color var(--mp-transition),
+    color var(--mp-transition);
+}
+
+.ph-notif-mark-all:hover,
+.ph-notif-mark-one:hover {
+  background-color: var(--mp-accent-soft);
+  color: var(--mp-accent-hover);
+}
+
+.ph-notif-dropdown-body {
+  max-height: 360px;
+  overflow-y: auto;
+  background-color: var(--mp-card-bg);
+}
+
+.ph-notif-state,
+.ph-notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+}
+
+.ph-notif-empty-icon {
+  --slds-c-icon-color-foreground-default: var(--mp-text-muted);
+}
+
+.ph-notif-empty-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mp-text-secondary);
+}
+
+.ph-notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ph-notif-item {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--mp-border-subtle);
+  transition: background-color var(--mp-transition);
+}
+
+.ph-notif-item:last-child {
+  border-bottom: none;
+}
+
+.ph-notif-item-unread {
+  background-color: #f8fbff;
+}
+
+.ph-notif-item:hover {
+  background-color: var(--mp-surface);
+}
+
+.ph-notif-item-btn {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 10px 14px 6px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ph-notif-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ph-notif-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ph-notif-unread-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--mp-accent);
+  flex-shrink: 0;
+}
+
+.ph-notif-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mp-text-main);
+  line-height: 1.35;
+}
+
+.ph-notif-item-time {
+  font-size: 11px;
+  color: var(--mp-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ph-notif-item-msg {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--mp-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ph-notif-mark-one {
+  align-self: flex-start;
+  margin: 0 10px 8px;
+  font-size: 11.5px;
+}
+
+.ph-notif-dropdown-footer {
+  padding: 10px 14px;
+  background-color: var(--mp-surface);
+  border-top: 1px solid var(--mp-border);
+}
+
+.ph-notif-view-all {
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid var(--mp-accent-border);
+  border-radius: var(--mp-radius-sm);
+  background-color: var(--mp-card-bg);
+  color: var(--mp-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--mp-transition),
+    border-color var(--mp-transition);
+}
+
+.ph-notif-view-all:hover {
+  background-color: var(--mp-accent-soft);
+  border-color: var(--mp-accent);
+}
+
+@media (max-width: 480px) {
+  .ph-notif-dropdown {
+    position: fixed;
+    top: calc(var(--mp-header-height, 64px) + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}

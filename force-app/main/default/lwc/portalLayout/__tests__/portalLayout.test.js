@@ -2,10 +2,42 @@ import { createElement } from "@lwc/engine-dom";
 import PortalLayout from "c/portalLayout";
 import getPortalUserContext from "@salesforce/apex/PortalContextController.getPortalUserContext";
 import getUnreadNotificationCount from "@salesforce/apex/PortalNotificationController.getUnreadNotificationCount";
+import getRecentNotifications from "@salesforce/apex/PortalNotificationController.getRecentNotifications";
+import markAsRead from "@salesforce/apex/PortalNotificationController.markAsRead";
+import markAllAsRead from "@salesforce/apex/PortalNotificationController.markAllAsRead";
 import { CurrentPageReference } from "lightning/navigation";
 import { refreshApex } from "@salesforce/apex";
 import { REFRESH_DOMAIN, publishRefresh } from "c/portalRefreshBus";
 import LightningConfirm from "lightning/confirm";
+
+const mockNavigate = jest.fn();
+
+jest.mock(
+  "lightning/navigation",
+  () => {
+    const {
+      createTestWireAdapter
+    } = require("@salesforce/wire-service-jest-util");
+    const Navigate = Symbol("Navigate");
+    const GenerateUrl = Symbol("GenerateUrl");
+    const NavigationMixin = (Base) =>
+      class extends Base {
+        [Navigate](pageReference) {
+          mockNavigate(pageReference);
+        }
+        [GenerateUrl]() {
+          return Promise.resolve("https://www.example.com");
+        }
+      };
+    NavigationMixin.Navigate = Navigate;
+    NavigationMixin.GenerateUrl = GenerateUrl;
+    return {
+      CurrentPageReference: createTestWireAdapter(jest.fn()),
+      NavigationMixin
+    };
+  },
+  { virtual: true }
+);
 
 jest.mock(
   "@salesforce/apex/PortalContextController.getPortalUserContext",
@@ -22,6 +54,27 @@ jest.mock(
     const { createApexTestWireAdapter } = require("@salesforce/sfdx-lwc-jest");
     return { default: createApexTestWireAdapter(jest.fn()) };
   },
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/PortalNotificationController.getRecentNotifications",
+  () => {
+    const { createApexTestWireAdapter } = require("@salesforce/sfdx-lwc-jest");
+    return { default: createApexTestWireAdapter(jest.fn()) };
+  },
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/PortalNotificationController.markAsRead",
+  () => ({ __esModule: true, default: jest.fn(() => Promise.resolve()) }),
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/PortalNotificationController.markAllAsRead",
+  () => ({ __esModule: true, default: jest.fn(() => Promise.resolve()) }),
   { virtual: true }
 );
 
@@ -108,6 +161,12 @@ const STUDENT_CONTEXT = {
     "Student_Profile__c"
   ]
 };
+
+const flushPromises = () =>
+  Promise.resolve()
+    .then(() => Promise.resolve())
+    .then(() => Promise.resolve())
+    .then(() => Promise.resolve());
 
 describe("c-portal-layout dual workspace", () => {
   afterEach(() => {
@@ -283,29 +342,200 @@ describe("c-portal-layout dual workspace", () => {
     expect(header.activeWorkspace).toBe("RESPONSIBLE");
   });
 
-  it("wires unread notification count to header and refreshes on NOTIFICATIONS event and page navigation", async () => {
+  it("wires unread notification count and recent notifications to header and syncs on actions", async () => {
     const element = createElement("c-portal-layout", { is: PortalLayout });
     document.body.appendChild(element);
 
+    const sampleNotifs = [
+      {
+        id: "n1",
+        title: "Proposal Review",
+        isRead: false,
+        linkedRecordId: "/plateformePfe/student-proposals?recordId=a0I1"
+      }
+    ];
     getPortalUserContext.emit(STUDENT_CONTEXT);
     getUnreadNotificationCount.emit(4);
+    getRecentNotifications.emit(sampleNotifs);
     await Promise.resolve();
 
     const header = element.shadowRoot.querySelector("c-portal-header");
     expect(header.unreadNotificationCount).toBe(4);
+    expect(header.recentNotifications).toEqual(sampleNotifs);
 
     refreshApex.mockClear();
     publishRefresh([REFRESH_DOMAIN.NOTIFICATIONS]);
     await Promise.resolve();
-    expect(refreshApex).toHaveBeenCalledTimes(1);
+    expect(refreshApex).toHaveBeenCalledTimes(2);
 
     refreshApex.mockClear();
     CurrentPageReference.emit({ attributes: { name: "Student_PFE__c" } });
     await Promise.resolve();
-    expect(refreshApex).toHaveBeenCalledTimes(1);
+    expect(refreshApex).toHaveBeenCalledTimes(2);
+
+    header.dispatchEvent(
+      new CustomEvent("marknotificationread", { detail: { id: "n1" } })
+    );
+    await Promise.resolve();
+    expect(markAsRead).toHaveBeenCalledWith({ notificationId: "n1" });
+
+    header.dispatchEvent(new CustomEvent("markallnotificationsread"));
+    await Promise.resolve();
+    expect(markAllAsRead).toHaveBeenCalledTimes(1);
 
     getUnreadNotificationCount.emit(0);
     await Promise.resolve();
     expect(header.unreadNotificationCount).toBe(0);
+  });
+
+  it("opens valid internal portal links, marks only unread items read, and routes properly", async () => {
+    const element = createElement("c-portal-layout", { is: PortalLayout });
+    document.body.appendChild(element);
+
+    getPortalUserContext.emit(STUDENT_CONTEXT);
+    getRecentNotifications.emit([]);
+    await Promise.resolve();
+
+    const header = element.shadowRoot.querySelector("c-portal-header");
+    mockNavigate.mockClear();
+
+    header.dispatchEvent(
+      new CustomEvent("opennotification", {
+        detail: {
+          id: "n-unread",
+          url: "/plateformePfe/student-proposals?recordId=a0I1",
+          isRead: false
+        }
+      })
+    );
+    await flushPromises();
+
+    expect(markAsRead).toHaveBeenCalledTimes(1);
+    expect(markAsRead).toHaveBeenCalledWith({ notificationId: "n-unread" });
+    expect(mockNavigate).toHaveBeenCalledWith({
+      type: "standard__webPage",
+      attributes: {
+        url: "/plateformePfe/student-proposals?recordId=a0I1"
+      }
+    });
+
+    markAsRead.mockClear();
+    mockNavigate.mockClear();
+
+    header.dispatchEvent(
+      new CustomEvent("opennotification", {
+        detail: {
+          id: "n-read",
+          url: "/plateformePfe/student-proposals?recordId=a0I2",
+          isRead: true
+        }
+      })
+    );
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(markAsRead).not.toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith({
+      type: "standard__webPage",
+      attributes: {
+        url: "/plateformePfe/student-proposals?recordId=a0I2"
+      }
+    });
+  });
+
+  it("falls back to Notifications__c for missing or unsupported notification links", async () => {
+    const element = createElement("c-portal-layout", { is: PortalLayout });
+    document.body.appendChild(element);
+
+    getPortalUserContext.emit(STUDENT_CONTEXT);
+    getRecentNotifications.emit([]);
+    await Promise.resolve();
+
+    const header = element.shadowRoot.querySelector("c-portal-header");
+    mockNavigate.mockClear();
+
+    // Missing link (already read)
+    header.dispatchEvent(
+      new CustomEvent("opennotification", {
+        detail: {
+          id: "n-missing",
+          url: "",
+          isRead: true
+        }
+      })
+    );
+    await Promise.resolve();
+
+    expect(markAsRead).not.toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith({
+      type: "comm__namedPage",
+      attributes: {
+        name: "Notifications__c"
+      }
+    });
+
+    markAsRead.mockClear();
+    mockNavigate.mockClear();
+
+    // Unsupported external/invalid link (unread)
+    header.dispatchEvent(
+      new CustomEvent("opennotification", {
+        detail: {
+          id: "n-invalid",
+          url: "https://external.example.com/redirect",
+          isRead: false
+        }
+      })
+    );
+    await flushPromises();
+
+    expect(markAsRead).toHaveBeenCalledWith({ notificationId: "n-invalid" });
+    expect(mockNavigate).toHaveBeenCalledWith({
+      type: "comm__namedPage",
+      attributes: {
+        name: "Notifications__c"
+      }
+    });
+  });
+
+  it("sets notification error state on getRecentNotifications wire error without showing empty state", async () => {
+    const element = createElement("c-portal-layout", { is: PortalLayout });
+    document.body.appendChild(element);
+
+    getPortalUserContext.emit(STUDENT_CONTEXT);
+    await Promise.resolve();
+
+    const header = element.shadowRoot.querySelector("c-portal-header");
+    expect(header.isNotificationsLoading).toBe(true);
+    expect(header.hasNotificationsError).toBe(false);
+
+    getRecentNotifications.error({ message: "Simulated Apex failure" });
+    await Promise.resolve();
+
+    expect(header.hasNotificationsError).toBe(true);
+    expect(header.isNotificationsLoading).toBe(false);
+    expect(header.recentNotifications).toEqual([]);
+
+    header.shadowRoot.querySelector(".ph-icon-btn").click();
+    await Promise.resolve();
+
+    const errorAlert = header.shadowRoot.querySelector(".ph-notif-error");
+    expect(errorAlert).not.toBeNull();
+    expect(errorAlert.textContent).toContain(
+      "Unable to load notifications right now."
+    );
+    expect(errorAlert.textContent).not.toContain("Simulated Apex failure");
+    expect(header.shadowRoot.textContent).not.toContain(
+      "No notifications yet."
+    );
+
+    // Recovers cleanly on subsequent wire data
+    getRecentNotifications.emit([]);
+    await Promise.resolve();
+    expect(header.hasNotificationsError).toBe(false);
+    expect(header.shadowRoot.querySelector(".ph-notif-error")).toBeNull();
+    expect(
+      header.shadowRoot.querySelector(".ph-notif-empty").textContent
+    ).toContain("No notifications yet.");
   });
 });
