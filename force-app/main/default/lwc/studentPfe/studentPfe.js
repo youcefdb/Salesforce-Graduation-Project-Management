@@ -88,6 +88,7 @@ export default class StudentPfe extends LightningElement {
   isSavingPreferences = false;
 
   subjectSearchTerm = "";
+  subjectSupervisorFilter = "";
   subjectSortBy = "titleAsc";
 
   isProposalLoading = false;
@@ -353,12 +354,25 @@ export default class StudentPfe extends LightningElement {
     const items = this.pfeData?.availableSubjects || [];
     const stagedIds = new Set(this.stagedPreferences.map((p) => p.subjectId));
     return items.map((subj) => {
+      const description = decodeRichText(subj.description);
       const objectives = decodeRichText(subj.objectives);
+      const technologyTags = String(subj.technologies || "")
+        .split(/[,;/]+/)
+        .map((tag) => tag.trim())
+        .filter(Boolean);
       const isAdded = stagedIds.has(subj.id);
       return {
         ...subj,
+        title: subj.title || "Untitled Subject",
+        description,
         objectives,
-        hasDetails: Boolean(objectives || subj.technologies),
+        technologyTags,
+        hasTechnologyTags: technologyTags.length > 0,
+        displayStatus: subj.status || "Disponible",
+        displaySupervisor:
+          (subj.supervisorName || "").trim() || "Unassigned Supervisor",
+        hasSpecialty: Boolean((subj.specialty || "").trim()),
+        hasDetails: Boolean(objectives || technologyTags.length > 0),
         isAddedToPreferences: isAdded,
         showLimitWarning: subj.id === this.limitWarningSubjectId,
         preferenceButtonLabel: isAdded
@@ -372,19 +386,45 @@ export default class StudentPfe extends LightningElement {
     });
   }
 
+  get supervisorFilterOptions() {
+    const values = Array.from(
+      new Set(
+        this.availableSubjects
+          .map((subj) => (subj.supervisorName || "").trim())
+          .filter(Boolean)
+      )
+    ).sort((a, b) => a.localeCompare(b));
+    return values.map((val) => ({ label: val, value: val }));
+  }
+
   get hasAvailableSubjects() {
     return this.availableSubjects.length > 0;
   }
 
   get filteredAvailableSubjects() {
     const term = (this.subjectSearchTerm || "").trim().toLowerCase();
+    const supFilter = (this.subjectSupervisorFilter || "").trim().toLowerCase();
+
     const filtered = this.availableSubjects.filter((subj) => {
+      if (
+        supFilter &&
+        (subj.supervisorName || "").trim().toLowerCase() !== supFilter
+      ) {
+        return false;
+      }
       if (!term) {
         return true;
       }
       const title = (subj.title || "").toLowerCase();
       const supervisor = (subj.supervisorName || "").toLowerCase();
-      return title.includes(term) || supervisor.includes(term);
+      const specialty = (subj.specialty || "").toLowerCase();
+      const technologies = (subj.technologies || "").toLowerCase();
+      return (
+        title.includes(term) ||
+        supervisor.includes(term) ||
+        specialty.includes(term) ||
+        technologies.includes(term)
+      );
     });
 
     const sorted = [...filtered];
@@ -398,6 +438,12 @@ export default class StudentPfe extends LightningElement {
         );
         return supCmp !== 0
           ? supCmp
+          : (a.title || "").localeCompare(b.title || "");
+      }
+      if (this.subjectSortBy === "specialtyAsc") {
+        const specCmp = (a.specialty || "").localeCompare(b.specialty || "");
+        return specCmp !== 0
+          ? specCmp
           : (a.title || "").localeCompare(b.title || "");
       }
       return (a.title || "").localeCompare(b.title || "");
@@ -420,6 +466,7 @@ export default class StudentPfe extends LightningElement {
   get hasActiveSubjectFilters() {
     return (
       Boolean((this.subjectSearchTerm || "").trim()) ||
+      Boolean(this.subjectSupervisorFilter) ||
       this.subjectSortBy !== "titleAsc"
     );
   }
@@ -523,7 +570,9 @@ export default class StudentPfe extends LightningElement {
         const isInt = /^\d+$/.test(rankStr);
         const rankNum = isInt ? Number(rankStr) : NaN;
         const isValidRank =
-          Number.isInteger(rankNum) && rankNum >= 1 && rankNum <= MAX_PREFERENCES;
+          Number.isInteger(rankNum) &&
+          rankNum >= 1 &&
+          rankNum <= MAX_PREFERENCES;
         const isInvalid = analysis.invalidSubjectIds.has(item.subjectId);
         return {
           ...item,
@@ -657,12 +706,12 @@ export default class StudentPfe extends LightningElement {
     const p = this.individualProposal;
     return Boolean(
       p &&
-        (p.Description__c ||
-          p.Objectifs_du_sujet__c ||
-          p.Probl_matique_du_sujet__c ||
-          p.Specialite__c ||
-          p.Technologies_utilisees__c ||
-          p.Commentaire_responsable__c)
+      (p.Description__c ||
+        p.Objectifs_du_sujet__c ||
+        p.Probl_matique_du_sujet__c ||
+        p.Specialite__c ||
+        p.Technologies_utilisees__c ||
+        p.Commentaire_responsable__c)
     );
   }
 
@@ -883,7 +932,9 @@ export default class StudentPfe extends LightningElement {
       }
     } catch (err) {
       this.proposalErrorMessage =
-        err?.body?.message || err?.message || "Unable to resubmit your proposal.";
+        err?.body?.message ||
+        err?.message ||
+        "Unable to resubmit your proposal.";
     } finally {
       this.isSubmittingProposal = false;
     }
@@ -1199,12 +1250,17 @@ export default class StudentPfe extends LightningElement {
     this.subjectSearchTerm = event.target.value || "";
   }
 
+  handleSubjectSupervisorFilterChange(event) {
+    this.subjectSupervisorFilter = event.target.value || "";
+  }
+
   handleSubjectSortChange(event) {
     this.subjectSortBy = event.target.value || "titleAsc";
   }
 
   handleClearSubjectFilters() {
     this.subjectSearchTerm = "";
+    this.subjectSupervisorFilter = "";
     this.subjectSortBy = "titleAsc";
   }
 

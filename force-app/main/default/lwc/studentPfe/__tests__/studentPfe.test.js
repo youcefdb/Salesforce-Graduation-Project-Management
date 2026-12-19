@@ -136,11 +136,17 @@ describe("c-student-pfe Individual PFE Proposals", () => {
     getStudentPfeData.emit({ availableSubjects: [], myProposals: [] });
     await flushPromises();
 
-    expect(element.shadowRoot.querySelector(".sp-action-warning")).not.toBeNull();
-    expect(element.shadowRoot.querySelector(".sp-action-danger")).not.toBeNull();
+    expect(
+      element.shadowRoot.querySelector(".sp-action-warning")
+    ).not.toBeNull();
+    expect(
+      element.shadowRoot.querySelector(".sp-action-danger")
+    ).not.toBeNull();
 
     // Resubmit modified proposal
-    element.shadowRoot.querySelector(".sp-action-warning .pg-btn-primary").click();
+    element.shadowRoot
+      .querySelector(".sp-action-warning .pg-btn-primary")
+      .click();
     await flushPromises();
     expect(modifierProposition).toHaveBeenCalledWith(
       expect.objectContaining({ sujetId: "a0I000000000002AAA" })
@@ -154,11 +160,80 @@ describe("c-student-pfe Individual PFE Proposals", () => {
       new CustomEvent("change", { detail: { value: "a02000000000002AAA" } })
     );
     await flushPromises();
-    element.shadowRoot.querySelector(".sp-action-danger .pg-btn-primary").click();
+    element.shadowRoot
+      .querySelector(".sp-action-danger .pg-btn-primary")
+      .click();
     await flushPromises();
     expect(changerEnseignant).toHaveBeenCalledWith({
       sujetId: "a0I000000000002AAA",
       nouvelEnseignantId: "a02000000000002AAA"
     });
+  });
+
+  it("renders Available Subjects dynamically, filters by supervisor, and toggles preferences", async () => {
+    etudiantDashboard.mockResolvedValue({
+      ok: true,
+      propositionActive: null,
+      pfeActif: null
+    });
+    listeEnseignants.mockResolvedValue([]);
+
+    const element = createElement("c-student-pfe", { is: StudentPfe });
+    element.section = "subjects";
+    document.body.appendChild(element);
+    getStudentPfeData.emit({
+      availableSubjects: [
+        {
+          id: "a0I000000000010AAA",
+          title: "AI Fraud Detection",
+          status: "Disponible",
+          supervisorName: "Prof Karim",
+          specialty: "Artificial Intelligence",
+          description: "Detect anomalies in transactions.",
+          objectives: "Build ML pipeline",
+          technologies: "Python, PyTorch"
+        },
+        {
+          id: "a0I000000000011AAA",
+          title: "Cloud Zero Trust",
+          status: "Disponible",
+          supervisorName: "Prof Nadia",
+          specialty: "Security",
+          description: "Secure cloud workloads.",
+          objectives: "Implement IAM",
+          technologies: "Kubernetes, Go"
+        }
+      ],
+      myProposals: []
+    });
+    await flushPromises();
+
+    expect(
+      element.shadowRoot.querySelector(
+        'select[aria-label="Filter by specialty"]'
+      )
+    ).toBeNull();
+    expect(element.shadowRoot.querySelectorAll(".sp-cat-card").length).toBe(2);
+    const chips = Array.from(
+      element.shadowRoot.querySelectorAll(".sp-cat-tech-chip")
+    ).map((c) => c.textContent);
+    expect(chips).toEqual(["Python", "PyTorch", "Kubernetes", "Go"]);
+
+    const supervisorSelect = element.shadowRoot.querySelector(
+      'select[aria-label="Filter by supervisor"]'
+    );
+    supervisorSelect.value = "Prof Nadia";
+    supervisorSelect.dispatchEvent(new CustomEvent("change"));
+    await flushPromises();
+
+    const filteredCards = element.shadowRoot.querySelectorAll(".sp-cat-card");
+    expect(filteredCards.length).toBe(1);
+    expect(filteredCards[0].textContent).toContain("Cloud Zero Trust");
+
+    filteredCards[0].querySelector(".sp-cat-btn").click();
+    await flushPromises();
+    expect(
+      element.shadowRoot.querySelector(".sp-cat-btn-added")
+    ).not.toBeNull();
   });
 });

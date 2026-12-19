@@ -91,13 +91,19 @@
             </div>
             <div class="mp-card-body">
               <template lwc:if={proposalSuccessMessage}>
-                <div class="sp-feedback-success" role="status" aria-live="polite">
+                <div
+                  class="sp-feedback-success"
+                  role="status"
+                  aria-live="polite"
+                >
                   <lightning-icon
                     icon-name="utility:success"
                     size="x-small"
                     class="sp-feedback-success-icon"
                   ></lightning-icon>
-                  <p class="sp-feedback-success-text">{proposalSuccessMessage}</p>
+                  <p class="sp-feedback-success-text">
+                    {proposalSuccessMessage}
+                  </p>
                 </div>
               </template>
               <template lwc:if={proposalErrorMessage}>
@@ -131,7 +137,9 @@
                           </span>
                         </template>
                       </div>
-                      <template lwc:if={individualProposal.Date_de_proposition__c}>
+                      <template
+                        lwc:if={individualProposal.Date_de_proposition__c}
+                      >
                         <p class="sp-prop-date">
                           Submitted {individualProposal.Date_de_proposition__c}
                         </p>
@@ -152,8 +160,12 @@
                         ></lightning-icon>
                       </span>
                       <div>
-                        <span class="sp-supervisor-label">Requested Supervisor</span>
-                        <span class="sp-supervisor-name">{individualSupervisorName}</span>
+                        <span class="sp-supervisor-label"
+                          >Requested Supervisor</span
+                        >
+                        <span class="sp-supervisor-name"
+                          >{individualSupervisorName}</span
+                        >
                       </div>
                     </div>
                     <template lwc:if={individualProposal.Specialite__c}>
@@ -163,7 +175,10 @@
                     </template>
                   </div>
 
-                  <section class="sp-approval-section" aria-label="Approval Progress">
+                  <section
+                    class="sp-approval-section"
+                    aria-label="Approval Progress"
+                  >
                     <h4 class="sp-section-heading">Approval Progress</h4>
                     <div class="sp-approval-grid">
                       <div class="sp-approval-item">
@@ -173,7 +188,9 @@
                         </span>
                       </div>
                       <div class="sp-approval-item">
-                        <span class="sp-approval-role">Responsible Decision</span>
+                        <span class="sp-approval-role"
+                          >Responsible Decision</span
+                        >
                         <span class={proposalResponsibleBadgeClass}>
                           {individualProposal.D_cision_responsable__c}
                         </span>
@@ -182,7 +199,10 @@
                   </section>
 
                   <template lwc:if={hasProposalDetails}>
-                    <section class="sp-prop-details-section" aria-label="Proposal Details">
+                    <section
+                      class="sp-prop-details-section"
+                      aria-label="Proposal Details"
+                    >
                       <h4 class="sp-section-heading">Proposal Details</h4>
                       <template lwc:if={individualProposal.Description__c}>
                         <div class="sp-prop-detail-block">
@@ -192,7 +212,9 @@
                           </p>
                         </div>
                       </template>
-                      <template lwc:if={individualProposal.Objectifs_du_sujet__c}>
+                      <template
+                        lwc:if={individualProposal.Objectifs_du_sujet__c}
+                      >
                         <div class="sp-prop-detail-block">
                           <span class="sp-prop-detail-label">Objectives</span>
                           <p class="sp-prop-detail-text">
@@ -200,9 +222,13 @@
                           </p>
                         </div>
                       </template>
-                      <template lwc:if={individualProposal.Probl_matique_du_sujet__c}>
+                      <template
+                        lwc:if={individualProposal.Probl_matique_du_sujet__c}
+                      >
                         <div class="sp-prop-detail-block">
-                          <span class="sp-prop-detail-label">Problem Statement</span>
+                          <span class="sp-prop-detail-label"
+                            >Problem Statement</span
+                          >
                           <p class="sp-prop-detail-text">
                             {individualProposal.Probl_matique_du_sujet__c}
                           </p>
@@ -212,15 +238,24 @@
                         <div class="sp-prop-detail-block">
                           <span class="sp-prop-detail-label">Technologies</span>
                           <div class="sp-tech-chips">
-                            <template for:each={proposalTechnologyTags} for:item="tech">
-                              <span key={tech} class="sp-tech-chip">{tech}</span>
+                            <template
+                              for:each={proposalTechnologyTags}
+                              for:item="tech"
+                            >
+                              <span key={tech} class="sp-tech-chip"
+                                >{tech}</span
+                              >
                             </template>
                           </div>
                         </div>
                       </template>
-                      <template lwc:if={individualProposal.Commentaire_responsable__c}>
+                      <template
+                        lwc:if={individualProposal.Commentaire_responsable__c}
+                      >
                         <div class="sp-prop-comment-box">
-                          <span class="sp-prop-detail-label">Responsible Comment</span>
+                          <span class="sp-prop-detail-label"
+                            >Responsible Comment</span
+                          >
                           <p class="sp-prop-detail-text">
                             {individualProposal.Commentaire_responsable__c}
                           </p>
@@ -304,7 +339,8 @@
               </template>
               <template lwc:elseif={hasIndividualPfeActif}>
                 <p class="sp-muted">
-                  You already have an approved PFE project ({individualPfeActif.Statut__c}).
+                  You already have an approved PFE project
+                  ({individualPfeActif.Statut__c}).
                 </p>
               </template>
               <template lwc:else>
@@ -312,7 +348,8 @@
                   <div>
                     <h3 class="sp-action-title">No Active Subject Proposal</h3>
                     <p class="sp-muted">
-                      You have not submitted an individual PFE subject proposal yet.
+                      You have not submitted an individual PFE subject proposal
+                      yet.
                     </p>
                   </div>
                   <button
@@ -367,7 +404,8 @@
                         Create Subject Proposal
                       </h2>
                       <p class="sp-create-modal-subtitle">
-                        Submit your Individual PFE topic and select a requested academic supervisor for review.
+                        Submit your Individual PFE topic and select a requested
+                        academic supervisor for review.
                       </p>
                     </div>
                   </div>
@@ -380,7 +418,9 @@
                         size="x-small"
                         class="sp-feedback-error-icon"
                       ></lightning-icon>
-                      <p class="sp-feedback-error-text">{proposalErrorMessage}</p>
+                      <p class="sp-feedback-error-text">
+                        {proposalErrorMessage}
+                      </p>
                     </div>
                   </template>
 
@@ -469,7 +509,9 @@
                     </div>
                   </div>
                 </div>
-                <footer class="slds-modal__footer sp-modal-footer sp-create-modal-footer">
+                <footer
+                  class="slds-modal__footer sp-modal-footer sp-create-modal-footer"
+                >
                   <button
                     type="button"
                     class="pg-btn pg-btn-secondary"
@@ -489,7 +531,9 @@
                 </footer>
               </div>
             </section>
-            <div class="slds-backdrop slds-backdrop_open sp-create-modal-backdrop"></div>
+            <div
+              class="slds-backdrop slds-backdrop_open sp-create-modal-backdrop"
+            ></div>
           </template>
         </template>
 
@@ -521,7 +565,9 @@
                           <strong>{pref.title}</strong>
                         </div>
                         <template lwc:if={pref.supervisorName}>
-                          <p class="sp-meta">Supervisor: {pref.supervisorName}</p>
+                          <p class="sp-meta">
+                            Supervisor: {pref.supervisorName}
+                          </p>
                         </template>
                       </div>
                       <div class="sp-pref-controls">
@@ -603,7 +649,9 @@
               </template>
               <template lwc:else>
                 <p class="sp-muted">
-                  No subjects staged yet. Browse Available Subjects and click "Add to Preferences" to select 10 subjects and assign priorities from 1 to 10.
+                  No subjects staged yet. Browse Available Subjects and click
+                  "Add to Preferences" to select 10 subjects and assign
+                  priorities from 1 to 10.
                 </p>
               </template>
             </div>
@@ -623,7 +671,8 @@
               </div>
               <div class="sp-cat-header-badges">
                 <span class="mp-badge mp-badge-neutral">
-                  Showing {filteredAvailableSubjectsCount} / {availableSubjectsCount}
+                  Showing {filteredAvailableSubjectsCount} /
+                  {availableSubjectsCount}
                 </span>
                 <span class="mp-badge mp-badge-accent">
                   Staged: {stagedPreferencesCount} / {maxPreferences}
@@ -632,7 +681,11 @@
             </div>
             <div class="mp-card-body">
               <template lwc:if={hasAvailableSubjects}>
-                <div class="sp-cat-toolbar" role="search" aria-label="Filter PFE subjects">
+                <div
+                  class="sp-cat-toolbar"
+                  role="search"
+                  aria-label="Filter PFE subjects"
+                >
                   <div class="sp-cat-search-wrap">
                     <lightning-icon
                       icon-name="utility:search"
@@ -651,6 +704,22 @@
                   <div class="sp-cat-controls">
                     <select
                       class="sp-cat-select"
+                      aria-label="Filter by supervisor"
+                      value={subjectSupervisorFilter}
+                      onchange={handleSubjectSupervisorFilterChange}
+                    >
+                      <option value="">All Supervisors</option>
+                      <template
+                        for:each={supervisorFilterOptions}
+                        for:item="opt"
+                      >
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      </template>
+                    </select>
+                    <select
+                      class="sp-cat-select"
                       aria-label="Sort subjects"
                       value={subjectSortBy}
                       onchange={handleSubjectSortChange}
@@ -658,6 +727,7 @@
                       <option value="titleAsc">Title (A–Z)</option>
                       <option value="titleDesc">Title (Z–A)</option>
                       <option value="supervisorAsc">Supervisor (A–Z)</option>
+                      <option value="specialtyAsc">Specialty (A–Z)</option>
                     </select>
                     <template lwc:if={hasActiveSubjectFilters}>
                       <button
@@ -673,28 +743,33 @@
 
                 <template lwc:if={hasFilteredAvailableSubjects}>
                   <div class="sp-cat-grid">
-                    <template for:each={filteredAvailableSubjects} for:item="subj">
+                    <template
+                      for:each={filteredAvailableSubjects}
+                      for:item="subj"
+                    >
                       <article key={subj.id} class={subj.cardClass}>
                         <div class="sp-cat-card-head">
                           <h3 class="sp-cat-title">{subj.title}</h3>
-                          <span class="mp-badge mp-badge-accent"
-                            >{subj.status}</span
+                          <span class="sp-cat-status-badge"
+                            >{subj.displayStatus}</span
                           >
                         </div>
 
                         <div class="sp-cat-meta">
-                          <template lwc:if={subj.supervisorName}>
-                            <span class="sp-cat-meta-chip">
+                          <span class="sp-cat-meta-chip sp-cat-sup-chip">
+                            <span class="sp-cat-sup-icon-wrap">
                               <lightning-icon
                                 icon-name="utility:user"
                                 size="xx-small"
                                 class="sp-cat-meta-icon"
                               ></lightning-icon>
-                              <span>{subj.supervisorName}</span>
                             </span>
-                          </template>
-                          <template lwc:if={subj.specialty}>
-                            <span class="sp-cat-meta-chip">
+                            <span class="sp-cat-sup-name"
+                              >{subj.displaySupervisor}</span
+                            >
+                          </span>
+                          <template lwc:if={subj.hasSpecialty}>
+                            <span class="sp-cat-specialty-badge">
                               <lightning-icon
                                 icon-name="utility:topic"
                                 size="xx-small"
@@ -713,14 +788,29 @@
                           <div class="sp-cat-details">
                             <template lwc:if={subj.objectives}>
                               <div class="sp-cat-detail-row">
-                                <span class="sp-cat-detail-label">Objectives</span>
-                                <p class="sp-cat-detail-val">{subj.objectives}</p>
+                                <span class="sp-cat-detail-label"
+                                  >Objectives</span
+                                >
+                                <p class="sp-cat-detail-val">
+                                  {subj.objectives}
+                                </p>
                               </div>
                             </template>
-                            <template lwc:if={subj.technologies}>
+                            <template lwc:if={subj.hasTechnologyTags}>
                               <div class="sp-cat-detail-row">
-                                <span class="sp-cat-detail-label">Technologies</span>
-                                <p class="sp-cat-detail-val">{subj.technologies}</p>
+                                <span class="sp-cat-detail-label"
+                                  >Technologies</span
+                                >
+                                <div class="sp-cat-tech-chips">
+                                  <template
+                                    for:each={subj.technologyTags}
+                                    for:item="tech"
+                                  >
+                                    <span key={tech} class="sp-cat-tech-chip"
+                                      >{tech}</span
+                                    >
+                                  </template>
+                                </div>
                               </div>
                             </template>
                           </div>
@@ -734,7 +824,8 @@
                               class="sp-cat-card-warning-icon"
                             ></lightning-icon>
                             <p class="sp-cat-card-warning-text">
-                              Maximum of 10 subjects reached. Remove one of your selected subjects to add this one.
+                              Maximum of 10 subjects reached. Remove one of your
+                              selected subjects to add this one.
                             </p>
                           </div>
                         </template>
@@ -796,7 +887,8 @@
                   ></lightning-icon>
                   <h3 class="sp-cat-empty-title">No Available Subjects Yet</h3>
                   <p class="sp-cat-empty-text">
-                    Available PFE subjects will appear here once published in the catalogue.
+                    Available PFE subjects will appear here once published in
+                    the catalogue.
                   </p>
                 </div>
               </template>

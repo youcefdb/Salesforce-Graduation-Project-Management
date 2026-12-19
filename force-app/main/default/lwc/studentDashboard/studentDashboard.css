@@ -1,73 +1,91 @@
-@import 'c/profileDesignTokens';
+@import "c/profileDesignTokens";
 
-/* Hero card layout & surface shared via .sd-hero-row in c/profileDesignTokens */
+/* Shared page header surface & typography inherited from .mp-page-header in c/profileDesignTokens */
+
+.sd-header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.sd-header-main {
+  display: flex;
+  align-items: center;
+  gap: var(--mp-space-4);
+  flex: 1;
+  min-width: 240px;
+}
 
 .sd-btn {
-    min-height: 38px;
-    background: var(--mp-primary-gradient);
-    color: #ffffff;
-    border: 1px solid transparent;
-    border-radius: var(--mp-radius-sm);
-    padding: 8px 18px;
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: var(--mp-btn-shadow);
-    transition: transform var(--mp-transition), box-shadow var(--mp-transition), background var(--mp-transition);
+  min-height: 38px;
+  background: var(--mp-primary-gradient);
+  color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: var(--mp-radius-sm);
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--mp-btn-shadow);
+  transition:
+    transform var(--mp-transition),
+    box-shadow var(--mp-transition),
+    background var(--mp-transition);
 }
 
 .sd-btn:hover {
-    background: var(--mp-primary-gradient-hover);
-    box-shadow: var(--mp-btn-shadow-hover);
-    transform: translateY(-1px);
+  background: var(--mp-primary-gradient-hover);
+  box-shadow: var(--mp-btn-shadow-hover);
+  transform: translateY(-1px);
 }
 
 .sd-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: var(--mp-space-4);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--mp-space-4);
 }
 
 .sd-kpi {
-    padding: 18px var(--mp-space-5);
-    border-top: 3px solid var(--mp-accent);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: transform var(--mp-transition), box-shadow var(--mp-transition);
+  padding: 18px var(--mp-space-5);
+  border-top: 3px solid var(--mp-accent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition:
+    transform var(--mp-transition),
+    box-shadow var(--mp-transition);
 }
 
 .sd-kpi:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--mp-shadow-md);
+  transform: translateY(-2px);
+  box-shadow: var(--mp-shadow-md);
 }
 
 .sd-kpi-label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--mp-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mp-text-secondary);
 }
 
 .sd-kpi-value {
-    font-size: 36px;
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    color: var(--mp-text-main);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--mp-text-main);
 }
 
 .sd-pfe-title {
-    margin: 0;
-    font-weight: 600;
-    color: var(--mp-text-main);
+  margin: 0;
+  font-weight: 600;
+  color: var(--mp-text-main);
 }
 
 .sd-pfe-meta,
 .sd-muted {
-    margin: 4px 0 0;
-    color: var(--mp-text-secondary);
-    font-size: 13.5px;
+  margin: 4px 0 0;
+  color: var(--mp-text-secondary);
+  font-size: 13.5px;
 }

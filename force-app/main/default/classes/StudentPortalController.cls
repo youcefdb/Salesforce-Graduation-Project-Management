@@ -127,6 +127,7 @@ public with sharing class StudentPortalController {
           Groupe__r.Name,
           Groupe__r.Name__c,
           Encadrant__c,
+          Encadrant__r.Name,
           Encadrant__r.Prenom__c,
           Encadrant__r.Nom__c
         FROM PFE__c
@@ -175,6 +176,7 @@ public with sharing class StudentPortalController {
           Specialite__c,
           Statut__c,
           Encadrant__c,
+          Encadrant__r.Name,
           Encadrant__r.Prenom__c,
           Encadrant__r.Nom__c
         FROM Sujet_PFE__c
@@ -388,6 +390,9 @@ public with sharing class StudentPortalController {
             ens.isSet('Prenom__c') ? ens.Prenom__c : null,
             ens.isSet('Nom__c') ? ens.Nom__c : null
           );
+          if (String.isBlank(item.supervisorName) && ens.isSet('Name')) {
+            item.supervisorName = ens.Name;
+          }
         }
         dto.availableSubjects.add(item);
       }
@@ -400,7 +405,9 @@ public with sharing class StudentPortalController {
     Map<String, Object> populated = pfe.getPopulatedFieldsAsMap();
     if (populated.containsKey('Sujet_PFE__r')) {
       SObject sujetPfe = pfe.getSObject('Sujet_PFE__r');
-      if (sujetPfe != null && String.isNotBlank((String) sujetPfe.get('Name'))) {
+      if (
+        sujetPfe != null && String.isNotBlank((String) sujetPfe.get('Name'))
+      ) {
         return (String) sujetPfe.get('Name');
       }
     }
