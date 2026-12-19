@@ -1,183 +1,204 @@
 <template>
-    <div class="mp-page">
-        <div class="mp-container">
-            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
-            <header class="mp-page-header">
-                <div class="mp-page-icon-wrap">
-                    <lightning-icon
-                        icon-name="utility:case"
-                        size="small"
-                        class="mp-page-icon"
-                    ></lightning-icon>
-                </div>
-                <div>
-                    <h1 class="mp-page-title">My Supervised Projects</h1>
-                    <p class="mp-page-subtitle">
-                        View and track the Final Year Projects (PFE) supervised by you
-                    </p>
-                </div>
-            </header>
-
-            <!-- ═══════════════  STATISTICS PLACEHOLDERS  ═══════════════ -->
-            <section class="pg-stats-grid pg-stats-3" aria-label="Supervised Projects Summary">
-                <article class="mp-card pg-stat-card">
-                    <div class="pg-stat-top">
-                        <span class="pg-stat-label">Total Projects</span>
-                        <div class="pg-stat-icon-wrap pg-icon-navy">
-                            <lightning-icon
-                                icon-name="utility:case"
-                                size="x-small"
-                                class="pg-ic-primary"
-                            ></lightning-icon>
-                        </div>
-                    </div>
-                    <p class="pg-stat-value">{totalCount}</p>
-                    <p class="pg-stat-caption">All assigned supervised projects</p>
-                </article>
-
-                <article class="mp-card pg-stat-card">
-                    <div class="pg-stat-top">
-                        <span class="pg-stat-label">Active Projects</span>
-                        <div class="pg-stat-icon-wrap pg-icon-blue">
-                            <lightning-icon
-                                icon-name="utility:clock"
-                                size="x-small"
-                                class="pg-ic-accent"
-                            ></lightning-icon>
-                        </div>
-                    </div>
-                    <p class="pg-stat-value">{activeCount}</p>
-                    <p class="pg-stat-caption">Currently in progress</p>
-                </article>
-
-                <article class="mp-card pg-stat-card">
-                    <div class="pg-stat-top">
-                        <span class="pg-stat-label">Completed Projects</span>
-                        <div class="pg-stat-icon-wrap pg-icon-green">
-                            <lightning-icon
-                                icon-name="utility:check"
-                                size="x-small"
-                                class="pg-ic-success"
-                            ></lightning-icon>
-                        </div>
-                    </div>
-                    <p class="pg-stat-value">{completedCount}</p>
-                    <p class="pg-stat-caption">Finished and defended</p>
-                </article>
-            </section>
-
-            <!-- ═══════════════  SEARCH & FILTERS  ═══════════════ -->
-            <section class="mp-card pg-filter-card" aria-label="Search and Filters">
-                <div class="pg-filter-grid pg-filter-3">
-                    <div class="pg-field">
-                        <label for="project-search" class="pg-field-label">Search</label>
-                        <div class="pg-search-wrap">
-                            <lightning-icon
-                                icon-name="utility:search"
-                                size="xx-small"
-                                class="pg-search-icon"
-                            ></lightning-icon>
-                            <input
-                                id="project-search"
-                                type="search"
-                                class="pg-input pg-input-search"
-                                placeholder="Search by project title or student name..."
-                                aria-label="Search by project title or student name"
-                                value={searchTerm}
-                                oninput={handleSearchChange}
-                            />
-                        </div>
-                    </div>
-
-                    <div class="pg-field">
-                        <label for="project-status" class="pg-field-label">Status</label>
-                        <select id="project-status" class="pg-select" aria-label="Filter by status" onchange={handleStatusChange}>
-                            <option value="">All Statuses</option>
-                            <option value="En cours">En cours</option>
-                            <option value="Terminé">Terminé</option>
-                            <option value="Soutenu">Soutenu</option>
-                        </select>
-                    </div>
-
-                    <div class="pg-field">
-                        <label for="project-year" class="pg-field-label">Academic Year</label>
-                        <select
-                            id="project-year"
-                            class="pg-select"
-                            aria-label="Filter by academic year"
-                        >
-                            <option value="">All Academic Years</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ═══════════════  PROJECTS DISPLAY AREA  ═══════════════ -->
-            <section class="mp-card" aria-label="Supervised Projects List">
-                <div class="mp-card-header">
-                    <div class="mp-card-header-left">
-                        <lightning-icon
-                            icon-name="utility:list"
-                            size="x-small"
-                            class="mp-card-header-icon"
-                        ></lightning-icon>
-                        <h2 class="mp-card-title">Supervised Projects</h2>
-                    </div>
-                    <span class="mp-badge mp-badge-neutral">{totalCount} Projects</span>
-                </div>
-
-                <div class="mp-card-body">
-                    <template lwc:if={isLoading}>
-                        <div class="pg-empty-state">
-                            <lightning-spinner alternative-text="Loading projects" size="medium"></lightning-spinner>
-                        </div>
-                    </template>
-                    <template lwc:elseif={errorMessage}>
-                        <div class="pg-empty-state" role="alert">
-                            <h3 class="pg-empty-title">Unable to Load Supervised Projects</h3>
-                            <p class="pg-empty-desc">{errorMessage}</p>
-                        </div>
-                    </template>
-                    <template lwc:elseif={hasProjects}>
-                        <div style="display:flex;flex-direction:column;gap:0.75rem;">
-                            <template for:each={filteredProjects} for:item="proj">
-                                <article key={proj.id} style="border:1px solid #e2e8f0;border-radius:10px;padding:0.9rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
-                                    <div>
-                                        <strong style="color:#0f172a;font-size:0.95rem;">{proj.title}</strong>
-                                        <p style="margin:0.25rem 0 0;color:#475569;font-size:0.8125rem;">
-                                            <template lwc:if={proj.groupName}>
-                                                <span>Group: {proj.groupName}</span>
-                                            </template>
-                                            <template lwc:if={proj.teamLeaderName}>
-                                                <span> &middot; Leader: {proj.teamLeaderName}</span>
-                                            </template>
-                                            <template lwc:if={proj.startDate}>
-                                                <span> &middot; Start: {proj.startDate}</span>
-                                            </template>
-                                        </p>
-                                    </div>
-                                    <span class="mp-badge mp-badge-neutral">{proj.status}</span>
-                                </article>
-                            </template>
-                        </div>
-                    </template>
-                    <template lwc:else>
-                        <div class="pg-empty-state">
-                            <div class="pg-empty-icon-wrap">
-                                <lightning-icon
-                                    icon-name="utility:case"
-                                    size="medium"
-                                    class="pg-empty-icon"
-                                ></lightning-icon>
-                            </div>
-                            <h3 class="pg-empty-title">No supervised projects yet</h3>
-                            <p class="pg-empty-desc">
-                                You do not have any supervised PFE projects matching the current filter.
-                            </p>
-                        </div>
-                    </template>
-                </div>
-            </section>
+  <div class="mp-page">
+    <div class="mp-container">
+      <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+      <header class="mp-page-header">
+        <div class="mp-page-icon-wrap">
+          <lightning-icon
+            icon-name="utility:case"
+            size="small"
+            class="mp-page-icon"
+          ></lightning-icon>
         </div>
+        <div>
+          <h1 class="mp-page-title">My Supervised Projects</h1>
+          <p class="mp-page-subtitle">
+            View and track the Final Year Projects (PFE) supervised by you
+          </p>
+        </div>
+      </header>
+
+      <!-- ═══════════════  STATISTICS PLACEHOLDERS  ═══════════════ -->
+      <section
+        class="pg-stats-grid pg-stats-3"
+        aria-label="Supervised Projects Summary"
+      >
+        <article class="mp-card pg-stat-card">
+          <div class="pg-stat-top">
+            <span class="pg-stat-label">Total Projects</span>
+            <div class="pg-stat-icon-wrap pg-icon-navy">
+              <lightning-icon
+                icon-name="utility:case"
+                size="x-small"
+                class="pg-ic-primary"
+              ></lightning-icon>
+            </div>
+          </div>
+          <p class="pg-stat-value">{totalCount}</p>
+          <p class="pg-stat-caption">All assigned supervised projects</p>
+        </article>
+
+        <article class="mp-card pg-stat-card">
+          <div class="pg-stat-top">
+            <span class="pg-stat-label">Active Projects</span>
+            <div class="pg-stat-icon-wrap pg-icon-blue">
+              <lightning-icon
+                icon-name="utility:clock"
+                size="x-small"
+                class="pg-ic-accent"
+              ></lightning-icon>
+            </div>
+          </div>
+          <p class="pg-stat-value">{activeCount}</p>
+          <p class="pg-stat-caption">Currently in progress</p>
+        </article>
+
+        <article class="mp-card pg-stat-card">
+          <div class="pg-stat-top">
+            <span class="pg-stat-label">Completed Projects</span>
+            <div class="pg-stat-icon-wrap pg-icon-green">
+              <lightning-icon
+                icon-name="utility:check"
+                size="x-small"
+                class="pg-ic-success"
+              ></lightning-icon>
+            </div>
+          </div>
+          <p class="pg-stat-value">{completedCount}</p>
+          <p class="pg-stat-caption">Finished and defended</p>
+        </article>
+      </section>
+
+      <!-- ═══════════════  SEARCH & FILTERS  ═══════════════ -->
+      <section class="mp-card pg-filter-card" aria-label="Search and Filters">
+        <div class="pg-filter-grid pg-filter-2">
+          <div class="pg-field">
+            <label for="project-search" class="pg-field-label">Search</label>
+            <div class="pg-search-wrap">
+              <lightning-icon
+                icon-name="utility:search"
+                size="xx-small"
+                class="pg-search-icon"
+              ></lightning-icon>
+              <input
+                id="project-search"
+                type="search"
+                class="pg-input pg-input-search"
+                placeholder="Search by project title or student name..."
+                aria-label="Search by project title or student name"
+                value={searchTerm}
+                oninput={handleSearchChange}
+              />
+            </div>
+          </div>
+
+          <div class="pg-field">
+            <label for="project-status" class="pg-field-label">Status</label>
+            <select
+              id="project-status"
+              class="pg-select"
+              aria-label="Filter by status"
+              onchange={handleStatusChange}
+            >
+              <option value="">All Statuses</option>
+              <option value="En cours">En cours</option>
+              <option value="Terminé">Terminé</option>
+              <option value="Soutenu">Soutenu</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════  PROJECTS DISPLAY AREA  ═══════════════ -->
+      <section class="mp-card" aria-label="Supervised Projects List">
+        <div class="mp-card-header">
+          <div class="mp-card-header-left">
+            <lightning-icon
+              icon-name="utility:list"
+              size="x-small"
+              class="mp-card-header-icon"
+            ></lightning-icon>
+            <h2 class="mp-card-title">Supervised Projects</h2>
+          </div>
+          <span class="mp-badge mp-badge-neutral">{totalCount} Projects</span>
+        </div>
+
+        <div class="mp-card-body">
+          <template lwc:if={isLoading}>
+            <div class="pg-empty-state">
+              <lightning-spinner
+                alternative-text="Loading projects"
+                size="medium"
+              ></lightning-spinner>
+            </div>
+          </template>
+          <template lwc:elseif={errorMessage}>
+            <div class="pg-empty-state" role="alert">
+              <h3 class="pg-empty-title">Unable to Load Supervised Projects</h3>
+              <p class="pg-empty-desc">{errorMessage}</p>
+            </div>
+          </template>
+          <template lwc:elseif={hasProjects}>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem">
+              <template for:each={filteredProjects} for:item="proj">
+                <article
+                  key={proj.id}
+                  style="
+                    border: 1px solid #e2e8f0;
+                    border-radius: 10px;
+                    padding: 0.9rem 1rem;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 1rem;
+                    flex-wrap: wrap;
+                  "
+                >
+                  <div>
+                    <strong style="color: #0f172a; font-size: 0.95rem"
+                      >{proj.title}</strong
+                    >
+                    <p
+                      style="
+                        margin: 0.25rem 0 0;
+                        color: #475569;
+                        font-size: 0.8125rem;
+                      "
+                    >
+                      <template lwc:if={proj.groupName}>
+                        <span>Group: {proj.groupName}</span>
+                      </template>
+                      <template lwc:if={proj.teamLeaderName}>
+                        <span> &middot; Leader: {proj.teamLeaderName}</span>
+                      </template>
+                      <template lwc:if={proj.startDate}>
+                        <span> &middot; Start: {proj.startDate}</span>
+                      </template>
+                    </p>
+                  </div>
+                  <span class="mp-badge mp-badge-neutral">{proj.status}</span>
+                </article>
+              </template>
+            </div>
+          </template>
+          <template lwc:else>
+            <div class="pg-empty-state">
+              <div class="pg-empty-icon-wrap">
+                <lightning-icon
+                  icon-name="utility:case"
+                  size="medium"
+                  class="pg-empty-icon"
+                ></lightning-icon>
+              </div>
+              <h3 class="pg-empty-title">No supervised projects yet</h3>
+              <p class="pg-empty-desc">
+                You do not have any supervised PFE projects matching the current
+                filter.
+              </p>
+            </div>
+          </template>
+        </div>
+      </section>
     </div>
+  </div>
 </template>
