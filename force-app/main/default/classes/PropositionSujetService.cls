@@ -127,7 +127,9 @@ public with sharing class PropositionSujetService {
           Etudiant_proposant__r.Nom__c,
           Etudiant_proposant__r.Type_Etudiant__c
         FROM Sujet_PFE__c
-        WHERE Encadrant__c = :teacherId AND Type_de_proposition__c = :TYPE_ETUDIANT
+        WHERE
+          Encadrant__c = :teacherId
+          AND Type_de_proposition__c = :TYPE_ETUDIANT
         ORDER BY CreatedDate DESC
         LIMIT 200
       ];
@@ -184,6 +186,10 @@ public with sharing class PropositionSujetService {
           Type_de_proposition__c,
           Encadrant__c,
           Etudiant_proposant__c,
+          Etudiant_proposant__r.Name,
+          Etudiant_proposant__r.Email__c,
+          Etudiant_proposant__r.Nom__c,
+          Etudiant_proposant__r.Prenom__c,
           Etudiant_proposant__r.Type_Etudiant__c,
           Etudiant_proposant__r.Utilisateur_Salesforce__c
         FROM Sujet_PFE__c
@@ -372,9 +378,7 @@ public with sharing class PropositionSujetService {
 
     String resolvedSpec = String.isNotBlank(specialite)
       ? SpecializationNormalizer.normalizeForStorage(specialite)
-      : (etu.Sp_cialit__r != null
-          ? etu.Sp_cialit__r.Name
-          : etu.Specialite__c);
+      : (etu.Sp_cialit__r != null ? etu.Sp_cialit__r.Name : etu.Specialite__c);
 
     Sujet_PFE__c s = new Sujet_PFE__c(
       Name = titre,
@@ -582,7 +586,8 @@ public with sharing class PropositionSujetService {
     String allowedTrack = requireResponsibleTrack();
     return (List<Sujet_PFE__c>) Security.stripInaccessible(
         AccessType.READABLE,
-        new ProposalAccessReader().findResponsibleProposals(motCle, allowedTrack)
+        new ProposalAccessReader()
+          .findResponsibleProposals(motCle, allowedTrack)
       )
       .getRecords();
   }
@@ -605,6 +610,11 @@ public with sharing class PropositionSujetService {
         : 'Le responsable a accepté votre proposition. En attente de l\'approbation de l\'encadrant.',
       reader
     );
+    envoyerEmailResultat(
+      updated,
+      'ACCEPTÉ ✅',
+      'Félicitations, votre sujet a été accepté.'
+    );
     return updated;
   }
 
@@ -622,6 +632,7 @@ public with sharing class PropositionSujetService {
       throw new MetierException(ex.getDmlMessage(0));
     }
     notifyStudentDecision(s, 'Décision responsable : Refusé', motif, reader);
+    envoyerEmailResultat(s, 'REFUSÉ ❌', motif);
     return s;
   }
 
@@ -647,6 +658,7 @@ public with sharing class PropositionSujetService {
       commentaire,
       reader
     );
+    envoyerEmailResultat(s, 'MODIFICATION DEMANDÉE 📝', commentaire);
     return s;
   }
 
@@ -853,8 +865,111 @@ public with sharing class PropositionSujetService {
       );
     } catch (DmlException ex) {
       System.debug(
-        'Notification insert skipped for proposal ' + s.Id + ': ' + ex.getMessage()
+        'Notification insert skipped for proposal ' +
+          s.Id +
+          ': ' +
+          ex.getMessage()
       );
+    }
+  }
+
+  private static void envoyerEmailResultat(
+    Sujet_PFE__c s,
+    String resultat,
+    String commentaire
+  ) {
+    Etudiant__c etu = s != null ? s.Etudiant_proposant__r : null;
+    if (etu == null || String.isBlank(etu.Email__c)) {
+      System.debug('⚠️ Impossible d\'envoyer l\'email : étudiant sans email');
+      return;
+    }
+
+    String studentName = buildStudentDisplayName(etu);
+    String proposalTitle = String.isNotBlank(s.Name) ? s.Name : 'Sans titre';
+    String statusLabel = String.isNotBlank(s.Statut__c)
+      ? s.Statut__c
+      : 'Non défini';
+    Boolean hasComment = String.isNotBlank(commentaire);
+
+    String subject;
+    String body = 'Bonjour ' + studentName + ',\n\n';
+
+    if (String.isNotBlank(resultat) && resultat.contains('ACCEPTÉ')) {
+      subject =
+        'Félicitations ' +
+        studentName +
+        ' ! Proposition PFE acceptée par le Responsable';
+      body +=
+        'Félicitations ! Votre proposition de sujet PFE intitulée "' +
+        proposalTitle +
+        '" a été approuvée par le Responsable PFE.\n\n';
+      body += 'Décision du Responsable PFE : ' + resultat + '\n';
+      body += 'Statut actuel : ' + statusLabel + '\n';
+      if (s.Statut__c == STATUT_DISPONIBLE) {
+        body += 'Les deux approbations requises (encadrant et responsable) ont été obtenues. Votre proposition est désormais validée et disponible.\n\n';
+      } else {
+        body += 'Le Responsable PFE a approuvé votre proposition. Celle-ci reste actuellement en attente de la validation de votre encadrant.\n\n';
+      }
+      if (hasComment) {
+        body +=
+          'Commentaire du Responsable PFE :\n' +
+          commentaire.trim() +
+          '\n\n';
+      }
+      body += 'Nous vous souhaitons beaucoup de succès pour la suite de votre projet.\n\n';
+      body += 'Cordialement,\nL\'équipe PFE';
+    } else if (String.isNotBlank(resultat) && resultat.contains('REFUSÉ')) {
+      subject =
+        'Décision du Responsable PFE : Proposition refusée - ' + proposalTitle;
+      body +=
+        'Nous vous informons que votre proposition de sujet PFE intitulée "' +
+        proposalTitle +
+        '" a été refusée par le Responsable PFE.\n\n';
+      body += 'Décision du Responsable PFE : ' + resultat + '\n';
+      body += 'Statut actuel : ' + statusLabel + '\n\n';
+      if (hasComment) {
+        body +=
+          'Motif / Commentaire du Responsable PFE :\n' +
+          commentaire.trim() +
+          '\n\n';
+      }
+      body += 'Cette proposition ne peut pas être poursuivie en l\'état. Vous pouvez toutefois soumettre une nouvelle proposition depuis votre espace étudiant.\n\n';
+      body += 'Nous restons à votre disposition pour toute question.\n\n';
+      body += 'Cordialement,\nL\'équipe PFE';
+    } else {
+      subject =
+        'Décision du Responsable PFE : Modifications demandées - ' +
+        proposalTitle;
+      body +=
+        'Votre proposition de sujet PFE intitulée "' +
+        proposalTitle +
+        '" a été examinée par le Responsable PFE et nécessite des modifications avant validation.\n\n';
+      if (String.isNotBlank(resultat)) {
+        body += 'Décision du Responsable PFE : ' + resultat + '\n';
+      }
+      body += 'Statut actuel : ' + statusLabel + '\n\n';
+      if (hasComment) {
+        body +=
+          'Modifications demandées / Commentaire du Responsable PFE :\n' +
+          commentaire.trim() +
+          '\n\n';
+      }
+      body += 'Nous vous invitons à consulter ces remarques et à mettre à jour votre proposition depuis votre portail étudiant.\n\n';
+      body += 'Bon courage pour la révision de votre sujet.\n\n';
+      body += 'Cordialement,\nL\'équipe PFE';
+    }
+
+    Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+    mail.setToAddresses(new List<String>{ etu.Email__c });
+    mail.setSubject(subject);
+    mail.setPlainTextBody(body);
+    mail.setSaveAsActivity(false);
+
+    try {
+      Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+      System.debug('✅ Email envoyé à : ' + etu.Email__c);
+    } catch (Exception e) {
+      System.debug('❌ Erreur envoi email : ' + e.getMessage());
     }
   }
 }
