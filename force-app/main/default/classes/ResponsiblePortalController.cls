@@ -261,11 +261,97 @@ public with sharing class ResponsiblePortalController {
       );
     }
 
-    public Integer countCatalogueSubjects() {
-      return Database.countQuery(
-        'SELECT COUNT() FROM Sujet_PFE__c WHERE Statut__c != \'Archivé\'',
+    public Integer countCatalogueSubjects(
+      String callerTrack,
+      String allowedStudentTrack
+    ) {
+      Set<String> allowedPaths = new Set<String>{ callerTrack, 'BOTH' };
+      return Database.countQueryWithBinds(
+        'SELECT COUNT() FROM Sujet_PFE__c ' +
+          'WHERE Statut__c = \'Disponible\' ' +
+          'AND ((Type_de_proposition__c = \'Enseignant\' AND Study_Path__c IN :allowedPaths) ' +
+          'OR (Type_de_proposition__c = \'Étudiant\' AND Etudiant_proposant__r.Type_Etudiant__c = :allowedStudentTrack))',
+        new Map<String, Object>{
+          'allowedPaths' => allowedPaths,
+          'allowedStudentTrack' => allowedStudentTrack
+        },
         AccessLevel.SYSTEM_MODE
       );
+    }
+
+    public List<Sujet_PFE__c> queryPendingStudentSujetsForPreview(
+      String allowedStudentTrack,
+      Integer rowLimit
+    ) {
+      return Database.queryWithBinds(
+        'SELECT Id, Name, Description__c, Technologies_utilisees__c, ' +
+          'Specialite__c, Date_de_proposition__c, D_cision_responsable__c, ' +
+          'Etudiant_proposant__r.Name ' +
+          'FROM Sujet_PFE__c ' +
+          'WHERE Type_de_proposition__c = \'Étudiant\' ' +
+          'AND Etudiant_proposant__r.Type_Etudiant__c = :allowedStudentTrack ' +
+          'AND (D_cision_responsable__c = :pending OR D_cision_responsable__c = null) ' +
+          'ORDER BY Date_de_proposition__c DESC NULLS LAST, CreatedDate DESC ' +
+          'LIMIT :rowLimit',
+        new Map<String, Object>{
+          'allowedStudentTrack' => allowedStudentTrack,
+          'pending' => DECISION_PENDING,
+          'rowLimit' => rowLimit
+        },
+        AccessLevel.SYSTEM_MODE
+      );
+    }
+
+    public List<AggregateResult> aggregateStudentSujetCounts(
+      String allowedStudentTrack
+    ) {
+      return Database.queryWithBinds(
+        'SELECT D_cision_responsable__c status, COUNT(Id) cnt ' +
+          'FROM Sujet_PFE__c ' +
+          'WHERE Type_de_proposition__c = \'Étudiant\' ' +
+          'AND Etudiant_proposant__r.Type_Etudiant__c = :allowedStudentTrack ' +
+          'GROUP BY D_cision_responsable__c',
+        new Map<String, Object>{ 'allowedStudentTrack' => allowedStudentTrack },
+        AccessLevel.SYSTEM_MODE
+      );
+    }
+
+    public List<Sujet_PFE__c> queryTeacherSubjectsForDashboard(
+      String callerTrack
+    ) {
+      Set<String> allowedPaths = new Set<String>{ callerTrack, 'BOTH' };
+      return Database.queryWithBinds(
+        'SELECT Id, Name, Description__c, Technologies_utilisees__c, ' +
+          'Specialite__c, Date_de_proposition__c, Encadrant__r.Name, ' +
+          'Statut__c, Study_Path__c, Decision_prise_par__c ' +
+          'FROM Sujet_PFE__c ' +
+          'WHERE Type_de_proposition__c = \'Enseignant\' ' +
+          'AND Study_Path__c IN :allowedPaths ' +
+          'ORDER BY Date_de_proposition__c DESC NULLS LAST, CreatedDate DESC',
+        new Map<String, Object>{ 'allowedPaths' => allowedPaths },
+        AccessLevel.SYSTEM_MODE
+      );
+    }
+
+    public Map<Id, String> findResponsibleTracksByUserIds(Set<Id> userIds) {
+      Map<Id, String> tracksByUser = new Map<Id, String>();
+      if (userIds == null || userIds.isEmpty()) {
+        return tracksByUser;
+      }
+      List<Responsable_c__c> rows = Database.queryWithBinds(
+        'SELECT User__c, Type_responsable__c ' +
+          'FROM Responsable_c__c ' +
+          'WHERE User__c IN :userIds ' +
+          'ORDER BY CreatedDate DESC',
+        new Map<String, Object>{ 'userIds' => userIds },
+        AccessLevel.SYSTEM_MODE
+      );
+      for (Responsable_c__c resp : rows) {
+        if (resp.User__c != null && !tracksByUser.containsKey(resp.User__c)) {
+          tracksByUser.put(resp.User__c, resp.Type_responsable__c);
+        }
+      }
+      return tracksByUser;
     }
 
     public Integer countUnreadNotifications(Id userId) {
@@ -302,16 +388,27 @@ public with sharing class ResponsiblePortalController {
       );
     }
 
-    public List<Sujet_PFE__c> queryCatalogue(Integer rowLimit) {
+    public List<Sujet_PFE__c> queryCatalogue(
+      Integer rowLimit,
+      String callerTrack,
+      String allowedStudentTrack
+    ) {
+      Set<String> allowedPaths = new Set<String>{ callerTrack, 'BOTH' };
       return Database.queryWithBinds(
         'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, Technologies_utilisees__c, ' +
           'Specialite__c, Statut__c, Type_de_proposition__c, Date_de_proposition__c, ' +
           'Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c ' +
           'FROM Sujet_PFE__c ' +
-          'WHERE Statut__c != \'Archivé\' ' +
+          'WHERE Statut__c = \'Disponible\' ' +
+          'AND ((Type_de_proposition__c = \'Enseignant\' AND Study_Path__c IN :allowedPaths) ' +
+          'OR (Type_de_proposition__c = \'Étudiant\' AND Etudiant_proposant__r.Type_Etudiant__c = :allowedStudentTrack)) ' +
           'ORDER BY CreatedDate DESC ' +
           'LIMIT :rowLimit',
-        new Map<String, Object>{ 'rowLimit' => rowLimit },
+        new Map<String, Object>{
+          'rowLimit' => rowLimit,
+          'allowedPaths' => allowedPaths,
+          'allowedStudentTrack' => allowedStudentTrack
+        },
         AccessLevel.SYSTEM_MODE
       );
     }
@@ -429,8 +526,8 @@ public with sharing class ResponsiblePortalController {
           ) {
             continue;
           }
-          studentAvg = (stu.Moyenne_3eme_Annee__c + stu.Moyenne_4eme_Annee__c) /
-            2;
+          studentAvg =
+            (stu.Moyenne_3eme_Annee__c + stu.Moyenne_4eme_Annee__c) / 2;
         }
 
         validCount++;
@@ -521,10 +618,7 @@ public with sharing class ResponsiblePortalController {
         Map<Id, List<Membre_Groupe__c>> activeMembersByGroupId = new Map<Id, List<Membre_Groupe__c>>();
         if (!groupIds.isEmpty()) {
           for (Membre_Groupe__c member : [
-            SELECT
-              Groupe__c,
-              Etudiant__c,
-              Etudiant__r.Sp_cialit__r.Name
+            SELECT Groupe__c, Etudiant__c, Etudiant__r.Sp_cialit__r.Name
             FROM Membre_Groupe__c
             WHERE
               Groupe__c IN :groupIds
@@ -801,7 +895,6 @@ public with sharing class ResponsiblePortalController {
 
     Boolean hasFieldAccess =
       Schema.sObjectType.Etudiant__c.fields.Type_Etudiant__c.isAccessible() &&
-      Schema.sObjectType.Etudiant__c.fields.Specialite__c.isAccessible() &&
       Schema.sObjectType.Etudiant__c.fields.Sp_cialit__c.isAccessible() &&
       Schema.sObjectType.Etudiant__c.fields.Moyenne_M1__c.isAccessible() &&
       Schema.sObjectType.Etudiant__c.fields.Moyenne_3eme_Annee__c.isAccessible() &&
@@ -901,20 +994,6 @@ public with sharing class ResponsiblePortalController {
           dto.modificationCount = cnt;
         }
       }
-
-      List<proposition_sujet__c> rawPending = reader.queryProposals(
-        true,
-        DASHBOARD_PREVIEW_LIMIT
-      );
-      SObjectAccessDecision dec = Security.stripInaccessible(
-        AccessType.READABLE,
-        rawPending
-      );
-      for (
-        proposition_sujet__c p : (List<proposition_sujet__c>) dec.getRecords()
-      ) {
-        dto.pendingProposals.add(mapProposal(p));
-      }
     }
 
     if (!Schema.sObjectType.Sujet_PFE__c.isAccessible()) {
@@ -922,7 +1001,93 @@ public with sharing class ResponsiblePortalController {
         'You do not have permission to read the PFE subjects catalogue.'
       );
     } else {
-      dto.catalogueCount = reader.countCatalogueSubjects();
+      String callerTrack = auth.responsible.Type_responsable__c;
+      dto.catalogueCount = reader.countCatalogueSubjects(
+        callerTrack,
+        auth.allowedStudentTrack
+      );
+
+      // 1. Student-submitted proposals stored on Sujet_PFE__c (filtered by study path)
+      for (
+        AggregateResult ar : reader.aggregateStudentSujetCounts(
+          auth.allowedStudentTrack
+        )
+      ) {
+        String statusVal = (String) ar.get('status');
+        Integer cnt = (Integer) ar.get('cnt');
+        if (statusVal == DECISION_PENDING || String.isBlank(statusVal)) {
+          dto.pendingCount += cnt;
+        } else if (statusVal == 'Accepté') {
+          dto.acceptedCount += cnt;
+        } else if (statusVal == 'Refusé') {
+          dto.rejectedCount += cnt;
+        } else if (statusVal == DECISION_MODIFICATION) {
+          dto.modificationCount += cnt;
+        }
+      }
+
+      Set<Id> previewIds = new Set<Id>();
+      List<Sujet_PFE__c> pendingStudentPreview = (List<Sujet_PFE__c>) Security.stripInaccessible(
+          AccessType.READABLE,
+          reader.queryPendingStudentSujetsForPreview(
+            auth.allowedStudentTrack,
+            DASHBOARD_PREVIEW_LIMIT
+          )
+        )
+        .getRecords();
+      for (Sujet_PFE__c s : pendingStudentPreview) {
+        if (dto.pendingProposals.size() >= DASHBOARD_PREVIEW_LIMIT) {
+          break;
+        }
+        if (!previewIds.contains(s.Id)) {
+          previewIds.add(s.Id);
+          dto.pendingProposals.add(mapSujetToPreviewItem(s, 'Student'));
+        }
+      }
+
+      // 2. Teacher-proposed subjects stored on Sujet_PFE__c (filtered by Study_Path__c)
+      List<Sujet_PFE__c> teacherSubjects = reader.queryTeacherSubjectsForDashboard(
+        callerTrack
+      );
+      Set<Id> firstDeciderIds = new Set<Id>();
+      for (Sujet_PFE__c s : teacherSubjects) {
+        if (s.Decision_prise_par__c != null) {
+          firstDeciderIds.add(s.Decision_prise_par__c);
+        }
+      }
+      Map<Id, String> deciderTracks = reader.findResponsibleTracksByUserIds(
+        firstDeciderIds
+      );
+      Set<Id> countedTeacherIds = new Set<Id>();
+      for (Sujet_PFE__c s : teacherSubjects) {
+        if (countedTeacherIds.contains(s.Id)) {
+          continue;
+        }
+        countedTeacherIds.add(s.Id);
+        if (s.Statut__c == 'Disponible') {
+          dto.acceptedCount += 1;
+        } else if (s.Statut__c == 'Refusé') {
+          dto.rejectedCount += 1;
+        } else if (s.Statut__c == 'En attente') {
+          Boolean callerAlreadyApproved =
+            s.Study_Path__c == 'BOTH' &&
+            s.Decision_prise_par__c != null &&
+            (s.Decision_prise_par__c == currentUserId ||
+            deciderTracks.get(s.Decision_prise_par__c) == callerTrack);
+          if (callerAlreadyApproved) {
+            dto.acceptedCount += 1;
+          } else {
+            dto.pendingCount += 1;
+            if (
+              dto.pendingProposals.size() < DASHBOARD_PREVIEW_LIMIT &&
+              !previewIds.contains(s.Id)
+            ) {
+              previewIds.add(s.Id);
+              dto.pendingProposals.add(mapSujetToPreviewItem(s, 'Teacher'));
+            }
+          }
+        }
+      }
     }
 
     if (!Schema.sObjectType.Notification__c.isAccessible()) {
@@ -938,7 +1103,7 @@ public with sharing class ResponsiblePortalController {
 
   @AuraEnabled(cacheable=true)
   public static ProposalsPageDTO getProposalsAndCatalogue() {
-    requireResponsibleContext();
+    AuthContext auth = requireResponsibleContext();
     ProposalsPageDTO dto = new ProposalsPageDTO();
     PrivilegedReader reader = new PrivilegedReader();
 
@@ -965,7 +1130,11 @@ public with sharing class ResponsiblePortalController {
         'You do not have permission to read the PFE subjects catalogue.'
       );
     } else {
-      List<Sujet_PFE__c> rawCat = reader.queryCatalogue(LIST_LIMIT);
+      List<Sujet_PFE__c> rawCat = reader.queryCatalogue(
+        LIST_LIMIT,
+        auth.responsible.Type_responsable__c,
+        auth.allowedStudentTrack
+      );
       SObjectAccessDecision decCat = Security.stripInaccessible(
         AccessType.READABLE,
         rawCat
@@ -1122,6 +1291,39 @@ public with sharing class ResponsiblePortalController {
         reader.insertNotification(notif);
       }
     }
+  }
+
+  private static ProposalItem mapSujetToPreviewItem(
+    Sujet_PFE__c s,
+    String proposerType
+  ) {
+    ProposalItem item = new ProposalItem();
+    item.id = s.Id;
+    item.title = s.Name;
+    item.description = s.isSet('Description__c') ? s.Description__c : null;
+    item.technologies = s.isSet('Technologies_utilisees__c')
+      ? s.Technologies_utilisees__c
+      : null;
+    item.specialtyName = s.isSet('Specialite__c') ? s.Specialite__c : null;
+    item.submissionDate = s.isSet('Date_de_proposition__c')
+      ? s.Date_de_proposition__c
+      : null;
+    item.decision = DECISION_PENDING;
+    item.proposerType = proposerType;
+    if (proposerType == 'Student') {
+      Etudiant__c etu = s.getPopulatedFieldsAsMap()
+          .containsKey('Etudiant_proposant__r')
+        ? (Etudiant__c) s.getSObject('Etudiant_proposant__r')
+        : null;
+      item.proposerName = (etu != null && etu.isSet('Name')) ? etu.Name : null;
+    } else {
+      Enseignant__c ens = s.getPopulatedFieldsAsMap()
+          .containsKey('Encadrant__r')
+        ? (Enseignant__c) s.getSObject('Encadrant__r')
+        : null;
+      item.proposerName = (ens != null && ens.isSet('Name')) ? ens.Name : null;
+    }
+    return item;
   }
 
   private static ProposalItem mapProposal(proposition_sujet__c p) {

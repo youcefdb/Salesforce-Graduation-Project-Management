@@ -98,12 +98,16 @@ export default class StudentPfe extends LightningElement {
   individualProposal = null;
   individualPfeActif = null;
   supervisorOptions = [];
+  supervisors = [];
+  supervisorSearchTerm = "";
+  isSupervisorDropdownOpen = false;
+  highlightedSupervisorIndex = -1;
   proposalTitle = "";
   proposalDescription = "";
   proposalObjectives = "";
   proposalProblem = "";
   proposalTechnologies = "";
-  proposalSpecialty = "";
+  studentSpecialty = "";
   proposalSupervisorId = "";
   newSupervisorId = "";
   proposalErrorMessage = "";
@@ -739,6 +743,66 @@ export default class StudentPfe extends LightningElement {
     return this.isSubmittingProposal ? "Updating..." : "Change Supervisor";
   }
 
+  get hasStudentSpecialty() {
+    return Boolean(this.studentSpecialty);
+  }
+
+  get filteredSupervisors() {
+    const query = String(this.supervisorSearchTerm || "")
+      .trim()
+      .toLowerCase();
+    const matches = !query
+      ? this.supervisors
+      : this.supervisors.filter(
+          (sup) =>
+            sup.name.toLowerCase().includes(query) ||
+            sup.grade.toLowerCase().includes(query)
+        );
+    return matches.map((sup, idx) => {
+      const isSelected = sup.id === this.proposalSupervisorId;
+      const isHighlighted = idx === this.highlightedSupervisorIndex;
+      const classes = ["sp-supervisor-option"];
+      if (isSelected) {
+        classes.push("sp-supervisor-option-selected");
+      }
+      if (isHighlighted) {
+        classes.push("sp-supervisor-option-highlighted");
+      }
+      return {
+        ...sup,
+        optionId: `sp-sup-opt-${sup.id}`,
+        isSelected,
+        optionClass: classes.join(" ")
+      };
+    });
+  }
+
+  get hasFilteredSupervisors() {
+    return this.filteredSupervisors.length > 0;
+  }
+
+  get selectedSupervisor() {
+    return (
+      this.supervisors.find((sup) => sup.id === this.proposalSupervisorId) ||
+      null
+    );
+  }
+
+  get activeSupervisorOptionId() {
+    const list = this.filteredSupervisors;
+    if (
+      this.highlightedSupervisorIndex >= 0 &&
+      this.highlightedSupervisorIndex < list.length
+    ) {
+      return list[this.highlightedSupervisorIndex].optionId;
+    }
+    return "";
+  }
+
+  get showSupervisorValidationError() {
+    return this.hasAttemptedProposalSubmit && !this.proposalSupervisorId;
+  }
+
   async loadIndividualProposalData() {
     this.isProposalLoading = true;
     try {
@@ -746,11 +810,19 @@ export default class StudentPfe extends LightningElement {
         etudiantDashboard(),
         listeEnseignants()
       ]);
-      this.supervisorOptions = (supervisors || []).map((ens) => ({
-        label: ens.Grade__c ? `${ens.Name} (${ens.Grade__c})` : ens.Name,
-        value: ens.Id
+      const supervisorList = Array.isArray(supervisors) ? supervisors : [];
+      this.supervisors = supervisorList.map((ens) => ({
+        id: ens.Id,
+        name: ens.Name || "",
+        grade: ens.Grade__c || "",
+        label: ens.Grade__c ? `${ens.Name} (${ens.Grade__c})` : ens.Name || ""
+      }));
+      this.supervisorOptions = this.supervisors.map((sup) => ({
+        label: sup.label,
+        value: sup.id
       }));
       if (dashRes?.ok) {
+        this.studentSpecialty = dashRes.etudiant?.Sp_cialit__r?.Name || "";
         this.individualProposal = dashRes.propositionActive || null;
         this.individualPfeActif = dashRes.pfeActif || null;
         if (this.individualProposal) {
@@ -806,17 +878,77 @@ export default class StudentPfe extends LightningElement {
     this.proposalSuccessMessage = "";
   }
 
-  handleProposalSpecialtyChange(event) {
-    this.proposalSpecialty = event.detail.value;
+  handleSupervisorSearchFocus() {
+    this.isSupervisorDropdownOpen = true;
+  }
+
+  handleSupervisorSearchInput(event) {
+    this.supervisorSearchTerm = event.target.value || "";
+    this.isSupervisorDropdownOpen = true;
+    this.highlightedSupervisorIndex = -1;
     this.proposalSuccessMessage = "";
   }
 
-  handleProposalSupervisorChange(event) {
-    this.proposalSupervisorId = event.detail.value;
+  handleSupervisorSearchBlur() {
+    this.isSupervisorDropdownOpen = false;
+    this.highlightedSupervisorIndex = -1;
+  }
+
+  handleSupervisorOptionMouseDown(event) {
+    event.preventDefault();
+  }
+
+  handleSelectSupervisor(event) {
+    const selectedId = event.currentTarget.dataset.id;
+    if (!selectedId) {
+      return;
+    }
+    this.proposalSupervisorId = selectedId;
+    this.isSupervisorDropdownOpen = false;
+    this.highlightedSupervisorIndex = -1;
     this.proposalSuccessMessage = "";
     this.proposalErrorMessage = "";
-    if (this.hasAttemptedProposalSubmit && event.target?.reportValidity) {
-      event.target.reportValidity();
+  }
+
+  handleClearSupervisor() {
+    this.proposalSupervisorId = "";
+    this.isSupervisorDropdownOpen = true;
+    this.highlightedSupervisorIndex = -1;
+    this.proposalSuccessMessage = "";
+  }
+
+  handleSupervisorSearchKeydown(event) {
+    const list = this.filteredSupervisors;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      this.isSupervisorDropdownOpen = true;
+      if (list.length > 0) {
+        this.highlightedSupervisorIndex =
+          (this.highlightedSupervisorIndex + 1) % list.length;
+      }
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      this.isSupervisorDropdownOpen = true;
+      if (list.length > 0) {
+        this.highlightedSupervisorIndex =
+          this.highlightedSupervisorIndex <= 0
+            ? list.length - 1
+            : this.highlightedSupervisorIndex - 1;
+      }
+    } else if (event.key === "Enter" && this.isSupervisorDropdownOpen) {
+      if (
+        this.highlightedSupervisorIndex >= 0 &&
+        this.highlightedSupervisorIndex < list.length
+      ) {
+        event.preventDefault();
+        this.proposalSupervisorId = list[this.highlightedSupervisorIndex].id;
+        this.isSupervisorDropdownOpen = false;
+        this.highlightedSupervisorIndex = -1;
+        this.proposalErrorMessage = "";
+      }
+    } else if (event.key === "Escape") {
+      this.isSupervisorDropdownOpen = false;
+      this.highlightedSupervisorIndex = -1;
     }
   }
 
@@ -830,6 +962,9 @@ export default class StudentPfe extends LightningElement {
       return;
     }
     this.hasAttemptedProposalSubmit = false;
+    this.supervisorSearchTerm = "";
+    this.isSupervisorDropdownOpen = false;
+    this.highlightedSupervisorIndex = -1;
     this.proposalErrorMessage = "";
     this.proposalSuccessMessage = "";
     this.isCreateProposalModalOpen = true;
@@ -840,6 +975,8 @@ export default class StudentPfe extends LightningElement {
       return;
     }
     this.hasAttemptedProposalSubmit = false;
+    this.isSupervisorDropdownOpen = false;
+    this.highlightedSupervisorIndex = -1;
     this.isCreateProposalModalOpen = false;
     this.proposalErrorMessage = "";
   }
@@ -865,6 +1002,11 @@ export default class StudentPfe extends LightningElement {
       this.proposalErrorMessage = "Proposal title is required.";
       return;
     }
+    if (!this.hasStudentSpecialty) {
+      this.proposalErrorMessage =
+        "Your academic specialty is missing from your profile. Please contact administration before submitting a proposal.";
+      return;
+    }
     if (!this.proposalSupervisorId) {
       this.proposalErrorMessage = "Please select a requested supervisor.";
       return;
@@ -877,7 +1019,7 @@ export default class StudentPfe extends LightningElement {
         objectifs: this.proposalObjectives,
         problematique: this.proposalProblem,
         technologies: this.proposalTechnologies,
-        specialite: this.proposalSpecialty,
+        specialite: this.studentSpecialty,
         enseignantId: this.proposalSupervisorId
       });
       if (res?.ok) {

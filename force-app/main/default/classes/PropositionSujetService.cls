@@ -36,7 +36,7 @@ public with sharing class PropositionSujetService {
     public List<Etudiant__c> findStudentByUserId(Id userId) {
       return Database.queryWithBinds(
         'SELECT Id, Name, Email__c, Nom__c, Prenom__c, Type_Etudiant__c, ' +
-          'Specialite__c, Sp_cialit__c, Sp_cialit__r.Name ' +
+          'Sp_cialit__c, Sp_cialit__r.Name ' +
           'FROM Etudiant__c ' +
           'WHERE Utilisateur_Salesforce__c = :userId ' +
           'ORDER BY CreatedDate DESC LIMIT 1',
@@ -376,9 +376,18 @@ public with sharing class PropositionSujetService {
       throw new MetierException('Vous avez déjà une proposition active.');
     }
 
-    String resolvedSpec = String.isNotBlank(specialite)
-      ? SpecializationNormalizer.normalizeForStorage(specialite)
-      : (etu.Sp_cialit__r != null ? etu.Sp_cialit__r.Name : etu.Specialite__c);
+    String rawSpecialty = (etu.Sp_cialit__c != null &&
+      etu.Sp_cialit__r != null)
+      ? etu.Sp_cialit__r.Name
+      : null;
+    String resolvedSpec = SpecializationNormalizer.normalizeForStorage(
+      rawSpecialty
+    );
+    if (String.isBlank(resolvedSpec)) {
+      throw new MetierException(
+        'Votre spécialité académique est introuvable dans votre profil. Veuillez contacter l\'administration.'
+      );
+    }
 
     Sujet_PFE__c s = new Sujet_PFE__c(
       Name = titre,

@@ -7,6 +7,10 @@ import toutesPropositions from "@salesforce/apex/PropositionSujetController.tout
 import responsableAccepte from "@salesforce/apex/PropositionSujetController.responsableAccepte";
 import responsableRefuse from "@salesforce/apex/PropositionSujetController.responsableRefuse";
 import responsableDemandeModification from "@salesforce/apex/PropositionSujetController.responsableDemandeModification";
+import getTeacherPendingSubjects from "@salesforce/apex/SujetDecisionController.getPropositionsEnAttente";
+import getTeacherReviewedSubjects from "@salesforce/apex/SujetDecisionController.getSujetsTraites";
+import accepterSujet from "@salesforce/apex/SujetDecisionController.accepterSujet";
+import refuserSujet from "@salesforce/apex/SujetDecisionController.refuserSujet";
 import {
   REFRESH_DOMAIN,
   subscribeRefresh,
@@ -53,6 +57,9 @@ export default class ResponsibleProposals extends LightningElement {
   wiredResult;
   pageData;
   individualProposals = [];
+  teacherPendingSubjects = [];
+  teacherReviewedSubjects = [];
+  teacherLoadWarning = "";
   searchTerm = "";
   searchTimer;
   errorMessage = "";
@@ -70,6 +77,10 @@ export default class ResponsibleProposals extends LightningElement {
     { label: "Accept Proposal", value: "Accepté" },
     { label: "Request Modification", value: "Modification demandée" },
     { label: "Reject Proposal", value: "Refusé" }
+  ];
+  teacherDecisionOptions = [
+    { label: "Accept Subject", value: "Accepté" },
+    { label: "Reject Subject", value: "Refusé" }
   ];
   pendingMountRefresh = false;
   targetRecordId = "";
@@ -93,7 +104,7 @@ export default class ResponsibleProposals extends LightningElement {
 
   connectedCallback() {
     this.pendingMountRefresh = true;
-    this.loadIndividualProposals();
+    this.loadAllPendingData();
     this.unsubscribeRefresh = subscribeRefresh(
       [
         REFRESH_DOMAIN.PROPOSALS,
@@ -101,12 +112,21 @@ export default class ResponsibleProposals extends LightningElement {
         REFRESH_DOMAIN.PROJECTS
       ],
       () => {
-        this.loadIndividualProposals();
+        this.loadAllPendingData();
         if (this.wiredResult) {
           refreshApex(this.wiredResult);
         }
       }
     );
+  }
+
+  async loadAllPendingData() {
+    await Promise.all([
+      this.loadIndividualProposals(),
+      this.loadTeacherPendingSubjects(),
+      this.loadTeacherReviewedSubjects()
+    ]);
+    this.focusTargetProposalIfReady();
   }
 
   disconnectedCallback() {
@@ -127,6 +147,11 @@ export default class ResponsibleProposals extends LightningElement {
         const responsibleDecision = row.D_cision_responsable__c || "En attente";
         return {
           id: row.Id,
+          sourceType: "student",
+          isStudentProposal: true,
+          isTeacherSubject: false,
+          sourceLabel: "Student Proposal",
+          sourceBadgeClass: "rp-source-chip rp-source-student",
           title: row.Name,
           studentName: row.Etudiant_proposant__r?.Name || "—",
           studyPath: row.Etudiant_proposant__r?.Type_Etudiant__c || "",
@@ -156,6 +181,100 @@ export default class ResponsibleProposals extends LightningElement {
         "Unable to load individual proposals.";
     } finally {
       this.isLoading = false;
+    }
+  }
+
+  mapTeacherSubject(row, isReviewed) {
+    const status = row.Statut__c || "En attente";
+    const studyPath = row.Study_Path__c || "";
+    const lmdSpecs = row.Specialites_LMD__c || "";
+    const ingSpecs = row.Specialites_INGENIEUR__c || "";
+    const firstDecision = row.D_cision_responsable__c || "En attente";
+    const secondDecision = row.Decision_Responsable_2__c || "En attente";
+    const isBothPath = studyPath === "BOTH";
+    const hasFirstDecisionRecorded = Boolean(
+      row.Decision_prise_par__c ||
+      (firstDecision && firstDecision !== "En attente")
+    );
+    const isAwaitingSecondApproval = Boolean(
+      isReviewed && isBothPath && status === "En attente"
+    );
+    const responsibleDecision = isReviewed
+      ? status === "Refusé"
+        ? "Refusé"
+        : "Accepté"
+      : "En attente";
+
+    let specialtySummary = "";
+    if (isBothPath) {
+      const parts = [];
+      if (lmdSpecs) parts.push(`LMD: ${lmdSpecs}`);
+      if (ingSpecs) parts.push(`INGENIEUR: ${ingSpecs}`);
+      specialtySummary = parts.join(" | ");
+    } else if (studyPath === "LMD") {
+      specialtySummary = lmdSpecs;
+    } else if (studyPath === "INGENIEUR") {
+      specialtySummary = ingSpecs;
+    }
+
+    return {
+      id: row.Id,
+      sourceType: "teacher",
+      isStudentProposal: false,
+      isTeacherSubject: true,
+      sourceLabel: "Teacher Subject",
+      sourceBadgeClass: "rp-source-chip rp-source-teacher",
+      title: row.Name,
+      studentName: "",
+      proposerName: row.Encadrant__r?.Name || "—",
+      supervisorName: row.Encadrant__r?.Name || "",
+      studyPath,
+      isBothPath,
+      isAwaitingSecondApproval,
+      specialtiesLmd: lmdSpecs,
+      specialtiesIng: ingSpecs,
+      specialtyName: specialtySummary,
+      submissionDate: row.Date_de_proposition__c || "",
+      description: row.Description__c || "",
+      objectives: "",
+      problemStatement: "",
+      technologies: "",
+      status,
+      firstDecision,
+      secondDecision,
+      hasFirstDecisionRecorded,
+      responsibleDecision,
+      statusBadgeClass: getDecisionBadgeClass(status),
+      firstDecisionBadgeClass: getDecisionBadgeClass(firstDecision),
+      secondDecisionBadgeClass: getDecisionBadgeClass(secondDecision),
+      comment: row.Commentaire_responsable__c || ""
+    };
+  }
+
+  async loadTeacherPendingSubjects() {
+    try {
+      const rows = await getTeacherPendingSubjects();
+      this.teacherLoadWarning = "";
+      this.teacherPendingSubjects = (rows || []).map((row) =>
+        this.mapTeacherSubject(row, false)
+      );
+    } catch (err) {
+      this.teacherPendingSubjects = [];
+      this.teacherLoadWarning =
+        err?.body?.message ||
+        err?.message ||
+        "Unable to load teacher pending subjects.";
+    }
+  }
+
+  async loadTeacherReviewedSubjects() {
+    try {
+      const rows = await getTeacherReviewedSubjects();
+      this.teacherReviewedSubjects = (rows || []).map((row) =>
+        this.mapTeacherSubject(row, true)
+      );
+    } catch {
+      this.teacherReviewedSubjects = [];
     }
   }
 
@@ -208,24 +327,69 @@ export default class ResponsibleProposals extends LightningElement {
     return this.isCatalogueTab ? "rp-tab rp-tab-active" : "rp-tab";
   }
 
-  get allProposals() {
-    return this.individualProposals;
+  filterTeacherListBySearch(list) {
+    const term = (this.searchTerm || "").trim().toLowerCase();
+    if (!term) {
+      return list;
+    }
+    return list.filter((subj) =>
+      (subj.title || "").toLowerCase().includes(term)
+    );
+  }
+
+  dedupeById(items, excludedIds) {
+    const result = [];
+    const seen = new Set(excludedIds || []);
+    for (const item of items) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        result.push(item);
+      }
+    }
+    return result;
   }
 
   get pendingProposals() {
-    return this.allProposals.filter(
+    const studentPending = this.individualProposals.filter(
       (p) => p.responsibleDecision === "En attente"
     );
+    const teacherPending = this.filterTeacherListBySearch(
+      this.teacherPendingSubjects
+    );
+    return this.dedupeById([...studentPending, ...teacherPending]);
   }
 
   get reviewedProposals() {
-    return this.allProposals.filter(
+    const studentReviewed = this.individualProposals.filter(
       (p) => p.responsibleDecision && p.responsibleDecision !== "En attente"
+    );
+    const teacherReviewed = this.filterTeacherListBySearch(
+      this.teacherReviewedSubjects
+    );
+    const pendingIds = new Set(this.pendingProposals.map((p) => p.id));
+    return this.dedupeById(
+      [...studentReviewed, ...teacherReviewed],
+      pendingIds
     );
   }
 
+  get allProposals() {
+    return this.dedupeById([
+      ...this.pendingProposals,
+      ...this.reviewedProposals
+    ]);
+  }
+
   get catalogueSubjects() {
-    const items = this.pageData?.catalogueSubjects || [];
+    const items = (this.pageData?.catalogueSubjects || []).filter((subj) => {
+      if (
+        subj.proposalOrigin === "Enseignant" &&
+        (subj.status === "En attente" || subj.status === "Refusé")
+      ) {
+        return false;
+      }
+      return true;
+    });
     return items.map((subj) => {
       const objectives = decodeRichText(subj.objectives);
       return {
@@ -258,7 +422,11 @@ export default class ResponsibleProposals extends LightningElement {
   }
 
   get warnings() {
-    return this.pageData?.warnings || [];
+    const list = [...(this.pageData?.warnings || [])];
+    if (this.teacherLoadWarning) {
+      list.push(this.teacherLoadWarning);
+    }
+    return list;
   }
 
   get hasWarnings() {
@@ -275,6 +443,18 @@ export default class ResponsibleProposals extends LightningElement {
 
   get canDecideSelected() {
     return this.selectedProposal?.responsibleDecision === "En attente";
+  }
+
+  get activeDecisionOptions() {
+    return this.selectedProposal?.isTeacherSubject
+      ? this.teacherDecisionOptions
+      : this.decisionOptions;
+  }
+
+  get commentInputLabel() {
+    return this.selectedProposal?.isTeacherSubject
+      ? "Decision Comment (required for Rejection)"
+      : "Decision Comment (required for Rejection or Modification)";
   }
 
   get submitDecisionLabel() {
@@ -311,7 +491,7 @@ export default class ResponsibleProposals extends LightningElement {
       found.responsibleDecision && found.responsibleDecision !== "En attente"
         ? found.responsibleDecision
         : "Accepté";
-    this.decisionComment = found.comment || "";
+    this.decisionComment = found.isTeacherSubject ? "" : found.comment || "";
     this.modalErrorMessage = "";
   }
 
@@ -319,13 +499,11 @@ export default class ResponsibleProposals extends LightningElement {
     if (
       !this.targetRecordId ||
       this.hasHandledTargetRecord ||
-      this.individualProposals.length === 0
+      this.allProposals.length === 0
     ) {
       return;
     }
-    const found = this.individualProposals.find(
-      (p) => p.id === this.targetRecordId
-    );
+    const found = this.allProposals.find((p) => p.id === this.targetRecordId);
     if (!found) {
       return;
     }
@@ -368,7 +546,19 @@ export default class ResponsibleProposals extends LightningElement {
     this.isSubmitting = true;
     try {
       let res;
-      if (this.decisionValue === "Accepté") {
+      if (this.selectedProposal.isTeacherSubject) {
+        if (this.decisionValue === "Accepté") {
+          res = await accepterSujet({
+            sujetId: this.selectedProposal.id,
+            commentaire: this.decisionComment
+          });
+        } else {
+          res = await refuserSujet({
+            sujetId: this.selectedProposal.id,
+            commentaire: this.decisionComment
+          });
+        }
+      } else if (this.decisionValue === "Accepté") {
         res = await responsableAccepte({ sujetId: this.selectedProposal.id });
       } else if (this.decisionValue === "Modification demandée") {
         res = await responsableDemandeModification({
@@ -385,11 +575,19 @@ export default class ResponsibleProposals extends LightningElement {
         this.modalErrorMessage = res?.message || "Unable to save decision.";
         return;
       }
-      this.successMessage = `Proposal decision saved (${this.decisionValue}).`;
+      if (
+        this.selectedProposal.isTeacherSubject &&
+        res?.statut === "En attente"
+      ) {
+        this.successMessage =
+          "First approval recorded. Subject remains En attente for the second Responsible.";
+      } else {
+        this.successMessage = `Proposal decision saved (${this.decisionValue}).`;
+      }
       this.showToast("Decision Saved", this.successMessage, "success");
       this.selectedProposal = null;
       this.decisionComment = "";
-      await this.loadIndividualProposals();
+      await this.loadAllPendingData();
       if (this.wiredResult) {
         await refreshApex(this.wiredResult);
       }

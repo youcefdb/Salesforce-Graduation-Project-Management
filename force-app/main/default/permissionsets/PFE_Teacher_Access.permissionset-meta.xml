@@ -124,6 +124,31 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Commentaire_responsable__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.D_cision_responsable__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Date_d_cision__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Decision_Responsable_2__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Decision_prise_par__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Sujet_PFE__c.Description__c</field>
         <readable>true</readable>
@@ -141,6 +166,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Sujet_PFE__c.Specialite__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Sujet_PFE__c.Specialites_INGENIEUR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Sujet_PFE__c.Specialites_LMD__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Sujet_PFE__c.Study_Path__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -190,7 +230,9 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>Proposition_Sujet_PFE_Enseignant</flow>
+        <flow>
+Proposition_Sujet_PFE_Enseignant;
+    </flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Teacher Access</label>

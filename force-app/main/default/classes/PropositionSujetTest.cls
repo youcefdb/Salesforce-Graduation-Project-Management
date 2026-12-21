@@ -8,8 +8,7 @@ private class PropositionSujetTest {
       LIMIT 1
     ];
     String uniq =
-      aliasTag +
-      String.valueOf(Math.abs(Crypto.getRandomInteger())).left(6);
+      aliasTag + String.valueOf(Math.abs(Crypto.getRandomInteger())).left(6);
     User u = new User(
       Alias = uniq.left(8),
       Email = uniq + '@test.pfe.edu',
@@ -47,6 +46,10 @@ private class PropositionSujetTest {
     fx.lmdRespUser = createStandardUser('RLMD');
     fx.ingRespUser = createStandardUser('RING');
 
+    Sp_cialit__c specSe = new Sp_cialit__c(Name = 'Software Engineering');
+    Sp_cialit__c specNet = new Sp_cialit__c(Name = 'Networks');
+    insert new List<Sp_cialit__c>{ specSe, specNet };
+
     fx.student = new Etudiant__c(
       Prenom__c = 'Ali',
       Nom__c = 'Ben',
@@ -54,6 +57,7 @@ private class PropositionSujetTest {
       Matricule__c = 'MAT-IND-1',
       Type_Etudiant__c = 'Master',
       Moyenne_M1__c = 14.5,
+      Sp_cialit__c = specSe.Id,
       Specialite__c = 'Software Engineer',
       Utilisateur_Salesforce__c = fx.studentUser.Id
     );
@@ -65,6 +69,7 @@ private class PropositionSujetTest {
       Type_Etudiant__c = 'Ingenieur',
       Moyenne_3eme_Annee__c = 14.0,
       Moyenne_4eme_Annee__c = 15.0,
+      Sp_cialit__c = specNet.Id,
       Specialite__c = 'Networks',
       Utilisateur_Salesforce__c = fx.otherStudentUser.Id
     );
@@ -129,7 +134,8 @@ private class PropositionSujetTest {
 
     System.runAs(new User(Id = UserInfo.getUserId())) {
       PermissionSet testPs = new PermissionSet(
-        Name = 'Test_IndPfe_' + String.valueOf(Math.abs(Crypto.getRandomInteger())).left(6),
+        Name = 'Test_IndPfe_' +
+          String.valueOf(Math.abs(Crypto.getRandomInteger())).left(6),
         Label = 'Test Ind PFE'
       );
       insert testPs;
@@ -188,12 +194,30 @@ private class PropositionSujetTest {
         )
       };
       insert new List<PermissionSetAssignment>{
-        new PermissionSetAssignment(AssigneeId = fx.studentUser.Id, PermissionSetId = testPs.Id),
-        new PermissionSetAssignment(AssigneeId = fx.otherStudentUser.Id, PermissionSetId = testPs.Id),
-        new PermissionSetAssignment(AssigneeId = fx.teacherUser.Id, PermissionSetId = testPs.Id),
-        new PermissionSetAssignment(AssigneeId = fx.teacher2User.Id, PermissionSetId = testPs.Id),
-        new PermissionSetAssignment(AssigneeId = fx.lmdRespUser.Id, PermissionSetId = testPs.Id),
-        new PermissionSetAssignment(AssigneeId = fx.ingRespUser.Id, PermissionSetId = testPs.Id)
+        new PermissionSetAssignment(
+          AssigneeId = fx.studentUser.Id,
+          PermissionSetId = testPs.Id
+        ),
+        new PermissionSetAssignment(
+          AssigneeId = fx.otherStudentUser.Id,
+          PermissionSetId = testPs.Id
+        ),
+        new PermissionSetAssignment(
+          AssigneeId = fx.teacherUser.Id,
+          PermissionSetId = testPs.Id
+        ),
+        new PermissionSetAssignment(
+          AssigneeId = fx.teacher2User.Id,
+          PermissionSetId = testPs.Id
+        ),
+        new PermissionSetAssignment(
+          AssigneeId = fx.lmdRespUser.Id,
+          PermissionSetId = testPs.Id
+        ),
+        new PermissionSetAssignment(
+          AssigneeId = fx.ingRespUser.Id,
+          PermissionSetId = testPs.Id
+        )
       };
     }
     return fx;
@@ -757,9 +781,7 @@ private class PropositionSujetTest {
     List<Notification__c> afterBlank = [
       SELECT Titre__c, Message__c
       FROM Notification__c
-      WHERE
-        Destinataire__c = :fx.studentUser.Id
-        AND Id != :afterCustom[0].Id
+      WHERE Destinataire__c = :fx.studentUser.Id AND Id != :afterCustom[0].Id
       ORDER BY CreatedDate DESC, Id DESC
       LIMIT 1
     ];
@@ -772,10 +794,7 @@ private class PropositionSujetTest {
     System.runAs(fx.lmdRespUser) {
       System.assertEquals(
         true,
-        PropositionSujetController.responsableRefuse(
-            sujetId,
-            'Hors périmètre'
-          )
+        PropositionSujetController.responsableRefuse(sujetId, 'Hors périmètre')
           .get('ok')
       );
     }
@@ -805,7 +824,11 @@ private class PropositionSujetTest {
     }
     System.assertEquals(
       0,
-      [SELECT COUNT() FROM Notification__c WHERE Destinataire__c = :fx.studentUser.Id],
+      [
+        SELECT COUNT()
+        FROM Notification__c
+        WHERE Destinataire__c = :fx.studentUser.Id
+      ],
       'Unauthorized Responsible must not create notifications.'
     );
 
@@ -867,7 +890,11 @@ private class PropositionSujetTest {
 
     System.assertEquals(
       0,
-      [SELECT COUNT() FROM Notification__c WHERE Destinataire__c = :fx.ingRespUser.Id],
+      [
+        SELECT COUNT()
+        FROM Notification__c
+        WHERE Destinataire__c = :fx.ingRespUser.Id
+      ],
       'Other-track ING responsible must not receive a notification for an LMD proposal.'
     );
 
@@ -892,5 +919,155 @@ private class PropositionSujetTest {
       '/plateformePfe/student-proposals?recordId=' + sujetId,
       studentNotifs[0].Lien_Record__c
     );
+  }
+
+  @IsTest
+  static void testStudentSpecialtyEnforcedFromLookupAndMissingBlocked() {
+    TestFixtures fx = setupFixtures();
+
+    // Case B: Lookup populated, legacy Text contains a different specialization
+    fx.student.Specialite__c = 'Networks';
+    update fx.student;
+
+    Etudiant__c reloadedStudent = [
+      SELECT Id, Sp_cialit__c, Sp_cialit__r.Name
+      FROM Etudiant__c
+      WHERE Id = :fx.student.Id
+    ];
+    System.assertEquals(
+      'Software Engineering',
+      reloadedStudent.Sp_cialit__r.Name,
+      'Lookup must not be overwritten by conflicting Specialite__c.'
+    );
+
+    Map<String, Object> res;
+    System.runAs(fx.studentUser) {
+      res = PropositionSujetController.creerProposition(
+        'Enforced Specialty Proposal',
+        'Desc',
+        'Obj',
+        'Prob',
+        'Apex',
+        'Security',
+        fx.teacher.Id
+      );
+    }
+    System.assertEquals(
+      true,
+      res.get('ok'),
+      'Proposal creation should succeed.'
+    );
+    Sujet_PFE__c created = [
+      SELECT Specialite__c
+      FROM Sujet_PFE__c
+      WHERE Id = :(Id) res.get('sujetId')
+    ];
+    System.assertEquals(
+      'Software Engineer',
+      created.Specialite__c,
+      'Server must derive specialty from Sp_cialit__r.Name and ignore client/legacy values.'
+    );
+
+    // Case C: Lookup null, legacy Text = 'Networks' -> trigger must NOT populate Lookup; proposal blocked
+    fx.otherStudent.Sp_cialit__c = null;
+    fx.otherStudent.Specialite__c = 'Networks';
+    update fx.otherStudent;
+
+    Etudiant__c reloadedOther = [
+      SELECT Id, Sp_cialit__c, Specialite__c
+      FROM Etudiant__c
+      WHERE Id = :fx.otherStudent.Id
+    ];
+    System.assertEquals(
+      null,
+      reloadedOther.Sp_cialit__c,
+      'Trigger must not populate Sp_cialit__c from Specialite__c = Networks.'
+    );
+
+    Map<String, Object> blockedRes;
+    System.runAs(fx.otherStudentUser) {
+      blockedRes = PropositionSujetController.creerProposition(
+        'Blocked Missing Specialty',
+        'Desc',
+        'Obj',
+        'Prob',
+        'Apex',
+        'Networks',
+        fx.teacher.Id
+      );
+    }
+    System.assertEquals(
+      false,
+      blockedRes.get('ok'),
+      'Proposal creation must be blocked when Sp_cialit__c is null even if Specialite__c is Networks.'
+    );
+
+    // Case E: Updating an unrelated field while Lookup is null and Text is recognized keeps Lookup null
+    fx.otherStudent.Nom__c = 'Khelifi-Updated';
+    update fx.otherStudent;
+    reloadedOther = [
+      SELECT Id, Sp_cialit__c
+      FROM Etudiant__c
+      WHERE Id = :fx.otherStudent.Id
+    ];
+    System.assertEquals(
+      null,
+      reloadedOther.Sp_cialit__c,
+      'Unrelated update must keep Sp_cialit__c null.'
+    );
+
+    // Case D: Lookup null, legacy Text = 'UnmappedLegacySpec' -> Lookup remains null; proposal blocked
+    fx.otherStudent.Specialite__c = 'UnmappedLegacySpec';
+    update fx.otherStudent;
+    reloadedOther = [
+      SELECT Id, Sp_cialit__c
+      FROM Etudiant__c
+      WHERE Id = :fx.otherStudent.Id
+    ];
+    System.assertEquals(null, reloadedOther.Sp_cialit__c);
+
+    System.runAs(fx.otherStudentUser) {
+      blockedRes = PropositionSujetController.creerProposition(
+        'Blocked Unmapped Specialty',
+        'Desc',
+        'Obj',
+        'Prob',
+        'Apex',
+        'Networks',
+        fx.teacher.Id
+      );
+    }
+    System.assertEquals(false, blockedRes.get('ok'));
+
+    // Case A: Lookup populated, legacy Text blank -> Lookup remains authoritative
+    fx.otherStudent.Sp_cialit__c = [
+      SELECT Id
+      FROM Sp_cialit__c
+      WHERE Name = 'Networks'
+      LIMIT 1
+    ]
+    .Id;
+    fx.otherStudent.Specialite__c = null;
+    update fx.otherStudent;
+
+    Map<String, Object> netRes;
+    System.runAs(fx.otherStudentUser) {
+      netRes = PropositionSujetController.creerProposition(
+        'Lookup With Blank Text',
+        'Desc',
+        'Obj',
+        'Prob',
+        'Apex',
+        null,
+        fx.teacher.Id
+      );
+    }
+    System.assertEquals(true, netRes.get('ok'));
+    Sujet_PFE__c netCreated = [
+      SELECT Specialite__c
+      FROM Sujet_PFE__c
+      WHERE Id = :(Id) netRes.get('sujetId')
+    ];
+    System.assertEquals('Networks', netCreated.Specialite__c);
   }
 }

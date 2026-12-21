@@ -68,6 +68,12 @@ public with sharing class ResponsibleSubjectsController {
     @AuraEnabled
     public String studentTrack;
     @AuraEnabled
+    public String studyPath;
+    @AuraEnabled
+    public String specialitesLmd;
+    @AuraEnabled
+    public String specialitesIngenieur;
+    @AuraEnabled
     public String responsibleDecision;
     @AuraEnabled
     public String responsibleComment;
@@ -147,7 +153,8 @@ public with sharing class ResponsibleSubjectsController {
     ) {
       return Database.queryWithBinds(
         'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, Probl_matique_du_sujet__c, ' +
-          'Technologies_utilisees__c, Specialite__c, Statut__c, Type_de_proposition__c, ' +
+          'Technologies_utilisees__c, Specialite__c, Study_Path__c, ' +
+          'Specialites_LMD__c, Specialites_INGENIEUR__c, Statut__c, Type_de_proposition__c, ' +
           'Date_de_proposition__c, Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c, ' +
           'Etudiant_proposant__c, Etudiant_proposant__r.Prenom__c, Etudiant_proposant__r.Nom__c, ' +
           'Etudiant_proposant__r.Type_Etudiant__c, D_cision_responsable__c, ' +
@@ -172,7 +179,8 @@ public with sharing class ResponsibleSubjectsController {
     public List<Sujet_PFE__c> findSubjectById(Id subjectId) {
       return Database.queryWithBinds(
         'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, Probl_matique_du_sujet__c, ' +
-          'Technologies_utilisees__c, Specialite__c, Statut__c, Type_de_proposition__c, ' +
+          'Technologies_utilisees__c, Specialite__c, Study_Path__c, ' +
+          'Specialites_LMD__c, Specialites_INGENIEUR__c, Statut__c, Type_de_proposition__c, ' +
           'Date_de_proposition__c, Encadrant__c, Encadrant__r.Prenom__c, Encadrant__r.Nom__c, ' +
           'Etudiant_proposant__c, Etudiant_proposant__r.Prenom__c, Etudiant_proposant__r.Nom__c, ' +
           'Etudiant_proposant__r.Type_Etudiant__c, D_cision_responsable__c, ' +
@@ -550,6 +558,13 @@ public with sharing class ResponsibleSubjectsController {
       ? s.Technologies_utilisees__c
       : null;
     item.specialty = s.isSet('Specialite__c') ? s.Specialite__c : null;
+    item.studyPath = s.isSet('Study_Path__c') ? s.Study_Path__c : null;
+    item.specialitesLmd = s.isSet('Specialites_LMD__c')
+      ? s.Specialites_LMD__c
+      : null;
+    item.specialitesIngenieur = s.isSet('Specialites_INGENIEUR__c')
+      ? s.Specialites_INGENIEUR__c
+      : null;
     item.status = s.isSet('Statut__c') ? s.Statut__c : null;
     item.proposalType = s.isSet('Type_de_proposition__c')
       ? s.Type_de_proposition__c

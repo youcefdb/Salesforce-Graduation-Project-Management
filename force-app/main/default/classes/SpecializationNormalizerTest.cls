@@ -63,12 +63,7 @@ private class SpecializationNormalizerTest {
 
     // Security variations
     for (
-      String v : new List<String>{
-        'Security',
-        ' sec ',
-        'Sécurité',
-        'securite'
-      }
+      String v : new List<String>{ 'Security', ' sec ', 'Sécurité', 'securite' }
     ) {
       System.assertEquals(
         'Security',
@@ -145,43 +140,46 @@ private class SpecializationNormalizerTest {
 
     Map<Id, Etudiant__c> insertedById = new Map<Id, Etudiant__c>(
       [
-        SELECT Id, Specialite__c
+        SELECT Id, Sp_cialit__c, Specialite__c
         FROM Etudiant__c
         WHERE Id IN :students
       ]
     );
 
     System.assertEquals(
-      'Software Engineer',
-      insertedById.get(students[0].Id).Specialite__c
+      'software   enginner',
+      insertedById.get(students[0].Id).Specialite__c,
+      'Legacy Specialite__c must not be normalized by SpecializationNormalizer.'
     );
     System.assertEquals(
-      'Security',
-      insertedById.get(students[1].Id).Specialite__c
+      'sécurité',
+      insertedById.get(students[1].Id).Specialite__c,
+      'Legacy Specialite__c must not be normalized by SpecializationNormalizer.'
     );
     System.assertEquals(
       'Unknown Track',
       insertedById.get(students[2].Id).Specialite__c
     );
     System.assertEquals(null, insertedById.get(students[3].Id).Specialite__c);
+    System.assertEquals(null, insertedById.get(students[0].Id).Sp_cialit__c);
+    System.assertEquals(null, insertedById.get(students[1].Id).Sp_cialit__c);
 
-    // Update with another alias/whitespace variant
+    // Update with another alias/whitespace variant — Specialite__c and Sp_cialit__c must remain untouched by normalizer
     students[2].Specialite__c = '  ia ';
     students[3].Specialite__c = 'rsd';
     update new List<Etudiant__c>{ students[2], students[3] };
 
     Map<Id, Etudiant__c> updatedById = new Map<Id, Etudiant__c>(
       [
-        SELECT Id, Specialite__c
+        SELECT Id, Sp_cialit__c, Specialite__c
         FROM Etudiant__c
         WHERE Id IN :new List<Id>{ students[2].Id, students[3].Id }
       ]
     );
-    System.assertEquals(
-      'Artificial Intelligence',
-      updatedById.get(students[2].Id).Specialite__c
-    );
-    System.assertEquals('Networks', updatedById.get(students[3].Id).Specialite__c);
+    System.assertEquals('ia', updatedById.get(students[2].Id).Specialite__c);
+    System.assertEquals('rsd', updatedById.get(students[3].Id).Specialite__c);
+    System.assertEquals(null, updatedById.get(students[2].Id).Sp_cialit__c);
+    System.assertEquals(null, updatedById.get(students[3].Id).Sp_cialit__c);
   }
 
   @IsTest
@@ -227,11 +225,12 @@ private class SpecializationNormalizerTest {
       [
         SELECT Id, Sp_cialit__c, Specialite__c
         FROM Etudiant__c
-        WHERE Id IN :new List<Id>{
-          conflicting.Id,
-          aliasLookup.Id,
-          unknownLookup.Id
-        }
+        WHERE
+          Id IN :new List<Id>{
+            conflicting.Id,
+            aliasLookup.Id,
+            unknownLookup.Id
+          }
       ]
     );
     System.assertEquals(
@@ -240,9 +239,9 @@ private class SpecializationNormalizerTest {
       'Valid Lookup must never be overwritten by conflicting Text field.'
     );
     System.assertEquals(
-      netSpec.Id,
+      null,
       saved.get(aliasLookup.Id).Sp_cialit__c,
-      'Known alias should resolve to existing canonical Sp_cialit__c record.'
+      'Legacy Specialite__c text must never populate Sp_cialit__c Lookup.'
     );
     System.assertEquals(
       null,
@@ -250,5 +249,21 @@ private class SpecializationNormalizerTest {
       'Unknown specialization must not assign or create a Lookup record.'
     );
     System.assertEquals(2, [SELECT COUNT() FROM Sp_cialit__c]);
+
+    // Updating an unrelated field while Lookup is null and Text is recognized must keep Lookup null
+    aliasLookup.Nom__c = 'UpdatedAlias';
+    aliasLookup.Specialite__c = 'Networks';
+    update aliasLookup;
+
+    Etudiant__c afterUnrelatedUpdate = [
+      SELECT Id, Sp_cialit__c
+      FROM Etudiant__c
+      WHERE Id = :aliasLookup.Id
+    ];
+    System.assertEquals(
+      null,
+      afterUnrelatedUpdate.Sp_cialit__c,
+      'Updating an unrelated field must not populate Sp_cialit__c from Specialite__c.'
+    );
   }
 }

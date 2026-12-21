@@ -1,32 +1,17 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <assignments>
-        <description>Affecter automatiquement le statut Accepté aux sujets proposés par les enseignants.</description>
-        <name>Accepter_Sujet_Enseignant</name>
-        <label>Accepter Sujet Enseignant</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.Validation_Encadrant__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <stringValue>Approuvé</stringValue>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>END_ELEMENT_1</targetReference>
-        </connector>
-    </assignments>
-    <description>Ce flow accepte automatiquement les sujets PFE proposés par les enseignants sans passer par une validation de l&apos;encadrant. Les sujets proposés par les étudiants ne sont pas concernés.</description>
+    <description
+  >Ce flow ne fait plus l&apos;acceptation automatique. La décision est prise manuellement par le Chef / Responsable PFE.</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
         <locationY>0</locationY>
     </ends>
     <environments>Default</environments>
-    <interviewLabel>Acceptation Automatique Sujet Enseignant {!$Flow.CurrentDateTime}</interviewLabel>
+    <interviewLabel
+  >Acceptation Automatique Sujet Enseignant {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Acceptation Automatique Sujet Enseignant</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -51,7 +36,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Accepter_Sujet_Enseignant</targetReference>
+            <targetReference>END_ELEMENT_1</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>

@@ -67,7 +67,9 @@ public with sharing class SpecializationNormalizer {
       return null;
     }
     String canonical = normalizeLabel(rawValue);
-    return canonical != null ? canonical : rawValue.trim().replaceAll('\\s+', ' ');
+    return canonical != null
+      ? canonical
+      : rawValue.trim().replaceAll('\\s+', ' ');
   }
 
   /**
@@ -81,47 +83,10 @@ public with sharing class SpecializationNormalizer {
 
   /**
    * Before-save hook for EtudiantTrigger.
-   * Preserves any existing Sp_cialit__c Lookup as the authoritative source of truth.
-   * Only when Sp_cialit__c is null and Specialite__c matches a known canonical alias
-   * does it resolve Sp_cialit__c against existing Sp_cialit__c records (never creating duplicates).
+   * Etudiant__c.Sp_cialit__c Lookup is the sole authoritative source of truth.
+   * Legacy Etudiant__c.Specialite__c text is not read, normalized, or used to populate Sp_cialit__c.
    */
   public static void normalizeStudents(List<Etudiant__c> students) {
-    if (students == null || students.isEmpty()) {
-      return;
-    }
-
-    Set<String> neededCanonicals = new Set<String>();
-    for (Etudiant__c student : students) {
-      if (student.Sp_cialit__c == null && String.isNotBlank(student.Specialite__c)) {
-        String canonical = normalizeLabel(student.Specialite__c);
-        if (canonical != null) {
-          neededCanonicals.add(canonical);
-        }
-      }
-    }
-
-    Map<String, Id> specIdByName = new Map<String, Id>();
-    if (!neededCanonicals.isEmpty()) {
-      for (Sp_cialit__c spec : [
-        SELECT Id, Name
-        FROM Sp_cialit__c
-        WHERE Name IN :neededCanonicals
-        ORDER BY CreatedDate ASC, Id ASC
-      ]) {
-        if (!specIdByName.containsKey(spec.Name)) {
-          specIdByName.put(spec.Name, spec.Id);
-        }
-      }
-    }
-
-    for (Etudiant__c student : students) {
-      if (student.Sp_cialit__c == null) {
-        String canonical = normalizeLabel(student.Specialite__c);
-        if (canonical != null && specIdByName.containsKey(canonical)) {
-          student.Sp_cialit__c = specIdByName.get(canonical);
-        }
-        student.Specialite__c = normalizeForStorage(student.Specialite__c);
-      }
-    }
+    // Intentionally a no-op: Sp_cialit__c Lookup is authoritative and legacy Specialite__c is ignored.
   }
 }

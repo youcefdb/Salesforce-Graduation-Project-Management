@@ -246,21 +246,33 @@
                     <div class="rp-card-heading">
                       <div class="rp-title-row">
                         <h2 class="rp-item-title">{prop.title}</h2>
+                        <span class={prop.sourceBadgeClass}
+                          >{prop.sourceLabel}</span
+                        >
                         <span class={prop.statusBadgeClass}>{prop.status}</span>
                       </div>
                       <div class="rp-student-bar">
-                        <span class="rp-student-chip">
-                          <strong>Student:</strong> {prop.studentName}
-                        </span>
+                        <template lwc:if={prop.isStudentProposal}>
+                          <span class="rp-student-chip">
+                            <strong>Student:</strong> {prop.studentName}
+                          </span>
+                        </template>
+                        <template lwc:if={prop.isTeacherSubject}>
+                          <span class="rp-student-chip">
+                            <strong>Teacher:</strong> {prop.proposerName}
+                          </span>
+                        </template>
                         <template lwc:if={prop.studyPath}>
                           <span class="rp-student-chip">
                             <strong>Study Path:</strong> {prop.studyPath}
                           </span>
                         </template>
-                        <template lwc:if={prop.supervisorName}>
-                          <span class="rp-student-chip">
-                            <strong>Supervisor:</strong> {prop.supervisorName}
-                          </span>
+                        <template lwc:if={prop.isStudentProposal}>
+                          <template lwc:if={prop.supervisorName}>
+                            <span class="rp-student-chip">
+                              <strong>Supervisor:</strong> {prop.supervisorName}
+                            </span>
+                          </template>
                         </template>
                         <template lwc:if={prop.submissionDate}>
                           <span class="rp-student-chip">
@@ -292,12 +304,34 @@
 
                   <div class="rp-card-footer-row">
                     <div class="rp-status-group">
-                      <span class={prop.teacherBadgeClass}>
-                        Teacher: {prop.teacherDecision}
-                      </span>
-                      <span class={prop.responsibleBadgeClass}>
-                        Responsible: {prop.responsibleDecision}
-                      </span>
+                      <template lwc:if={prop.isStudentProposal}>
+                        <span class={prop.teacherBadgeClass}>
+                          Teacher: {prop.teacherDecision}
+                        </span>
+                        <span class={prop.responsibleBadgeClass}>
+                          Responsible: {prop.responsibleDecision}
+                        </span>
+                      </template>
+                      <template lwc:if={prop.isTeacherSubject}>
+                        <template lwc:if={prop.isBothPath}>
+                          <span class={prop.firstDecisionBadgeClass}>
+                            1st Decision: {prop.firstDecision}
+                          </span>
+                          <span class={prop.secondDecisionBadgeClass}>
+                            2nd Decision: {prop.secondDecision}
+                          </span>
+                          <template lwc:if={prop.isAwaitingSecondApproval}>
+                            <span class="rp-badge rp-badge-warning">
+                              1st Approval Recorded — Awaiting 2nd Responsible
+                            </span>
+                          </template>
+                        </template>
+                        <template lwc:else>
+                          <span class={prop.statusBadgeClass}>
+                            Decision: {prop.firstDecision}
+                          </span>
+                        </template>
+                      </template>
                     </div>
                     <div class="rp-card-tags">
                       <template lwc:if={prop.specialtyName}>
@@ -394,31 +428,52 @@
 
             <div class="slds-modal__content slds-p-around_large rp-modal-body">
               <section class="rp-modal-section">
-                <h3 class="rp-modal-section-title">Student Information</h3>
-                <div class="rp-modal-info-grid">
-                  <div class="rp-info-cell">
-                    <span class="rp-info-label">Student Name</span>
-                    <span class="rp-info-value"
-                      >{selectedProposal.studentName}</span
-                    >
+                <template lwc:if={selectedProposal.isStudentProposal}>
+                  <h3 class="rp-modal-section-title">Student Information</h3>
+                  <div class="rp-modal-info-grid">
+                    <div class="rp-info-cell">
+                      <span class="rp-info-label">Student Name</span>
+                      <span class="rp-info-value"
+                        >{selectedProposal.studentName}</span
+                      >
+                    </div>
+                    <template lwc:if={selectedProposal.studyPath}>
+                      <div class="rp-info-cell">
+                        <span class="rp-info-label">Study Path</span>
+                        <span class="rp-info-value"
+                          >{selectedProposal.studyPath}</span
+                        >
+                      </div>
+                    </template>
+                    <template lwc:if={selectedProposal.supervisorName}>
+                      <div class="rp-info-cell">
+                        <span class="rp-info-label">Requested Supervisor</span>
+                        <span class="rp-info-value"
+                          >{selectedProposal.supervisorName}</span
+                        >
+                      </div>
+                    </template>
                   </div>
-                  <template lwc:if={selectedProposal.studyPath}>
+                </template>
+                <template lwc:if={selectedProposal.isTeacherSubject}>
+                  <h3 class="rp-modal-section-title">Teacher Information</h3>
+                  <div class="rp-modal-info-grid">
                     <div class="rp-info-cell">
-                      <span class="rp-info-label">Study Path</span>
+                      <span class="rp-info-label">Proposing Teacher</span>
                       <span class="rp-info-value"
-                        >{selectedProposal.studyPath}</span
+                        >{selectedProposal.proposerName}</span
                       >
                     </div>
-                  </template>
-                  <template lwc:if={selectedProposal.supervisorName}>
-                    <div class="rp-info-cell">
-                      <span class="rp-info-label">Requested Supervisor</span>
-                      <span class="rp-info-value"
-                        >{selectedProposal.supervisorName}</span
-                      >
-                    </div>
-                  </template>
-                </div>
+                    <template lwc:if={selectedProposal.studyPath}>
+                      <div class="rp-info-cell">
+                        <span class="rp-info-label">Study Path</span>
+                        <span class="rp-info-value"
+                          >{selectedProposal.studyPath}</span
+                        >
+                      </div>
+                    </template>
+                  </div>
+                </template>
               </section>
 
               <section class="rp-modal-section">
@@ -474,17 +529,43 @@
               <section class="rp-modal-section">
                 <h3 class="rp-modal-section-title">Approval Status</h3>
                 <div class="rp-status-group">
-                  <span class={selectedProposal.teacherBadgeClass}>
-                    Teacher: {selectedProposal.teacherDecision}
-                  </span>
-                  <span class={selectedProposal.responsibleBadgeClass}>
-                    Responsible: {selectedProposal.responsibleDecision}
-                  </span>
+                  <template lwc:if={selectedProposal.isStudentProposal}>
+                    <span class={selectedProposal.teacherBadgeClass}>
+                      Teacher: {selectedProposal.teacherDecision}
+                    </span>
+                    <span class={selectedProposal.responsibleBadgeClass}>
+                      Responsible: {selectedProposal.responsibleDecision}
+                    </span>
+                  </template>
+                  <template lwc:if={selectedProposal.isTeacherSubject}>
+                    <template lwc:if={selectedProposal.isBothPath}>
+                      <span class={selectedProposal.firstDecisionBadgeClass}>
+                        1st Decision: {selectedProposal.firstDecision}
+                      </span>
+                      <span class={selectedProposal.secondDecisionBadgeClass}>
+                        2nd Decision: {selectedProposal.secondDecision}
+                      </span>
+                      <template
+                        lwc:if={selectedProposal.isAwaitingSecondApproval}
+                      >
+                        <span class="rp-badge rp-badge-warning">
+                          1st Approval Recorded — Awaiting 2nd Responsible
+                        </span>
+                      </template>
+                    </template>
+                    <template lwc:else>
+                      <span class={selectedProposal.statusBadgeClass}>
+                        Decision: {selectedProposal.firstDecision}
+                      </span>
+                    </template>
+                  </template>
                 </div>
                 <template lwc:if={selectedProposal.comment}>
                   <div class="rp-modal-text-block">
                     <span class="rp-info-label">Recorded Comment</span>
-                    <p class="rp-modal-paragraph">{selectedProposal.comment}</p>
+                    <p class="rp-modal-paragraph rp-comment-multiline">
+                      {selectedProposal.comment}
+                    </p>
                   </div>
                 </template>
               </section>
@@ -506,11 +587,11 @@
                     <lightning-combobox
                       label="Decision"
                       value={decisionValue}
-                      options={decisionOptions}
+                      options={activeDecisionOptions}
                       onchange={handleDecisionChange}
                     ></lightning-combobox>
                     <lightning-textarea
-                      label="Decision Comment (required for Rejection or Modification)"
+                      label={commentInputLabel}
                       value={decisionComment}
                       onchange={handleCommentChange}
                     ></lightning-textarea>

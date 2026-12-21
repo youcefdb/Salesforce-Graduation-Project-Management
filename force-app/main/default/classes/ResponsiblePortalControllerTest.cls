@@ -121,9 +121,9 @@ private class ResponsiblePortalControllerTest {
 
     System.assertEquals(2, dash.pendingCount);
     System.assertEquals(
-      2,
+      0,
       dash.pendingProposals.size(),
-      'Pending proposals should still map when optional relationship fields are unavailable.'
+      'Legacy proposition_sujet__c records must not appear in Sujet_PFE__c pending preview.'
     );
     System.assertEquals('Professeur', dash.academicGrade);
     System.assertEquals('INGENIEUR', dash.responsibleType);
@@ -675,7 +675,11 @@ private class ResponsiblePortalControllerTest {
     );
     System.assertEquals(
       0,
-      [SELECT COUNT() FROM Notification__c WHERE Destinataire__c = :studentUser.Id]
+      [
+        SELECT COUNT()
+        FROM Notification__c
+        WHERE Destinataire__c = :studentUser.Id
+      ]
     );
 
     System.runAs(respUser) {
@@ -693,8 +697,14 @@ private class ResponsiblePortalControllerTest {
     ];
     System.assertEquals(1, notifs.size());
     System.assertEquals(studentUser.Id, notifs[0].Destinataire__c);
-    System.assertEquals('PFE Subject Modification Requested', notifs[0].Titre__c);
-    System.assertEquals(true, notifs[0].Message__c.contains('Add architecture diagram.'));
+    System.assertEquals(
+      'PFE Subject Modification Requested',
+      notifs[0].Titre__c
+    );
+    System.assertEquals(
+      true,
+      notifs[0].Message__c.contains('Add architecture diagram.')
+    );
     System.assertEquals('Sujet', notifs[0].Type_Notification__c);
   }
 
@@ -823,14 +833,20 @@ private class ResponsiblePortalControllerTest {
       ResponsiblePortalController.StudyPathAnalyticsDTO lmdDto = ResponsiblePortalController.getStudyPathAnalytics();
       System.assertEquals(4, lmdDto.graduationScoresByBranch.size());
       System.assertEquals('SE', lmdDto.graduationScoresByBranch[0].shortLabel);
-      System.assertEquals(16.00, lmdDto.graduationScoresByBranch[0].averageScore);
+      System.assertEquals(
+        16.00,
+        lmdDto.graduationScoresByBranch[0].averageScore
+      );
       System.assertEquals(2, lmdDto.graduationScoresByBranch[0].studentCount);
       System.assertEquals('AI', lmdDto.graduationScoresByBranch[1].shortLabel);
       System.assertEquals(0, lmdDto.graduationScoresByBranch[1].studentCount);
       System.assertEquals('NET', lmdDto.graduationScoresByBranch[2].shortLabel);
       System.assertEquals(0, lmdDto.graduationScoresByBranch[2].studentCount);
       System.assertEquals('SEC', lmdDto.graduationScoresByBranch[3].shortLabel);
-      System.assertEquals(18.00, lmdDto.graduationScoresByBranch[3].averageScore);
+      System.assertEquals(
+        18.00,
+        lmdDto.graduationScoresByBranch[3].averageScore
+      );
       System.assertEquals(1, lmdDto.graduationScoresByBranch[3].studentCount);
     }
 
@@ -838,7 +854,10 @@ private class ResponsiblePortalControllerTest {
       ResponsiblePortalController.StudyPathAnalyticsDTO ingDto = ResponsiblePortalController.getStudyPathAnalytics();
       System.assertEquals(3, ingDto.graduationScoresByBranch.size());
       System.assertEquals('AI', ingDto.graduationScoresByBranch[1].shortLabel);
-      System.assertEquals(17.50, ingDto.graduationScoresByBranch[1].averageScore);
+      System.assertEquals(
+        17.50,
+        ingDto.graduationScoresByBranch[1].averageScore
+      );
       System.assertEquals(1, ingDto.graduationScoresByBranch[1].studentCount);
     }
   }
@@ -1078,5 +1097,426 @@ private class ResponsiblePortalControllerTest {
         );
       }
     }
+  }
+
+  @IsTest
+  static void testDashboardKpis_TeacherSubjectsAndBothLifecycle() {
+    User lmdRespUser = createUser('RLMDKPI');
+    User ingRespUser = createUser('RINGKPI');
+    User teacherUser = createUser('TCHKPI');
+    List<PermissionSet> psList = [
+      SELECT Id
+      FROM PermissionSet
+      WHERE Name IN ('PFE_Responsable_Access', 'PFE_Responsable_Decision')
+    ];
+    List<PermissionSetAssignment> psas = new List<PermissionSetAssignment>();
+    for (PermissionSet ps : psList) {
+      psas.add(
+        new PermissionSetAssignment(
+          AssigneeId = lmdRespUser.Id,
+          PermissionSetId = ps.Id
+        )
+      );
+      psas.add(
+        new PermissionSetAssignment(
+          AssigneeId = ingRespUser.Id,
+          PermissionSetId = ps.Id
+        )
+      );
+    }
+    if (!psas.isEmpty()) {
+      insert psas;
+    }
+
+    Enseignant__c lmdEns = new Enseignant__c(
+      Nom__c = 'LmdResp',
+      Prenom__c = 'Kpi',
+      Matricule__c = 'TCH-KPI-LMD',
+      Grade__c = 'Professeur',
+      Date_Recrutement__c = Date.today().addYears(-5),
+      Utilisateur_Salesforce__c = lmdRespUser.Id
+    );
+    Enseignant__c ingEns = new Enseignant__c(
+      Nom__c = 'IngResp',
+      Prenom__c = 'Kpi',
+      Matricule__c = 'TCH-KPI-ING',
+      Grade__c = 'Professeur',
+      Date_Recrutement__c = Date.today().addYears(-5),
+      Utilisateur_Salesforce__c = ingRespUser.Id
+    );
+    Enseignant__c teacher = new Enseignant__c(
+      Nom__c = 'Proposer',
+      Prenom__c = 'Kpi',
+      Matricule__c = 'TCH-KPI-PROP',
+      Grade__c = 'MCA',
+      Date_Recrutement__c = Date.today().addYears(-3),
+      Utilisateur_Salesforce__c = teacherUser.Id
+    );
+    insert new List<Enseignant__c>{ lmdEns, ingEns, teacher };
+
+    Academic_Year__c ay = new Academic_Year__c(
+      Name = '2025-2026',
+      Start_Date__c = Date.newInstance(2025, 9, 1),
+      End_Date__c = Date.newInstance(2026, 6, 30),
+      Status__c = 'Active'
+    );
+    insert ay;
+
+    insert new List<Responsable_c__c>{
+      new Responsable_c__c(
+        Name = 'Resp LMD KPI',
+        Type_responsable__c = 'LMD',
+        Academic_Year__c = ay.Id,
+        User__c = lmdRespUser.Id
+      ),
+      new Responsable_c__c(
+        Name = 'Resp ING KPI',
+        Type_responsable__c = 'INGENIEUR',
+        Academic_Year__c = ay.Id,
+        User__c = ingRespUser.Id
+      )
+    };
+
+    Sujet_PFE__c lmdPending = new Sujet_PFE__c(
+      Name = 'LMD Pending',
+      Description__c = 'Pending LMD subject',
+      Type_de_proposition__c = 'Enseignant',
+      Statut__c = 'En attente',
+      Study_Path__c = 'LMD',
+      Specialites_LMD__c = 'Security',
+      Encadrant__c = teacher.Id,
+      Date_de_proposition__c = Date.today()
+    );
+    Sujet_PFE__c bothSubject = new Sujet_PFE__c(
+      Name = 'BOTH Pending',
+      Description__c = 'Pending BOTH subject',
+      Type_de_proposition__c = 'Enseignant',
+      Statut__c = 'En attente',
+      Study_Path__c = 'BOTH',
+      Specialites_LMD__c = 'Software Engineering',
+      Specialites_INGENIEUR__c = 'Networks',
+      Encadrant__c = teacher.Id,
+      Date_de_proposition__c = Date.today()
+    );
+    Sujet_PFE__c refusedSubject = new Sujet_PFE__c(
+      Name = 'LMD Refused',
+      Description__c = 'Refused subject',
+      Type_de_proposition__c = 'Enseignant',
+      Statut__c = 'Refusé',
+      Study_Path__c = 'LMD',
+      Specialites_LMD__c = 'Networks',
+      Encadrant__c = teacher.Id,
+      Date_de_proposition__c = Date.today()
+    );
+    Sujet_PFE__c availableSubject = new Sujet_PFE__c(
+      Name = 'LMD Available',
+      Description__c = 'Available subject',
+      Type_de_proposition__c = 'Enseignant',
+      Statut__c = 'Disponible',
+      Study_Path__c = 'LMD',
+      Specialites_LMD__c = 'Artificial Intelligence',
+      Encadrant__c = teacher.Id,
+      Date_de_proposition__c = Date.today()
+    );
+    insert new List<Sujet_PFE__c>{
+      lmdPending,
+      bothSubject,
+      refusedSubject,
+      availableSubject
+    };
+
+    System.runAs(lmdRespUser) {
+      ResponsiblePortalController.ResponsibleDashboardDTO lmdDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(2, lmdDash.pendingCount);
+      System.assertEquals(1, lmdDash.catalogueCount);
+      System.assertEquals(1, lmdDash.acceptedCount);
+      System.assertEquals(1, lmdDash.rejectedCount);
+    }
+    System.runAs(ingRespUser) {
+      ResponsiblePortalController.ResponsibleDashboardDTO ingDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(1, ingDash.pendingCount);
+      System.assertEquals(0, ingDash.catalogueCount);
+      System.assertEquals(0, ingDash.acceptedCount);
+      System.assertEquals(0, ingDash.rejectedCount);
+    }
+
+    System.runAs(lmdRespUser) {
+      System.assertEquals(
+        true,
+        SujetDecisionController.accepterSujet(bothSubject.Id, 'OK LMD')
+          .get('ok')
+      );
+      ResponsiblePortalController.ResponsibleDashboardDTO lmdDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(1, lmdDash.pendingCount);
+      System.assertEquals(1, lmdDash.catalogueCount);
+      System.assertEquals(2, lmdDash.acceptedCount);
+      System.assertEquals(1, lmdDash.rejectedCount);
+    }
+    System.runAs(ingRespUser) {
+      ResponsiblePortalController.ResponsibleDashboardDTO ingDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(1, ingDash.pendingCount);
+      System.assertEquals(0, ingDash.catalogueCount);
+      System.assertEquals(0, ingDash.acceptedCount);
+    }
+
+    System.runAs(ingRespUser) {
+      System.assertEquals(
+        true,
+        SujetDecisionController.accepterSujet(bothSubject.Id, 'OK ING')
+          .get('ok')
+      );
+      ResponsiblePortalController.ResponsibleDashboardDTO ingDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(0, ingDash.pendingCount);
+      System.assertEquals(1, ingDash.catalogueCount);
+      System.assertEquals(1, ingDash.acceptedCount);
+    }
+
+    System.runAs(lmdRespUser) {
+      System.assertEquals(
+        true,
+        SujetDecisionController.refuserSujet(lmdPending.Id, 'No').get('ok')
+      );
+      ResponsiblePortalController.ResponsibleDashboardDTO lmdDash = ResponsiblePortalController.getResponsibleDashboardData();
+      System.assertEquals(0, lmdDash.pendingCount);
+      System.assertEquals(2, lmdDash.catalogueCount);
+      System.assertEquals(2, lmdDash.acceptedCount);
+      System.assertEquals(2, lmdDash.rejectedCount);
+    }
+  }
+
+  @IsTest
+  static void testDashboardKpisAggregateBothStudentAndTeacherProposalsByTrack() {
+    User lmdRespUser = createUser('KLMD');
+    User ingRespUser = createUser('KING');
+    User teacherUser = createUser('KTCH');
+    User lmdStuUser = createUser('KMS');
+    User ingStuUser = createUser('KIS');
+
+    Sp_cialit__c seSpec = new Sp_cialit__c(Name = 'Software Engineer');
+    insert seSpec;
+
+    Enseignant__c lmdRespEns = new Enseignant__c(
+      Prenom__c = 'Lmd',
+      Nom__c = 'RespKpi',
+      Matricule__c = 'ENS-KLMD',
+      Grade__c = 'Professeur',
+      Date_Recrutement__c = Date.today().addYears(-5),
+      Utilisateur_Salesforce__c = lmdRespUser.Id
+    );
+    Enseignant__c ingRespEns = new Enseignant__c(
+      Prenom__c = 'Ing',
+      Nom__c = 'RespKpi',
+      Matricule__c = 'ENS-KING',
+      Grade__c = 'Professeur',
+      Date_Recrutement__c = Date.today().addYears(-5),
+      Utilisateur_Salesforce__c = ingRespUser.Id
+    );
+    Enseignant__c teacher = new Enseignant__c(
+      Prenom__c = 'Teach',
+      Nom__c = 'Kpi',
+      Matricule__c = 'ENS-KTCH',
+      Grade__c = 'MCA',
+      Date_Recrutement__c = Date.today().addYears(-3),
+      Utilisateur_Salesforce__c = teacherUser.Id
+    );
+    insert new List<Enseignant__c>{ lmdRespEns, ingRespEns, teacher };
+
+    Academic_Year__c ay = new Academic_Year__c(
+      Name = '2025-2026',
+      Start_Date__c = Date.newInstance(2025, 9, 1),
+      End_Date__c = Date.newInstance(2026, 6, 30),
+      Status__c = 'Active'
+    );
+    insert ay;
+
+    insert new List<Responsable_c__c>{
+      new Responsable_c__c(
+        User__c = lmdRespUser.Id,
+        Type_responsable__c = 'LMD',
+        Academic_Year__c = ay.Id
+      ),
+      new Responsable_c__c(
+        User__c = ingRespUser.Id,
+        Type_responsable__c = 'INGENIEUR',
+        Academic_Year__c = ay.Id
+      )
+    };
+
+    Etudiant__c masterStu = new Etudiant__c(
+      Prenom__c = 'Master',
+      Nom__c = 'Stu',
+      Email__c = 'm.kpi@univ.edu',
+      Matricule__c = 'MAT-KM1',
+      Type_Etudiant__c = 'Master',
+      Moyenne_M1__c = 14,
+      Sp_cialit__c = seSpec.Id,
+      Utilisateur_Salesforce__c = lmdStuUser.Id
+    );
+    Etudiant__c ingStu = new Etudiant__c(
+      Prenom__c = 'Ing',
+      Nom__c = 'Stu',
+      Email__c = 'i.kpi@univ.edu',
+      Matricule__c = 'MAT-KI1',
+      Type_Etudiant__c = 'Ingenieur',
+      Moyenne_3eme_Annee__c = 14,
+      Moyenne_4eme_Annee__c = 15,
+      Sp_cialit__c = seSpec.Id,
+      Utilisateur_Salesforce__c = ingStuUser.Id
+    );
+    insert new List<Etudiant__c>{ masterStu, ingStu };
+
+    List<PermissionSet> psList = [
+      SELECT Id
+      FROM PermissionSet
+      WHERE Name IN ('PFE_Responsable_Access', 'PFE_Responsable_Decision')
+    ];
+    List<PermissionSetAssignment> psas = new List<PermissionSetAssignment>();
+    for (PermissionSet ps : psList) {
+      psas.add(
+        new PermissionSetAssignment(
+          AssigneeId = lmdRespUser.Id,
+          PermissionSetId = ps.Id
+        )
+      );
+      psas.add(
+        new PermissionSetAssignment(
+          AssigneeId = ingRespUser.Id,
+          PermissionSetId = ps.Id
+        )
+      );
+    }
+    if (!psas.isEmpty()) {
+      insert psas;
+    }
+
+    // Insert student proposals (Etudiant) + teacher subjects (Enseignant)
+    insert new List<Sujet_PFE__c>{
+      new Sujet_PFE__c(
+        Name = 'LMD Student Pending',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Étudiant',
+        Statut__c = 'En attente',
+        Validation_Encadrant__c = 'En attente',
+        D_cision_responsable__c = 'En attente',
+        Etudiant_proposant__c = masterStu.Id,
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Student Accepted',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Étudiant',
+        Statut__c = 'Disponible',
+        Validation_Encadrant__c = 'Approuvé',
+        D_cision_responsable__c = 'Accepté',
+        Etudiant_proposant__c = masterStu.Id,
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Student Modification',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Étudiant',
+        Statut__c = 'Modification demandée',
+        Validation_Encadrant__c = 'En attente',
+        D_cision_responsable__c = 'Modification demandée',
+        Etudiant_proposant__c = masterStu.Id,
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Student Rejected',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Étudiant',
+        Statut__c = 'Refusé',
+        Validation_Encadrant__c = 'En attente',
+        D_cision_responsable__c = 'Refusé',
+        Etudiant_proposant__c = masterStu.Id,
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'ING Student Pending',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Étudiant',
+        Statut__c = 'En attente',
+        Validation_Encadrant__c = 'En attente',
+        D_cision_responsable__c = 'En attente',
+        Etudiant_proposant__c = ingStu.Id,
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Teacher Pending',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Enseignant',
+        Statut__c = 'En attente',
+        Study_Path__c = 'LMD',
+        Specialites_LMD__c = 'Software Engineering',
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Teacher Approved',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Enseignant',
+        Statut__c = 'Disponible',
+        Study_Path__c = 'LMD',
+        Specialites_LMD__c = 'Software Engineering',
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      ),
+      new Sujet_PFE__c(
+        Name = 'LMD Teacher Rejected',
+        Description__c = 'Desc',
+        Type_de_proposition__c = 'Enseignant',
+        Statut__c = 'Refusé',
+        Study_Path__c = 'LMD',
+        Specialites_LMD__c = 'Software Engineering',
+        Encadrant__c = teacher.Id,
+        Date_de_proposition__c = Date.today()
+      )
+    };
+
+    Test.startTest();
+    ResponsiblePortalController.ResponsibleDashboardDTO lmdDash;
+    ResponsiblePortalController.ResponsibleDashboardDTO ingDash;
+    ResponsiblePortalController.ProposalsPageDTO lmdPage;
+    ResponsiblePortalController.ProposalsPageDTO ingPage;
+    System.runAs(lmdRespUser) {
+      lmdDash = ResponsiblePortalController.getResponsibleDashboardData();
+      lmdPage = ResponsiblePortalController.getProposalsAndCatalogue();
+    }
+    System.runAs(ingRespUser) {
+      ingDash = ResponsiblePortalController.getResponsibleDashboardData();
+      ingPage = ResponsiblePortalController.getProposalsAndCatalogue();
+    }
+    Test.stopTest();
+
+    // LMD sees 1 student pending + 1 teacher pending = 2
+    System.assertEquals(2, lmdDash.pendingCount);
+    System.assertEquals(2, lmdDash.pendingProposals.size());
+    // LMD sees 1 student accepted + 1 teacher accepted = 2
+    System.assertEquals(2, lmdDash.acceptedCount);
+    // LMD sees 1 student modification requested = 1
+    System.assertEquals(1, lmdDash.modificationCount);
+    // LMD sees 1 student rejected + 1 teacher rejected = 2
+    System.assertEquals(2, lmdDash.rejectedCount);
+    // Approved catalogue has 2 LMD Disponible records, matching Approved Catalogue tab
+    System.assertEquals(2, lmdDash.catalogueCount);
+    System.assertEquals(2, lmdPage.catalogueSubjects.size());
+
+    // INGENIEUR sees only its 1 ING student pending, and 0 LMD items
+    System.assertEquals(1, ingDash.pendingCount);
+    System.assertEquals(1, ingDash.pendingProposals.size());
+    System.assertEquals(
+      'ING Student Pending',
+      ingDash.pendingProposals[0].title
+    );
+    System.assertEquals(0, ingDash.acceptedCount);
+    System.assertEquals(0, ingDash.modificationCount);
+    System.assertEquals(0, ingDash.rejectedCount);
+    System.assertEquals(0, ingDash.catalogueCount);
+    System.assertEquals(0, ingPage.catalogueSubjects.size());
   }
 }

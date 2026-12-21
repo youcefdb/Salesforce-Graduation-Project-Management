@@ -1,7 +1,6 @@
 import { createElement } from "@lwc/engine-dom";
 import ResponsibleSubjects from "c/responsibleSubjects";
 import getSubjects from "@salesforce/apex/ResponsibleSubjectsController.getSubjects";
-import updateSubject from "@salesforce/apex/ResponsibleSubjectsController.updateSubject";
 import archiveSubject from "@salesforce/apex/ResponsibleSubjectsController.archiveSubject";
 import restoreSubject from "@salesforce/apex/ResponsibleSubjectsController.restoreSubject";
 import deleteSubject from "@salesforce/apex/ResponsibleSubjectsController.deleteSubject";
@@ -90,23 +89,63 @@ describe("c-responsible-subjects", () => {
     expect(element.shadowRoot.querySelectorAll(".rs-item").length).toBe(1);
     expect(element.shadowRoot.textContent).toContain("tester l'ajout");
 
-    const editBtn = element.shadowRoot.querySelector(
-      ".rs-actions .rs-btn-primary"
-    );
-    editBtn.click();
-    await Promise.resolve();
-    expect(
-      element.shadowRoot.querySelector(".rs-modal-wrapper .rs-modal-title")
-        .textContent
-    ).toBe("Edit PFE Subject");
+    const actionLabels = Array.from(
+      element.shadowRoot.querySelectorAll(".rs-actions .rs-btn")
+    ).map((btn) => btn.textContent.trim());
+    expect(actionLabels).not.toContain("Edit");
+    expect(actionLabels).toContain("View Details");
+    expect(actionLabels).toContain("Archive");
+    expect(actionLabels).toContain("Delete");
+  });
 
-    updateSubject.mockResolvedValue(MOCK_PAGE.subjects[0]);
-    const saveBtn = element.shadowRoot.querySelector(
-      ".rs-modal-footer .rs-btn-primary"
-    );
-    saveBtn.click();
+  it("hides Edit button across Disponible, Refusé, En attente, and Archivé subjects", async () => {
+    getSubjects.mockResolvedValue({
+      ...MOCK_PAGE,
+      totalCount: 4,
+      subjects: [
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000021AAA",
+          status: "Disponible",
+          canEdit: true
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000022AAA",
+          status: "Refusé",
+          canEdit: true
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000023AAA",
+          status: "En attente",
+          canEdit: true
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000024AAA",
+          status: "Archivé",
+          isArchived: true,
+          canEdit: false,
+          canArchive: false,
+          canRestore: true
+        }
+      ]
+    });
+
+    const element = createElement("c-responsible-subjects", {
+      is: ResponsibleSubjects
+    });
+    document.body.appendChild(element);
     await Promise.resolve();
-    expect(updateSubject).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+
+    const cards = element.shadowRoot.querySelectorAll(".rs-item");
+    expect(cards.length).toBe(4);
+    const editButtons = Array.from(
+      element.shadowRoot.querySelectorAll(".rs-actions .rs-btn")
+    ).filter((btn) => btn.textContent.trim() === "Edit");
+    expect(editButtons.length).toBe(0);
   });
 
   it("handles archive, restore, and delete confirmations", async () => {
@@ -153,5 +192,111 @@ describe("c-responsible-subjects", () => {
     expect(archiveSubject).toHaveBeenCalledWith({
       subjectId: "a02000000000001AAA"
     });
+  });
+
+  it("displays Targeted Study Paths & Specialties for LMD, INGENIEUR, BOTH, and empty specialty lists in details modal", async () => {
+    getSubjects.mockResolvedValue({
+      ...MOCK_PAGE,
+      totalCount: 4,
+      subjects: [
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000011AAA",
+          title: "LMD Only Subject",
+          studyPath: "LMD",
+          specialitesLmd: "Software Engineering;Security",
+          specialitesIngenieur: "Networks"
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000012AAA",
+          title: "ING Only Subject",
+          studyPath: "INGENIEUR",
+          specialitesLmd: "Security",
+          specialitesIngenieur: "Artificial Intelligence;Networks"
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000013AAA",
+          title: "BOTH Subject",
+          studyPath: "BOTH",
+          specialitesLmd: "Software Engineering;Artificial Intelligence",
+          specialitesIngenieur: "Networks"
+        },
+        {
+          ...MOCK_PAGE.subjects[0],
+          id: "a02000000000014AAA",
+          title: "Empty Spec Subject",
+          studyPath: "LMD",
+          specialitesLmd: null,
+          specialitesIngenieur: null
+        }
+      ]
+    });
+
+    const element = createElement("c-responsible-subjects", {
+      is: ResponsibleSubjects
+    });
+    document.body.appendChild(element);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    const viewBtns = Array.from(
+      element.shadowRoot.querySelectorAll(".rs-actions .rs-btn")
+    ).filter((btn) => btn.textContent.trim() === "View Details");
+
+    // 1. LMD Only -> 1 card, LMD pills only, no INGENIEUR card
+    viewBtns[0].click();
+    await Promise.resolve();
+    let targetSection = element.shadowRoot.querySelector(".rs-target-section");
+    expect(targetSection).not.toBeNull();
+    expect(
+      Array.from(targetSection.querySelectorAll(".rs-target-pill")).map(
+        (el) => el.textContent
+      )
+    ).toEqual(["Software Engineering", "Security"]);
+    expect(targetSection.querySelector(".rs-target-card-ing")).toBeNull();
+    element.shadowRoot.querySelector(".rs-modal-footer .rs-btn").click();
+    await Promise.resolve();
+    expect(element.shadowRoot.querySelector(".rs-target-section")).toBeNull();
+
+    // 2. INGENIEUR Only -> 1 card, INGENIEUR pills only, no LMD card
+    viewBtns[1].click();
+    await Promise.resolve();
+    targetSection = element.shadowRoot.querySelector(".rs-target-section");
+    expect(
+      Array.from(targetSection.querySelectorAll(".rs-target-pill")).map(
+        (el) => el.textContent
+      )
+    ).toEqual(["Artificial Intelligence", "Networks"]);
+    expect(targetSection.querySelector(".rs-target-card-lmd")).toBeNull();
+    element.shadowRoot.querySelector(".rs-modal-footer .rs-btn").click();
+    await Promise.resolve();
+
+    // 3. BOTH -> 2 separate cards (LMD & INGENIEUR)
+    viewBtns[2].click();
+    await Promise.resolve();
+    targetSection = element.shadowRoot.querySelector(".rs-target-section");
+    expect(targetSection.querySelector(".rs-target-grid")).not.toBeNull();
+    expect(
+      Array.from(
+        targetSection.querySelectorAll(".rs-target-card-lmd .rs-target-pill")
+      ).map((el) => el.textContent)
+    ).toEqual(["Software Engineering", "Artificial Intelligence"]);
+    expect(
+      Array.from(
+        targetSection.querySelectorAll(".rs-target-card-ing .rs-target-pill")
+      ).map((el) => el.textContent)
+    ).toEqual(["Networks"]);
+    element.shadowRoot.querySelector(".rs-modal-footer .rs-btn").click();
+    await Promise.resolve();
+
+    // 4. Empty specialty list -> graceful fallback text
+    viewBtns[3].click();
+    await Promise.resolve();
+    targetSection = element.shadowRoot.querySelector(".rs-target-section");
+    expect(targetSection.querySelector(".rs-target-empty").textContent).toBe(
+      "No specialties specified"
+    );
   });
 });

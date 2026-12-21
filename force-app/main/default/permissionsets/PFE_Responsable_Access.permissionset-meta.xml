@@ -33,6 +33,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>SujetDecisionController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>TeacherDashboardController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -239,6 +243,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Sujet_PFE__c.Decision_Responsable_2__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Sujet_PFE__c.Decision_prise_par__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -260,6 +269,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Sujet_PFE__c.Specialite__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Specialites_INGENIEUR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Specialites_LMD__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Study_Path__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -314,11 +338,15 @@
     </fieldPermissions>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>Create_Portal_Notification</flow>
+        <flow>
+Create_Portal_Notification;
+    </flow>
     </flowAccesses>
     <flowAccesses>
         <enabled>true</enabled>
-        <flow>Proposition_Sujet_PFE_Enseignant</flow>
+        <flow>
+Proposition_Sujet_PFE_Enseignant;
+    </flow>
     </flowAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PFE Responsable Access</label>

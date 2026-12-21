@@ -98,10 +98,83 @@ public with sharing class StudentPortalController {
     }
   }
 
+  public class TeacherSubjectEligibility {
+    public Boolean isEligible { get; private set; }
+    public Set<String> studyPaths { get; private set; }
+    public String specialtyField { get; private set; }
+    public String canonicalSpecialty { get; private set; }
+    public String whereClause { get; private set; }
+    public Map<String, Object> bindMap { get; private set; }
+
+    public TeacherSubjectEligibility() {
+      this.isEligible = false;
+      this.studyPaths = new Set<String>();
+      this.bindMap = new Map<String, Object>();
+    }
+  }
+
+  public static TeacherSubjectEligibility buildTeacherSubjectEligibility(
+    Etudiant__c student
+  ) {
+    TeacherSubjectEligibility eligibility = new TeacherSubjectEligibility();
+    if (student == null) {
+      return eligibility;
+    }
+
+    String studentPath = student.isSet('Type_Etudiant__c')
+      ? student.Type_Etudiant__c
+      : null;
+    Sp_cialit__c spec = student.getPopulatedFieldsAsMap()
+        .containsKey('Sp_cialit__r')
+      ? (Sp_cialit__c) student.getSObject('Sp_cialit__r')
+      : null;
+    String rawSpecialty = (spec != null &&
+      spec.isSet('Name') &&
+      String.isNotBlank(spec.Name))
+      ? spec.Name.trim()
+      : null;
+
+    if (String.isBlank(rawSpecialty)) {
+      return eligibility;
+    }
+
+    String canonicalSpecialty = rawSpecialty == 'Software Engineer'
+      ? 'Software Engineering'
+      : rawSpecialty;
+
+    if (studentPath == 'Master') {
+      eligibility.studyPaths = new Set<String>{ 'LMD', 'BOTH' };
+      eligibility.specialtyField = 'Specialites_LMD__c';
+    } else if (studentPath == 'Ingenieur') {
+      eligibility.studyPaths = new Set<String>{ 'INGENIEUR', 'BOTH' };
+      eligibility.specialtyField = 'Specialites_INGENIEUR__c';
+    } else {
+      return eligibility;
+    }
+
+    eligibility.isEligible = true;
+    eligibility.canonicalSpecialty = canonicalSpecialty;
+    eligibility.whereClause =
+      'Statut__c = :availableStatus ' +
+      'AND Type_de_proposition__c = :teacherType ' +
+      'AND Study_Path__c IN :studyPaths ' +
+      'AND ' +
+      eligibility.specialtyField +
+      ' INCLUDES (:canonicalSpecialty)';
+    eligibility.bindMap = new Map<String, Object>{
+      'availableStatus' => 'Disponible',
+      'teacherType' => 'Enseignant',
+      'studyPaths' => eligibility.studyPaths,
+      'canonicalSpecialty' => eligibility.canonicalSpecialty
+    };
+    return eligibility;
+  }
+
   private without sharing class StudentReader {
     public List<Etudiant__c> findStudent(Id userId) {
       return Database.queryWithBinds(
-        'SELECT Id, Prenom__c, Nom__c, Type_Etudiant__c, Matricule__c, Specialite__c ' +
+        'SELECT Id, Prenom__c, Nom__c, Type_Etudiant__c, Matricule__c, ' +
+          'Sp_cialit__c, Sp_cialit__r.Name ' +
           'FROM Etudiant__c ' +
           'WHERE Utilisateur_Salesforce__c = :userId ' +
           'ORDER BY CreatedDate DESC ' +
@@ -161,29 +234,41 @@ public with sharing class StudentPortalController {
       ];
     }
 
-    public Integer countAvailableSubjects() {
-      return [SELECT COUNT() FROM Sujet_PFE__c WHERE Statut__c = 'Disponible'];
+    public Integer countAvailableSubjects(Etudiant__c student) {
+      TeacherSubjectEligibility eligibility = buildTeacherSubjectEligibility(
+        student
+      );
+      if (!eligibility.isEligible) {
+        return 0;
+      }
+      return Database.countQueryWithBinds(
+        'SELECT COUNT() FROM Sujet_PFE__c WHERE ' + eligibility.whereClause,
+        eligibility.bindMap,
+        AccessLevel.SYSTEM_MODE
+      );
     }
 
-    public List<Sujet_PFE__c> findAvailableSubjects() {
-      return [
-        SELECT
-          Id,
-          Name,
-          Description__c,
-          Objectifs_du_sujet__c,
-          Technologies_utilisees__c,
-          Specialite__c,
-          Statut__c,
-          Encadrant__c,
-          Encadrant__r.Name,
-          Encadrant__r.Prenom__c,
-          Encadrant__r.Nom__c
-        FROM Sujet_PFE__c
-        WHERE Statut__c = 'Disponible'
-        ORDER BY CreatedDate DESC
-        LIMIT 50
-      ];
+    public List<Sujet_PFE__c> findAvailableSubjects(Etudiant__c student) {
+      TeacherSubjectEligibility eligibility = buildTeacherSubjectEligibility(
+        student
+      );
+      if (!eligibility.isEligible) {
+        return new List<Sujet_PFE__c>();
+      }
+      return Database.queryWithBinds(
+        'SELECT Id, Name, Description__c, Objectifs_du_sujet__c, ' +
+          'Technologies_utilisees__c, Specialite__c, Study_Path__c, ' +
+          'Specialites_LMD__c, Specialites_INGENIEUR__c, Statut__c, ' +
+          'Encadrant__c, Encadrant__r.Name, Encadrant__r.Prenom__c, Encadrant__r.Nom__c ' +
+          'FROM Sujet_PFE__c ' +
+          'WHERE ' +
+          eligibility.whereClause +
+          ' ' +
+          'ORDER BY CreatedDate DESC ' +
+          'LIMIT 50',
+        eligibility.bindMap,
+        AccessLevel.SYSTEM_MODE
+      );
     }
 
     public Integer countUnreadNotifications(Id userId) {
@@ -230,7 +315,15 @@ public with sharing class StudentPortalController {
     }
     dto.studentType = s.isSet('Type_Etudiant__c') ? s.Type_Etudiant__c : null;
     dto.matricule = s.isSet('Matricule__c') ? s.Matricule__c : null;
-    dto.specialty = s.isSet('Specialite__c') ? s.Specialite__c : null;
+    Sp_cialit__c spec = s.getPopulatedFieldsAsMap().containsKey('Sp_cialit__r')
+      ? (Sp_cialit__c) s.getSObject('Sp_cialit__r')
+      : null;
+    String lookupSpecialty = (spec != null &&
+      spec.isSet('Name') &&
+      String.isNotBlank(spec.Name))
+      ? spec.Name
+      : null;
+    dto.specialty = lookupSpecialty;
 
     StudentReader reader = new StudentReader();
 
@@ -271,7 +364,7 @@ public with sharing class StudentPortalController {
         'You do not have permission to read available PFE subjects.'
       );
     } else {
-      dto.availableSubjectsCount = reader.countAvailableSubjects();
+      dto.availableSubjectsCount = reader.countAvailableSubjects(s);
     }
 
     if (!Schema.sObjectType.Notification__c.isAccessible()) {
@@ -364,7 +457,7 @@ public with sharing class StudentPortalController {
     } else {
       List<Sujet_PFE__c> subjects = (List<Sujet_PFE__c>) Security.stripInaccessible(
           AccessType.READABLE,
-          reader.findAvailableSubjects()
+          reader.findAvailableSubjects(s)
         )
         .getRecords();
       for (Sujet_PFE__c subj : subjects) {

@@ -1,0 +1,2 @@
+Id,OwnerId,IsDeleted,Name,CreatedDate,CreatedById,LastModifiedDate,LastModifiedById,SystemModstamp,LastViewedDate,LastReferencedDate,Chef_equipe__c,Name__c,Sujet__c,Nb_Max_Membres__c,Type_cycle__c,Nb_Membres__c,Nb_Places_Prises__c
+a05gK0000BcSDDJQQ4,005gK0000BFEcW7QQL,false,Groupe test 2,2026-12-19T22:09:47.000+0000,005gK0000BFEcW7QQL,2026-12-19T22:12:39.000+0000,005gK0000BFEcW7QQL,2026-12-19T22:12:39.000+0000,2026-12-20T07:36:00.000+0000,2026-12-20T07:36:00.000+0000,a03gK00001J4byPQAR,Grp-0002,,3,Master,2,2

@@ -1,21 +1,54 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
-            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
+            <stringValue
+      >{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
         </value>
     </customProperties>
-    <description>Permet à un enseignant de proposer un sujet PFE et de devenir automatiquement son encadrant</description>
+    <description
+  >Permet à un enseignant de proposer un sujet PFE et de devenir automatiquement son encadrant</description>
+    <dynamicChoiceSets>
+        <name>PCS_Specialites_INGENIEUR</name>
+        <dataType>Multipicklist</dataType>
+        <picklistField>Specialites_INGENIEUR__c</picklistField>
+        <picklistObject>Sujet_PFE__c</picklistObject>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>PCS_Specialites_LMD</name>
+        <dataType>Multipicklist</dataType>
+        <picklistField>Specialites_LMD__c</picklistField>
+        <picklistObject>Sujet_PFE__c</picklistObject>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>PCS_Study_Path</name>
+        <dataType>Picklist</dataType>
+        <picklistField>Study_Path__c</picklistField>
+        <picklistObject>Sujet_PFE__c</picklistObject>
+    </dynamicChoiceSets>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
         <locationY>0</locationY>
     </ends>
     <environments>Default</environments>
-    <interviewLabel>Proposition Sujet PFE Enseignant {!$Flow.CurrentDateTime}</interviewLabel>
+    <formulas>
+        <name>Formula_Specialites_INGENIEUR</name>
+        <dataType>String</dataType>
+        <expression
+    >IF({!Study_Path} = &quot;BOTH&quot;, {!Specialites_INGENIEUR_Both}, IF({!Study_Path} = &quot;INGENIEUR&quot;, {!Specialites_INGENIEUR}, NULL))</expression>
+    </formulas>
+    <formulas>
+        <name>Formula_Specialites_LMD</name>
+        <dataType>String</dataType>
+        <expression
+    >IF({!Study_Path} = &quot;BOTH&quot;, {!Specialites_LMD_Both}, IF({!Study_Path} = &quot;LMD&quot;, {!Specialites_LMD}, NULL))</expression>
+    </formulas>
+    <interviewLabel
+  >Proposition Sujet PFE Enseignant {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Proposition Sujet PFE Enseignant</label>
     <processMetadataValues>
         <name>BuilderType</name>
@@ -37,7 +70,8 @@
     </processMetadataValues>
     <processType>Flow</processType>
     <recordCreates>
-        <description>Créer un nouveau sujet PFE proposé par un enseignant</description>
+        <description
+    >Créer un nouveau sujet PFE proposé par un enseignant</description>
         <name>Creer_Sujet_PFE</name>
         <label>Créer Sujet PFE</label>
         <locationX>0</locationX>
@@ -76,15 +110,28 @@
             </value>
         </inputAssignments>
         <inputAssignments>
-            <field>Specialite__c</field>
+            <field>Specialites_INGENIEUR__c</field>
             <value>
-                <elementReference>Specialite</elementReference>
+                <elementReference
+        >Formula_Specialites_INGENIEUR</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Specialites_LMD__c</field>
+            <value>
+                <elementReference>Formula_Specialites_LMD</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>Statut__c</field>
             <value>
-                <stringValue>Disponible</stringValue>
+                <stringValue>En attente</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Study_Path__c</field>
+            <value>
+                <elementReference>Study_Path</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -103,12 +150,14 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <description>Récupérer l&apos;enseignant associé à l&apos;utilisateur connecté</description>
+        <description
+    >Récupérer l&apos;enseignant associé à l&apos;utilisateur connecté</description>
         <name>Get_Enseignant_Connecte</name>
         <label>Get Enseignant Connecte</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Creer_Sujet_PFE</targetReference>
         </connector>
@@ -125,7 +174,8 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <screens>
-        <description>ormulaire permettant à l&apos;enseignant de proposer un sujet PFE</description>
+        <description
+    >ormulaire permettant à l&apos;enseignant de proposer un sujet PFE</description>
         <name>Formulaire_Proposition_Sujet</name>
         <label>Formulaire Proposition Sujet</label>
         <locationX>0</locationX>
@@ -141,7 +191,8 @@
             <dataType>String</dataType>
             <fieldText>Titre du sujet</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
@@ -156,7 +207,8 @@
             <name>Description_du_sujet</name>
             <fieldText>Description du sujet</fieldText>
             <fieldType>LargeTextArea</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
@@ -168,11 +220,13 @@
             </styleProperties>
         </fields>
         <fields>
-            <name>Specialite</name>
+            <name>Study_Path</name>
+            <choiceReferences>PCS_Study_Path</choiceReferences>
             <dataType>String</dataType>
-            <fieldText>Specialite</fieldText>
-            <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <fieldText>Parcours</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
@@ -182,13 +236,248 @@
                     <stringValue>12</stringValue>
                 </width>
             </styleProperties>
+        </fields>
+        <fields>
+            <name>Section_LMD_Only</name>
+            <fieldType>RegionContainer</fieldType>
+            <fields>
+                <name>Section_LMD_Only_Col1</name>
+                <fieldType>Region</fieldType>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>3</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <fields>
+                <name>Section_LMD_Only_Col2</name>
+                <fieldType>Region</fieldType>
+                <fields>
+                    <name>Specialites_LMD</name>
+                    <choiceReferences>PCS_Specialites_LMD</choiceReferences>
+                    <dataType>String</dataType>
+                    <fieldText>Specialties (LMD)</fieldText>
+                    <fieldType>MultiSelectCheckboxes</fieldType>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <isRequired>true</isRequired>
+                    <styleProperties>
+                        <verticalAlignment>
+                            <stringValue>top</stringValue>
+                        </verticalAlignment>
+                        <width>
+                            <stringValue>12</stringValue>
+                        </width>
+                    </styleProperties>
+                </fields>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>6</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <fields>
+                <name>Section_LMD_Only_Col3</name>
+                <fieldType>Region</fieldType>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>3</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <isRequired>false</isRequired>
+            <regionContainerType>SectionWithoutHeader</regionContainerType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Study_Path</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>LMD</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>Section_INGENIEUR_Only</name>
+            <fieldType>RegionContainer</fieldType>
+            <fields>
+                <name>Section_INGENIEUR_Only_Col1</name>
+                <fieldType>Region</fieldType>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>3</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <fields>
+                <name>Section_INGENIEUR_Only_Col2</name>
+                <fieldType>Region</fieldType>
+                <fields>
+                    <name>Specialites_INGENIEUR</name>
+                    <choiceReferences
+          >PCS_Specialites_INGENIEUR</choiceReferences>
+                    <dataType>String</dataType>
+                    <fieldText>Specialties (INGENIEUR)</fieldText>
+                    <fieldType>MultiSelectCheckboxes</fieldType>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <isRequired>true</isRequired>
+                    <styleProperties>
+                        <verticalAlignment>
+                            <stringValue>top</stringValue>
+                        </verticalAlignment>
+                        <width>
+                            <stringValue>12</stringValue>
+                        </width>
+                    </styleProperties>
+                </fields>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>6</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <fields>
+                <name>Section_INGENIEUR_Only_Col3</name>
+                <fieldType>Region</fieldType>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>3</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <isRequired>false</isRequired>
+            <regionContainerType>SectionWithoutHeader</regionContainerType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Study_Path</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>INGENIEUR</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
+        <fields>
+            <name>Section_BOTH</name>
+            <fieldType>RegionContainer</fieldType>
+            <fields>
+                <name>Section_BOTH_Col1</name>
+                <fieldType>Region</fieldType>
+                <fields>
+                    <name>Specialites_LMD_Both</name>
+                    <choiceReferences>PCS_Specialites_LMD</choiceReferences>
+                    <dataType>String</dataType>
+                    <fieldText>Specialties (LMD)</fieldText>
+                    <fieldType>MultiSelectCheckboxes</fieldType>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <isRequired>true</isRequired>
+                    <styleProperties>
+                        <verticalAlignment>
+                            <stringValue>top</stringValue>
+                        </verticalAlignment>
+                        <width>
+                            <stringValue>12</stringValue>
+                        </width>
+                    </styleProperties>
+                </fields>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>6</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <fields>
+                <name>Section_BOTH_Col2</name>
+                <fieldType>Region</fieldType>
+                <fields>
+                    <name>Specialites_INGENIEUR_Both</name>
+                    <choiceReferences
+          >PCS_Specialites_INGENIEUR</choiceReferences>
+                    <dataType>String</dataType>
+                    <fieldText>Specialties (INGENIEUR)</fieldText>
+                    <fieldType>MultiSelectCheckboxes</fieldType>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <isRequired>true</isRequired>
+                    <styleProperties>
+                        <verticalAlignment>
+                            <stringValue>top</stringValue>
+                        </verticalAlignment>
+                        <width>
+                            <stringValue>12</stringValue>
+                        </width>
+                    </styleProperties>
+                </fields>
+                <inputParameters>
+                    <name>width</name>
+                    <value>
+                        <stringValue>6</stringValue>
+                    </value>
+                </inputParameters>
+                <isRequired>false</isRequired>
+            </fields>
+            <isRequired>false</isRequired>
+            <regionContainerType>SectionWithoutHeader</regionContainerType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>Study_Path</leftValueReference>
+                    <operator>EqualTo</operator>
+                    <rightValue>
+                        <stringValue>BOTH</stringValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
         </fields>
         <fields>
             <name>Technologies_et_outils</name>
             <dataType>String</dataType>
             <fieldText>Technologies et outils</fieldText>
             <fieldType>InputField</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
             <styleProperties>
                 <verticalAlignment>
@@ -203,7 +492,8 @@
             <name>Objectifs</name>
             <fieldText>Objectifs</fieldText>
             <fieldType>LargeTextArea</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>

@@ -61,6 +61,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>Etudiant__c.Sp_cialit__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Etudiant__c.Specialite__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -197,6 +202,21 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Sujet_PFE__c.Specialite__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Specialites_INGENIEUR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Specialites_LMD__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Sujet_PFE__c.Study_Path__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

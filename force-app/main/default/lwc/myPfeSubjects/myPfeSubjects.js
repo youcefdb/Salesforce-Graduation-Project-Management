@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from "lwc";
 import { CurrentPageReference } from "lightning/navigation";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getMySubjects from "@salesforce/apex/MyPFESubjectsController.getMySubjects";
+import getResponsibleTracksByUserIds from "@salesforce/apex/MyPFESubjectsController.getResponsibleTracksByUserIds";
 import updateMySubject from "@salesforce/apex/MyPFESubjectsController.updateMySubject";
 import archiveMySubject from "@salesforce/apex/MyPFESubjectsController.archiveMySubject";
 import deleteMySubject from "@salesforce/apex/MyPFESubjectsController.deleteMySubject";
@@ -36,6 +37,147 @@ function decodeRichText(value) {
     .trim();
 }
 
+function getDecisionBadgeClass(value) {
+  if (value === "Accepté" || value === "Disponible") {
+    return "mp-badge mp-badge-success";
+  }
+  if (value === "Refusé") {
+    return "mp-badge mp-badge-error";
+  }
+  if (value === "En attente") {
+    return "mp-badge mp-badge-warning";
+  }
+  return "mp-badge mp-badge-neutral";
+}
+
+function parseDecisionComments(rawComment, fallbackTrack) {
+  const trimmed = (rawComment || "").trim();
+  if (!trimmed) {
+    return [];
+  }
+
+  const blockPattern =
+    /\[Responsable\s+(LMD|INGENIEUR)\]\s*(?:\r?\n)?\s*(?:Commentaire\s*:\s*)?([\s\S]*?)(?=(?:\r?\n){2,}\[Responsable\s+(?:LMD|INGENIEUR)\]|$)/gi;
+  const parsed = [];
+  let match = blockPattern.exec(trimmed);
+  let idx = 0;
+
+  while (match !== null) {
+    const track = match[1].toUpperCase();
+    const text = (match[2] || "").trim();
+    if (text) {
+      parsed.push({
+        key: `cmt-${idx}-${track}`,
+        track,
+        label: track,
+        text
+      });
+      idx += 1;
+    }
+    match = blockPattern.exec(trimmed);
+  }
+
+  if (parsed.length > 0) {
+    return parsed;
+  }
+
+  return [
+    {
+      key: "cmt-0",
+      track: fallbackTrack || "",
+      label: fallbackTrack || "Comment",
+      text: trimmed
+    }
+  ];
+}
+
+function buildBothDecisionModel(subj, responsibleTracksByUserId) {
+  const firstDecision = subj.D_cision_responsable__c || "En attente";
+  const secondDecision = subj.Decision_Responsable_2__c || "En attente";
+
+  const rawTrack = subj.Decision_prise_par__c
+    ? responsibleTracksByUserId?.[subj.Decision_prise_par__c] || ""
+    : "";
+  const firstDecisionTrack =
+    rawTrack === "LMD" || rawTrack === "INGENIEUR" ? rawTrack : "";
+  const secondDecisionTrack =
+    firstDecisionTrack === "LMD"
+      ? "INGENIEUR"
+      : firstDecisionTrack === "INGENIEUR"
+        ? "LMD"
+        : "";
+
+  const hasInitialPendingTracks =
+    !firstDecisionTrack &&
+    firstDecision === "En attente" &&
+    secondDecision === "En attente";
+
+  const reviewSteps = hasInitialPendingTracks
+    ? [
+        {
+          key: "step-1-LMD",
+          stepNumber: "1",
+          track: "LMD",
+          decision: "En attente",
+          badgeClass: getDecisionBadgeClass("En attente")
+        },
+        {
+          key: "step-2-INGENIEUR",
+          stepNumber: "2",
+          track: "INGENIEUR",
+          decision: "En attente",
+          badgeClass: getDecisionBadgeClass("En attente")
+        }
+      ]
+    : [
+        {
+          key: `step-1-${firstDecisionTrack || "1"}`,
+          stepNumber: "1",
+          track: firstDecisionTrack || "—",
+          decision: firstDecision,
+          badgeClass: getDecisionBadgeClass(firstDecision)
+        },
+        {
+          key: `step-2-${secondDecisionTrack || "2"}`,
+          stepNumber: "2",
+          track: secondDecisionTrack || "—",
+          decision: secondDecision,
+          badgeClass: getDecisionBadgeClass(secondDecision)
+        }
+      ];
+
+  const lmdSpecialties = subj.Specialites_LMD__c || "";
+  const ingenieurSpecialties = subj.Specialites_INGENIEUR__c || "";
+  const fallbackTrack =
+    firstDecision !== "En attente" && secondDecision === "En attente"
+      ? firstDecisionTrack
+      : "";
+  const decisionComments = parseDecisionComments(
+    subj.Commentaire_responsable__c,
+    fallbackTrack
+  );
+  const decisionComment = subj.Commentaire_responsable__c || "";
+  const decisionCommentTrack =
+    decisionComments.length > 0 ? decisionComments[0].track : "";
+
+  return {
+    firstDecision,
+    secondDecision,
+    firstDecisionTrack,
+    secondDecisionTrack,
+    hasInitialPendingTracks,
+    reviewSteps,
+    lmdSpecialties,
+    ingenieurSpecialties,
+    lmdSpecialtiesDisplay: lmdSpecialties || "—",
+    ingenieurSpecialtiesDisplay: ingenieurSpecialties || "—",
+    decisionComment,
+    decisionCommentTrack,
+    decisionComments,
+    hasDecisionComments: decisionComments.length > 0
+  };
+}
+
 export default class MyPfeSubjects extends LightningElement {
   searchTerm = "";
   isFlowModalOpen = false;
@@ -64,6 +206,7 @@ export default class MyPfeSubjects extends LightningElement {
   };
 
   subjects = [];
+  responsibleTracksByUserId = {};
   errorMessage = "";
   isLoading = true;
   hasInitializedPageRef = false;
@@ -106,9 +249,31 @@ export default class MyPfeSubjects extends LightningElement {
     try {
       const data = await getMySubjects();
       this.subjects = Array.isArray(data) ? data : [];
+      const deciderIds = Array.from(
+        new Set(
+          this.subjects
+            .filter(
+              (s) => s.Study_Path__c === "BOTH" && s.Decision_prise_par__c
+            )
+            .map((s) => s.Decision_prise_par__c)
+        )
+      );
+      if (deciderIds.length > 0) {
+        try {
+          const tracks = await getResponsibleTracksByUserIds({
+            userIds: deciderIds
+          });
+          this.responsibleTracksByUserId = tracks || {};
+        } catch {
+          this.responsibleTracksByUserId = {};
+        }
+      } else {
+        this.responsibleTracksByUserId = {};
+      }
       this.errorMessage = "";
     } catch (error) {
       this.subjects = [];
+      this.responsibleTracksByUserId = {};
       this.errorMessage = this.extractErrorMessage(error);
     } finally {
       this.isLoading = false;
@@ -130,14 +295,52 @@ export default class MyPfeSubjects extends LightningElement {
       .map((subj) => {
         const objectives = decodeRichText(subj.Objectifs_du_sujet__c);
         const status = subj.Statut__c || "Disponible";
+        const isBothPath = subj.Study_Path__c === "BOTH";
+        const canEdit = !["Disponible", "En attente", "Refusé"].includes(
+          status
+        );
         const canManageStatus = status !== "Réservé" && status !== "Affecté";
+        const bothModel = isBothPath
+          ? buildBothDecisionModel(subj, this.responsibleTracksByUserId)
+          : {
+              firstDecision: "",
+              secondDecision: "",
+              firstDecisionTrack: "",
+              secondDecisionTrack: "",
+              hasInitialPendingTracks: false,
+              reviewSteps: [],
+              lmdSpecialties: "",
+              ingenieurSpecialties: "",
+              lmdSpecialtiesDisplay: "",
+              ingenieurSpecialtiesDisplay: "",
+              decisionComment: "",
+              decisionCommentTrack: "",
+              decisionComments: [],
+              hasDecisionComments: false
+            };
+        const isRefused = status === "Refusé";
+        const statusLabel = isRefused
+          ? "Résultat final : Refusé"
+          : status === "Disponible"
+            ? "Published"
+            : status;
+        const badgeClass = isRefused
+          ? "mp-badge mp-badge-error pg-final-refused-badge"
+          : isBothPath
+            ? getDecisionBadgeClass(status)
+            : "mp-badge mp-badge-success";
         return {
           ...subj,
+          ...bothModel,
+          isBothPath,
+          isRefused,
+          teacherName: subj.Encadrant__r?.Name || "",
           objectives,
-          badgeClass: "mp-badge mp-badge-success",
-          statusLabel: status === "Disponible" ? "Published" : status,
+          badgeClass,
+          statusLabel,
           formattedDate: this.formatDate(subj.Date_de_proposition__c),
           hasDetails: Boolean(objectives || subj.Technologies_utilisees__c),
+          canEdit,
           canManageStatus
         };
       })

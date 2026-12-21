@@ -5,6 +5,10 @@ import toutesPropositions from "@salesforce/apex/PropositionSujetController.tout
 import responsableAccepte from "@salesforce/apex/PropositionSujetController.responsableAccepte";
 import responsableRefuse from "@salesforce/apex/PropositionSujetController.responsableRefuse";
 import responsableDemandeModification from "@salesforce/apex/PropositionSujetController.responsableDemandeModification";
+import getPropositionsEnAttente from "@salesforce/apex/SujetDecisionController.getPropositionsEnAttente";
+import getSujetsTraites from "@salesforce/apex/SujetDecisionController.getSujetsTraites";
+import accepterSujet from "@salesforce/apex/SujetDecisionController.accepterSujet";
+import refuserSujet from "@salesforce/apex/SujetDecisionController.refuserSujet";
 
 jest.mock(
   "@salesforce/apex/ResponsiblePortalController.getProposalsAndCatalogue",
@@ -34,6 +38,26 @@ jest.mock(
   () => ({ default: jest.fn() }),
   { virtual: true }
 );
+jest.mock(
+  "@salesforce/apex/SujetDecisionController.getPropositionsEnAttente",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
+jest.mock(
+  "@salesforce/apex/SujetDecisionController.getSujetsTraites",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
+jest.mock(
+  "@salesforce/apex/SujetDecisionController.accepterSujet",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
+jest.mock(
+  "@salesforce/apex/SujetDecisionController.refuserSujet",
+  () => ({ default: jest.fn() }),
+  { virtual: true }
+);
 
 const MOCK_PROPOSALS = [
   {
@@ -59,6 +83,11 @@ async function flushPromises() {
 }
 
 describe("c-responsible-proposals", () => {
+  beforeEach(() => {
+    getPropositionsEnAttente.mockResolvedValue([]);
+    getSujetsTraites.mockResolvedValue([]);
+  });
+
   afterEach(() => {
     while (document.body.firstChild) {
       document.body.removeChild(document.body.firstChild);
@@ -348,5 +377,261 @@ describe("c-responsible-proposals", () => {
     expect(cards[1].querySelector(".rp-cat-meta")).toBeNull();
     expect(cards[1].querySelector(".rp-cat-desc-block")).toBeNull();
     expect(cards[1].querySelector(".rp-cat-details")).toBeNull();
+  });
+
+  it("displays student proposals and teacher subjects together without Request Modification for teacher subjects", async () => {
+    toutesPropositions.mockResolvedValue(MOCK_PROPOSALS);
+    getPropositionsEnAttente.mockResolvedValue([
+      {
+        Id: "a0I000000000099AAA",
+        Name: "AI Diagnosis Platform",
+        Description__c: "Deep learning for medical imaging.",
+        Date_de_proposition__c: "2026-12-20",
+        Statut__c: "En attente",
+        Study_Path__c: "LMD",
+        Specialites_LMD__c: "Artificial Intelligence;Software Engineering",
+        D_cision_responsable__c: "En attente",
+        Encadrant__r: { Name: "Prof Nadia" }
+      }
+    ]);
+
+    const element = createElement("c-responsible-proposals", {
+      is: ResponsibleProposals
+    });
+    document.body.appendChild(element);
+    getProposalsAndCatalogue.emit({ catalogueSubjects: [], warnings: [] });
+    await flushPromises();
+
+    const items = element.shadowRoot.querySelectorAll(".rp-item");
+    expect(items.length).toBe(2);
+    expect(items[0].textContent).toContain("Student Proposal");
+    expect(items[1].textContent).toContain("Teacher Subject");
+    expect(items[1].textContent).toContain("AI Diagnosis Platform");
+    expect(items[1].textContent).toContain("Prof Nadia");
+
+    // Open modal for Teacher Subject
+    items[1].querySelector(".rp-inspect-btn").click();
+    await flushPromises();
+
+    const combo = element.shadowRoot.querySelector("lightning-combobox");
+    const optionValues = (combo.options || []).map((o) => o.value);
+    expect(optionValues).toEqual(["Accepté", "Refusé"]);
+    expect(optionValues).not.toContain("Modification demandée");
+  });
+
+  it("handles BOTH teacher subject 1st accept (stays En attente), 2nd accept (Disponible), and rejects via SujetDecisionController", async () => {
+    toutesPropositions.mockResolvedValue([]);
+    const bothSubject = {
+      Id: "a0I000000000101AAA",
+      Name: "Distributed Cloud Lab",
+      Description__c: "Multi-region cloud orchestration.",
+      Date_de_proposition__c: "2026-12-20",
+      Statut__c: "En attente",
+      Study_Path__c: "BOTH",
+      Specialites_LMD__c: "Software Engineering",
+      Specialites_INGENIEUR__c: "Networks",
+      D_cision_responsable__c: "En attente",
+      Encadrant__r: { Name: "Prof Karim" }
+    };
+    getPropositionsEnAttente.mockResolvedValueOnce([bothSubject]);
+    accepterSujet.mockResolvedValueOnce({ ok: true, statut: "En attente" });
+
+    const element = createElement("c-responsible-proposals", {
+      is: ResponsibleProposals
+    });
+    document.body.appendChild(element);
+    getProposalsAndCatalogue.emit({ catalogueSubjects: [], warnings: [] });
+    await flushPromises();
+
+    // First accept keeps En attente and removes from 1st responsible's pending list on refresh
+    getPropositionsEnAttente.mockResolvedValueOnce([]);
+    element.shadowRoot.querySelector(".rp-inspect-btn").click();
+    await flushPromises();
+    const textarea = element.shadowRoot.querySelector("lightning-textarea");
+    textarea.dispatchEvent(
+      new CustomEvent("change", { detail: { value: "OK LMD" } })
+    );
+    element.shadowRoot.querySelector(".rp-btn-primary").click();
+    await flushPromises();
+
+    expect(accepterSujet).toHaveBeenCalledWith({
+      sujetId: "a0I000000000101AAA",
+      commentaire: "OK LMD"
+    });
+    expect(
+      element.shadowRoot.querySelector(".rp-banner-success-text").textContent
+    ).toContain("First approval recorded");
+    expect(element.shadowRoot.querySelectorAll(".rp-item").length).toBe(0);
+  });
+
+  it("allows 2nd responsible to view 1st decision/comment and reject BOTH subject via SujetDecisionController", async () => {
+    toutesPropositions.mockResolvedValue([]);
+    getPropositionsEnAttente.mockResolvedValueOnce([
+      {
+        Id: "a0I000000000101AAA",
+        Name: "Distributed Cloud Lab",
+        Description__c: "Multi-region cloud orchestration.",
+        Date_de_proposition__c: "2026-12-20",
+        Statut__c: "En attente",
+        Study_Path__c: "BOTH",
+        Specialites_LMD__c: "Software Engineering",
+        Specialites_INGENIEUR__c: "Networks",
+        D_cision_responsable__c: "Accepté",
+        Decision_prise_par__c: "005000000000001AAA",
+        Commentaire_responsable__c: "[Responsable LMD]\nCommentaire : OK LMD",
+        Encadrant__r: { Name: "Prof Karim" }
+      }
+    ]);
+    refuserSujet.mockResolvedValueOnce({ ok: true, statut: "Refusé" });
+
+    const element2 = createElement("c-responsible-proposals", {
+      is: ResponsibleProposals
+    });
+    document.body.appendChild(element2);
+    getProposalsAndCatalogue.emit({ catalogueSubjects: [], warnings: [] });
+    await flushPromises();
+
+    const card = element2.shadowRoot.querySelector(".rp-item");
+    expect(card.textContent).toContain("1st Decision: Accepté");
+    expect(card.textContent).toContain("[Responsable LMD]");
+
+    card.querySelector(".rp-inspect-btn").click();
+    await flushPromises();
+    const combo2 = element2.shadowRoot.querySelector("lightning-combobox");
+    combo2.dispatchEvent(
+      new CustomEvent("change", { detail: { value: "Refusé" } })
+    );
+    const textarea2 = element2.shadowRoot.querySelector("lightning-textarea");
+    textarea2.dispatchEvent(
+      new CustomEvent("change", { detail: { value: "Missing network lab" } })
+    );
+    getPropositionsEnAttente.mockResolvedValueOnce([]);
+    element2.shadowRoot.querySelector(".rp-btn-primary").click();
+    await flushPromises();
+
+    expect(refuserSujet).toHaveBeenCalledWith({
+      sujetId: "a0I000000000101AAA",
+      commentaire: "Missing network lab"
+    });
+    expect(element2.shadowRoot.querySelectorAll(".rp-item").length).toBe(0);
+  });
+
+  it("surfaces Apex error in modal and warning when teacher subjects fail to load", async () => {
+    toutesPropositions.mockResolvedValue([]);
+    getPropositionsEnAttente.mockRejectedValueOnce({
+      body: { message: "Aucun responsable LMD ou INGENIEUR valide." }
+    });
+
+    const element = createElement("c-responsible-proposals", {
+      is: ResponsibleProposals
+    });
+    document.body.appendChild(element);
+    getProposalsAndCatalogue.emit({ catalogueSubjects: [], warnings: [] });
+    await flushPromises();
+
+    expect(
+      element.shadowRoot.querySelector(".mp-warning-text").textContent
+    ).toContain("Aucun responsable LMD ou INGENIEUR valide.");
+  });
+
+  it("classifies BOTH 1st approval and Refusé teacher subjects under Reviewed (read-only), excludes En attente/Refusé Enseignant from Approved Catalogue, and prevents tab duplicates", async () => {
+    toutesPropositions.mockResolvedValue([]);
+    getPropositionsEnAttente.mockResolvedValue([
+      {
+        Id: "a0I000000000201AAA",
+        Name: "Pending LMD Subject",
+        Statut__c: "En attente",
+        Study_Path__c: "LMD",
+        Specialites_LMD__c: "Security",
+        D_cision_responsable__c: "En attente",
+        Encadrant__r: { Name: "Prof Karim" }
+      }
+    ]);
+    getSujetsTraites.mockResolvedValue([
+      {
+        Id: "a0I000000000202AAA",
+        Name: "BOTH Awaiting 2nd Approval",
+        Statut__c: "En attente",
+        Study_Path__c: "BOTH",
+        Specialites_LMD__c: "Software Engineering",
+        Specialites_INGENIEUR__c: "Networks",
+        D_cision_responsable__c: "Accepté",
+        Decision_prise_par__c: "005000000000001AAA",
+        Commentaire_responsable__c: "[Responsable LMD]\nCommentaire : OK",
+        Encadrant__r: { Name: "Prof Nadia" }
+      },
+      {
+        Id: "a0I000000000203AAA",
+        Name: "Refused Teacher Subject",
+        Statut__c: "Refusé",
+        Study_Path__c: "LMD",
+        Specialites_LMD__c: "Networks",
+        D_cision_responsable__c: "Refusé",
+        Encadrant__r: { Name: "Prof Ali" }
+      }
+    ]);
+
+    const element = createElement("c-responsible-proposals", {
+      is: ResponsibleProposals
+    });
+    document.body.appendChild(element);
+    getProposalsAndCatalogue.emit({
+      catalogueSubjects: [
+        {
+          id: "a0I000000000201AAA",
+          title: "Pending LMD Subject",
+          status: "En attente",
+          proposalOrigin: "Enseignant"
+        },
+        {
+          id: "a0I000000000203AAA",
+          title: "Refused Teacher Subject",
+          status: "Refusé",
+          proposalOrigin: "Enseignant"
+        },
+        {
+          id: "a0I000000000204AAA",
+          title: "Approved Teacher Subject",
+          status: "Disponible",
+          proposalOrigin: "Enseignant"
+        }
+      ],
+      warnings: []
+    });
+    await flushPromises();
+    await flushPromises();
+
+    // Pending Review shows only Pending LMD Subject (count = 1)
+    const tabCounts = Array.from(
+      element.shadowRoot.querySelectorAll(".rp-tab-count")
+    ).map((el) => el.textContent);
+    expect(tabCounts).toEqual(["1", "2", "1"]);
+
+    // Switch to Reviewed tab -> shows BOTH awaiting 2nd approval + Refused Teacher Subject
+    element.shadowRoot.querySelector('[data-tab="reviewed"]').click();
+    await flushPromises();
+    const reviewedCards = element.shadowRoot.querySelectorAll(".rp-item");
+    expect(reviewedCards.length).toBe(2);
+    expect(reviewedCards[0].textContent).toContain(
+      "BOTH Awaiting 2nd Approval"
+    );
+    expect(reviewedCards[0].textContent).toContain(
+      "1st Approval Recorded — Awaiting 2nd Responsible"
+    );
+    expect(reviewedCards[1].textContent).toContain("Refused Teacher Subject");
+
+    // Opening Reviewed BOTH subject must NOT allow another decision
+    reviewedCards[0].querySelector(".rp-inspect-btn").click();
+    await flushPromises();
+    expect(element.shadowRoot.querySelector("lightning-combobox")).toBeNull();
+    element.shadowRoot.querySelector(".rp-btn-secondary").click();
+    await flushPromises();
+
+    // Switch to Approved Catalogue -> shows ONLY Disponible subject, NOT En attente or Refusé
+    element.shadowRoot.querySelector('[data-tab="catalogue"]').click();
+    await flushPromises();
+    const catCards = element.shadowRoot.querySelectorAll(".rp-cat-card");
+    expect(catCards.length).toBe(1);
+    expect(catCards[0].textContent).toContain("Approved Teacher Subject");
   });
 });

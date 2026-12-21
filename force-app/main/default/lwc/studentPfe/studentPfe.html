@@ -442,25 +442,134 @@
                         ></lightning-input>
                       </div>
                       <div class="sp-field-full">
-                        <lightning-combobox
-                          class="sp-create-required"
-                          label="Requested Supervisor"
-                          value={proposalSupervisorId}
-                          placeholder="Select a supervisor"
-                          options={supervisorOptions}
-                          dropdown-alignment="auto"
-                          message-when-value-missing="Please select a requested supervisor."
-                          required={hasAttemptedProposalSubmit}
-                          onchange={handleProposalSupervisorChange}
-                        ></lightning-combobox>
+                        <label
+                          for="sp-supervisor-search"
+                          class="slds-form-element__label sp-field-label"
+                        >
+                          <abbr class="slds-required" title="required">*</abbr>
+                          Requested Supervisor
+                        </label>
+                        <div class="sp-supervisor-picker">
+                          <template lwc:if={isProposalLoading}>
+                            <div class="sp-supervisor-loading" role="status">
+                              <lightning-spinner
+                                alternative-text="Loading supervisors"
+                                size="x-small"
+                              ></lightning-spinner>
+                              <span>Loading supervisors...</span>
+                            </div>
+                          </template>
+                          <template lwc:else>
+                            <div class="sp-supervisor-input-wrap">
+                              <lightning-icon
+                                icon-name="utility:search"
+                                size="xx-small"
+                                class="sp-supervisor-search-icon"
+                              ></lightning-icon>
+                              <input
+                                id="sp-supervisor-search"
+                                type="text"
+                                class="sp-supervisor-search-input"
+                                role="combobox"
+                                aria-autocomplete="list"
+                                aria-label="Requested Supervisor"
+                                aria-expanded={isSupervisorDropdownOpen}
+                                aria-controls="sp-supervisor-listbox"
+                                aria-activedescendant={activeSupervisorOptionId}
+                                placeholder="Search supervisor by name or academic rank..."
+                                value={supervisorSearchTerm}
+                                onfocus={handleSupervisorSearchFocus}
+                                oninput={handleSupervisorSearchInput}
+                                onblur={handleSupervisorSearchBlur}
+                                onkeydown={handleSupervisorSearchKeydown}
+                              />
+                            </div>
+                            <template lwc:if={isSupervisorDropdownOpen}>
+                              <ul
+                                id="sp-supervisor-listbox"
+                                role="listbox"
+                                aria-label="Eligible supervisors"
+                                class="sp-supervisor-listbox"
+                              >
+                                <template lwc:if={hasFilteredSupervisors}>
+                                  <template
+                                    for:each={filteredSupervisors}
+                                    for:item="sup"
+                                  >
+                                    <li
+                                      key={sup.id}
+                                      id={sup.optionId}
+                                      role="option"
+                                      aria-selected={sup.isSelected}
+                                      class={sup.optionClass}
+                                      data-id={sup.id}
+                                      onmousedown={handleSupervisorOptionMouseDown}
+                                      onclick={handleSelectSupervisor}
+                                    >
+                                      <span class="sp-supervisor-option-name">
+                                        {sup.name}
+                                      </span>
+                                      <template lwc:if={sup.grade}>
+                                        <span
+                                          class="sp-supervisor-option-grade"
+                                        >
+                                          {sup.grade}
+                                        </span>
+                                      </template>
+                                    </li>
+                                  </template>
+                                </template>
+                                <template lwc:else>
+                                  <li class="sp-supervisor-empty" role="status">
+                                    No supervisors found
+                                  </li>
+                                </template>
+                              </ul>
+                            </template>
+                            <template lwc:if={selectedSupervisor}>
+                              <div class="sp-supervisor-selected-pill">
+                                <span class="sp-supervisor-selected-text">
+                                  Selected: {selectedSupervisor.label}
+                                </span>
+                                <button
+                                  type="button"
+                                  class="sp-supervisor-clear-btn"
+                                  onclick={handleClearSupervisor}
+                                >
+                                  Change
+                                </button>
+                              </div>
+                            </template>
+                            <template lwc:if={showSupervisorValidationError}>
+                              <p class="sp-field-error-text" role="alert">
+                                Please select a requested supervisor.
+                              </p>
+                            </template>
+                          </template>
+                        </div>
                       </div>
                       <div>
-                        <lightning-input
-                          label="Specialty"
-                          value={proposalSpecialty}
-                          placeholder="e.g., Software Engineering, AI, Networks"
-                          onchange={handleProposalSpecialtyChange}
-                        ></lightning-input>
+                        <span class="slds-form-element__label sp-field-label">
+                          Your Specialty
+                        </span>
+                        <div class="sp-readonly-specialty-box">
+                          <template lwc:if={hasStudentSpecialty}>
+                            <div class="sp-readonly-specialty-value-row">
+                              <span class="sp-readonly-specialty-badge">
+                                {studentSpecialty}
+                              </span>
+                            </div>
+                            <p class="sp-readonly-specialty-hint">
+                              Automatically retrieved from your academic profile
+                            </p>
+                          </template>
+                          <template lwc:else>
+                            <p class="sp-field-error-text" role="alert">
+                              No academic specialty found on your profile.
+                              Please contact administration.
+                            </p>
+                          </template>
+                        </div>
                       </div>
                       <div>
                         <lightning-input

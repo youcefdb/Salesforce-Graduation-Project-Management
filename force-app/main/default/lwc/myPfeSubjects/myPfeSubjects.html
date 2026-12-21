@@ -1,374 +1,512 @@
 <template>
-    <div class="mp-page">
-        <div class="mp-container">
-            <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
-            <header class="mp-page-header pg-header-split">
-                <div class="pg-header-left">
-                    <div class="mp-page-icon-wrap">
-                        <lightning-icon
-                            icon-name="utility:knowledge_base"
-                            size="small"
-                            class="mp-page-icon"
-                        ></lightning-icon>
-                    </div>
-                    <div>
-                        <h1 class="mp-page-title">My PFE Subjects</h1>
-                        <p class="mp-page-subtitle">
-                            Manage your PFE subjects and make them available to students.
-                        </p>
-                    </div>
-                </div>
-
-                <button
-                    type="button"
-                    class="pg-create-btn"
-                    onclick={handleOpenCreateFlow}
-                >
-                    <lightning-icon
-                        icon-name="utility:add"
-                        size="xx-small"
-                        class="pg-create-icon"
-                    ></lightning-icon>
-                    <span>Propose New Subject</span>
-                </button>
-            </header>
-
-            <!-- ═══════════════  STATISTICS  ═══════════════ -->
-            <section class="pg-stats-grid pg-stats-1" aria-label="Subjects Summary">
-                <article class="mp-card pg-stat-card">
-                    <div class="pg-stat-top">
-                        <span class="pg-stat-label">Total Subjects</span>
-                        <div class="pg-stat-icon-wrap pg-icon-navy">
-                            <lightning-icon
-                                icon-name="utility:knowledge_base"
-                                size="x-small"
-                                class="pg-ic-primary"
-                            ></lightning-icon>
-                        </div>
-                    </div>
-                    <p class="pg-stat-value">{totalCount}</p>
-                    <p class="pg-stat-caption">Published and available to students</p>
-                </article>
-            </section>
-
-            <!-- ═══════════════  SEARCH  ═══════════════ -->
-            <section class="mp-card pg-filter-card" aria-label="Search PFE Subjects">
-                <div class="pg-filter-grid pg-filter-1">
-                    <div class="pg-field">
-                        <label for="subject-search" class="pg-field-label">Search by subject title</label>
-                        <div class="pg-search-wrap">
-                            <lightning-icon
-                                icon-name="utility:search"
-                                size="xx-small"
-                                class="pg-search-icon"
-                            ></lightning-icon>
-                            <input
-                                id="subject-search"
-                                type="search"
-                                class="pg-input pg-input-search"
-                                placeholder="Search by subject title, specialty, or technology..."
-                                aria-label="Search by subject title"
-                                value={searchTerm}
-                                oninput={handleSearchChange}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ═══════════════  SUBJECTS DISPLAY AREA  ═══════════════ -->
-            <section class="mp-card" aria-label="My PFE Subjects">
-                <div class="mp-card-header">
-                    <div class="mp-card-header-left">
-                        <lightning-icon
-                            icon-name="utility:list"
-                            size="x-small"
-                            class="mp-card-header-icon"
-                        ></lightning-icon>
-                        <h2 class="mp-card-title">My PFE Subjects</h2>
-                    </div>
-                    <span class="mp-badge mp-badge-neutral">{subjectCountLabel}</span>
-                </div>
-
-                <div class="mp-card-body">
-                    <template lwc:if={isLoading}>
-                        <div class="pg-empty-state">
-                            <lightning-spinner alternative-text="Loading PFE subjects" size="medium"></lightning-spinner>
-                        </div>
-                    </template>
-                    <template lwc:elseif={errorMessage}>
-                        <div class="pg-empty-state" role="alert">
-                            <h3 class="pg-empty-title">Unable to Load Subjects</h3>
-                            <p class="pg-empty-desc">{errorMessage}</p>
-                        </div>
-                    </template>
-                    <template lwc:elseif={hasSubjects}>
-                        <div class="pg-proposal-list">
-                            <template for:each={filteredSubjects} for:item="subj">
-                                <article key={subj.Id} class="pg-proposal-card">
-                                    <div class="pg-proposal-header">
-                                        <div>
-                                            <h3 class="pg-proposal-title">{subj.Name}</h3>
-                                            <div class="pg-proposal-meta">
-                                                <template lwc:if={subj.Specialite__c}>
-                                                    <span>Specialty: {subj.Specialite__c}</span>
-                                                </template>
-                                                <template lwc:if={subj.formattedDate}>
-                                                    <span>Created: {subj.formattedDate}</span>
-                                                </template>
-                                            </div>
-                                        </div>
-                                        <span class={subj.badgeClass}>{subj.statusLabel}</span>
-                                    </div>
-                                    <template lwc:if={subj.Description__c}>
-                                        <p class="pg-proposal-desc">{subj.Description__c}</p>
-                                    </template>
-                                    <template lwc:if={subj.hasDetails}>
-                                        <div class="pg-subject-details">
-                                            <template lwc:if={subj.objectives}>
-                                                <p class="pg-subject-detail-row">
-                                                    <span class="pg-subject-detail-label">Objectives:</span>
-                                                    <span>{subj.objectives}</span>
-                                                </p>
-                                            </template>
-                                            <template lwc:if={subj.Technologies_utilisees__c}>
-                                                <p class="pg-subject-detail-row">
-                                                    <span class="pg-subject-detail-label">Technologies:</span>
-                                                    <span>{subj.Technologies_utilisees__c}</span>
-                                                </p>
-                                            </template>
-                                        </div>
-                                    </template>
-                                    <div class="pg-subject-actions">
-                                        <button
-                                            type="button"
-                                            class="pg-btn pg-btn-primary"
-                                            data-id={subj.Id}
-                                            onclick={handleOpenEdit}
-                                        >
-                                            Edit
-                                        </button>
-                                        <template lwc:if={subj.canManageStatus}>
-                                            <button
-                                                type="button"
-                                                class="pg-btn pg-btn-warning"
-                                                data-id={subj.Id}
-                                                onclick={handleOpenArchiveConfirm}
-                                            >
-                                                Archive
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="pg-btn pg-btn-danger"
-                                                data-id={subj.Id}
-                                                onclick={handleOpenDeleteConfirm}
-                                            >
-                                                Delete
-                                            </button>
-                                        </template>
-                                    </div>
-                                </article>
-                            </template>
-                        </div>
-                    </template>
-                    <template lwc:else>
-                        <div class="pg-empty-state">
-                            <div class="pg-empty-icon-wrap">
-                                <lightning-icon
-                                    icon-name="utility:knowledge_base"
-                                    size="medium"
-                                    class="pg-empty-icon"
-                                ></lightning-icon>
-                            </div>
-                            <template lwc:if={hasSearchFilter}>
-                                <h3 class="pg-empty-title">No matching PFE subjects</h3>
-                                <p class="pg-empty-desc">
-                                    No published PFE subjects match your search query. Try a different keyword.
-                                </p>
-                            </template>
-                            <template lwc:else>
-                                <h3 class="pg-empty-title">No PFE subjects yet</h3>
-                                <p class="pg-empty-desc">
-                                    Click &ldquo;Propose New Subject&rdquo; above to publish a new PFE subject and make it immediately available to students.
-                                </p>
-                            </template>
-                        </div>
-                    </template>
-                </div>
-            </section>
+  <div class="mp-page">
+    <div class="mp-container">
+      <!-- ═══════════════  PAGE HEADER  ═══════════════ -->
+      <header class="mp-page-header pg-header-split">
+        <div class="pg-header-left">
+          <div class="mp-page-icon-wrap">
+            <lightning-icon
+              icon-name="utility:knowledge_base"
+              size="small"
+              class="mp-page-icon"
+            ></lightning-icon>
+          </div>
+          <div>
+            <h1 class="mp-page-title">My PFE Subjects</h1>
+            <p class="mp-page-subtitle">
+              Manage your PFE subjects and make them available to students.
+            </p>
+          </div>
         </div>
 
-        <!-- ═══════════════  CREATE SUBJECT FLOW MODAL  ═══════════════ -->
-        <template lwc:if={isFlowModalOpen}>
-            <div
-                class="pg-modal-backdrop"
-                role="presentation"
-                onclick={handleCloseFlowModal}
-            ></div>
+        <button
+          type="button"
+          class="pg-create-btn"
+          onclick={handleOpenCreateFlow}
+        >
+          <lightning-icon
+            icon-name="utility:add"
+            size="xx-small"
+            class="pg-create-icon"
+          ></lightning-icon>
+          <span>Propose New Subject</span>
+        </button>
+      </header>
 
-            <div
-                class="pg-modal-wrapper"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="flow-modal-title"
+      <!-- ═══════════════  STATISTICS  ═══════════════ -->
+      <section class="pg-stats-grid pg-stats-1" aria-label="Subjects Summary">
+        <article class="mp-card pg-stat-card">
+          <div class="pg-stat-top">
+            <span class="pg-stat-label">Total Subjects</span>
+            <div class="pg-stat-icon-wrap pg-icon-navy">
+              <lightning-icon
+                icon-name="utility:knowledge_base"
+                size="x-small"
+                class="pg-ic-primary"
+              ></lightning-icon>
+            </div>
+          </div>
+          <p class="pg-stat-value">{totalCount}</p>
+          <p class="pg-stat-caption">Published and available to students</p>
+        </article>
+      </section>
+
+      <!-- ═══════════════  SEARCH  ═══════════════ -->
+      <section class="mp-card pg-filter-card" aria-label="Search PFE Subjects">
+        <div class="pg-filter-grid pg-filter-1">
+          <div class="pg-field">
+            <label for="subject-search" class="pg-field-label"
+              >Search by subject title</label
             >
-                <div class="pg-modal-card">
-                    <div class="pg-modal-header">
-                        <div class="pg-modal-header-left">
-                            <lightning-icon
-                                icon-name="utility:knowledge_base"
-                                size="x-small"
-                                class="mp-card-header-icon"
-                            ></lightning-icon>
-                            <h2 id="flow-modal-title" class="pg-modal-title">
-                                Propose New Subject
-                            </h2>
-                        </div>
-                        <button
-                            type="button"
-                            class="pg-modal-close"
-                            aria-label="Close modal"
-                            onclick={handleCloseFlowModal}
+            <div class="pg-search-wrap">
+              <lightning-icon
+                icon-name="utility:search"
+                size="xx-small"
+                class="pg-search-icon"
+              ></lightning-icon>
+              <input
+                id="subject-search"
+                type="search"
+                class="pg-input pg-input-search"
+                placeholder="Search by subject title, specialty, or technology..."
+                aria-label="Search by subject title"
+                value={searchTerm}
+                oninput={handleSearchChange}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════  SUBJECTS DISPLAY AREA  ═══════════════ -->
+      <section class="mp-card" aria-label="My PFE Subjects">
+        <div class="mp-card-header">
+          <div class="mp-card-header-left">
+            <lightning-icon
+              icon-name="utility:list"
+              size="x-small"
+              class="mp-card-header-icon"
+            ></lightning-icon>
+            <h2 class="mp-card-title">My PFE Subjects</h2>
+          </div>
+          <span class="mp-badge mp-badge-neutral">{subjectCountLabel}</span>
+        </div>
+
+        <div class="mp-card-body">
+          <template lwc:if={isLoading}>
+            <div class="pg-empty-state">
+              <lightning-spinner
+                alternative-text="Loading PFE subjects"
+                size="medium"
+              ></lightning-spinner>
+            </div>
+          </template>
+          <template lwc:elseif={errorMessage}>
+            <div class="pg-empty-state" role="alert">
+              <h3 class="pg-empty-title">Unable to Load Subjects</h3>
+              <p class="pg-empty-desc">{errorMessage}</p>
+            </div>
+          </template>
+          <template lwc:elseif={hasSubjects}>
+            <div class="pg-proposal-list">
+              <template for:each={filteredSubjects} for:item="subj">
+                <article key={subj.Id} class="pg-proposal-card">
+                  <div class="pg-proposal-header">
+                    <div>
+                      <h3 class="pg-proposal-title">{subj.Name}</h3>
+                      <div class="pg-proposal-meta">
+                        <template lwc:if={subj.isBothPath}>
+                          <template lwc:if={subj.teacherName}>
+                            <span>Teacher: {subj.teacherName}</span>
+                          </template>
+                          <span>Study Path: BOTH</span>
+                        </template>
+                        <template lwc:else>
+                          <template lwc:if={subj.Specialite__c}>
+                            <span>Specialty: {subj.Specialite__c}</span>
+                          </template>
+                        </template>
+                        <template lwc:if={subj.formattedDate}>
+                          <span>Created: {subj.formattedDate}</span>
+                        </template>
+                      </div>
+                    </div>
+                    <span class={subj.badgeClass}>{subj.statusLabel}</span>
+                  </div>
+                  <template lwc:if={subj.Description__c}>
+                    <p class="pg-proposal-desc">{subj.Description__c}</p>
+                  </template>
+                  <template lwc:if={subj.isBothPath}>
+                    <div class="pg-both-review-box">
+                      <div class="pg-both-review-header">
+                        <span class="pg-both-review-title"
+                          >Responsible Review</span
                         >
-                            <lightning-icon
-                                icon-name="utility:close"
-                                size="x-small"
-                                class="pg-close-icon"
-                            ></lightning-icon>
-                        </button>
-                    </div>
-
-                    <div class="pg-modal-body">
-                        <template lwc:if={flowErrorMessage}>
-                            <div class="pg-flow-error" role="alert">
-                                <lightning-icon
-                                    icon-name="utility:error"
-                                    size="x-small"
-                                    class="pg-flow-error-icon"
-                                ></lightning-icon>
-                                <span>{flowErrorMessage}</span>
-                            </div>
+                      </div>
+                      <div class="pg-both-timeline">
+                        <template for:each={subj.reviewSteps} for:item="step">
+                          <div key={step.key} class="pg-timeline-item">
+                            <span class="pg-timeline-circle" aria-hidden="true"
+                              >{step.stepNumber}</span
+                            >
+                            <span class="pg-timeline-track">{step.track}</span>
+                            <span class={step.badgeClass}>{step.decision}</span>
+                          </div>
                         </template>
-
-                        <lightning-flow
-                            flow-api-name={flowApiName}
-                            onstatuschange={handleFlowStatusChange}
-                        ></lightning-flow>
-                    </div>
-                </div>
-            </div>
-        </template>
-
-        <!-- ═══════════════  EDIT SUBJECT MODAL  ═══════════════ -->
-        <template lwc:if={isEditModalOpen}>
-            <div class="pg-modal-backdrop" role="presentation" onclick={handleCloseEdit}></div>
-            <div class="pg-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="mp-edit-title">
-                <div class="pg-modal-card">
-                    <div class="pg-modal-header">
-                        <h2 id="mp-edit-title" class="pg-modal-title">Edit PFE Subject</h2>
-                        <button type="button" class="pg-modal-close" aria-label="Close modal" onclick={handleCloseEdit}>
-                            <lightning-icon icon-name="utility:close" size="x-small" class="pg-close-icon"></lightning-icon>
-                        </button>
-                    </div>
-                    <div class="pg-modal-body pg-modal-form">
-                        <template lwc:if={modalErrorMessage}>
-                            <div class="pg-flow-error" role="alert">
-                                <lightning-icon icon-name="utility:error" size="small" class="pg-flow-error-icon"></lightning-icon>
-                                <span>{modalErrorMessage}</span>
+                      </div>
+                      <div class="pg-both-specialties">
+                        <p class="pg-subject-detail-row">
+                          <span class="pg-subject-detail-label">LMD:</span>
+                          <span>{subj.lmdSpecialtiesDisplay}</span>
+                        </p>
+                        <p class="pg-subject-detail-row">
+                          <span class="pg-subject-detail-label"
+                            >INGENIEUR:</span
+                          >
+                          <span>{subj.ingenieurSpecialtiesDisplay}</span>
+                        </p>
+                      </div>
+                      <template lwc:if={subj.hasDecisionComments}>
+                        <div class="pg-both-comments">
+                          <template
+                            for:each={subj.decisionComments}
+                            for:item="cmt"
+                          >
+                            <div key={cmt.key} class="pg-both-comment-item">
+                              <p class="pg-both-comment-author">{cmt.label}</p>
+                              <p class="pg-both-comment-text">{cmt.text}</p>
                             </div>
-                        </template>
-
-                        <div class="pg-field">
-                            <label for="mp-edit-subject-title" class="pg-field-label">Subject Title *</label>
-                            <input
-                                id="mp-edit-subject-title"
-                                type="text"
-                                class="pg-input"
-                                maxlength="80"
-                                value={editForm.title}
-                                data-field="title"
-                                oninput={handleEditFieldChange}
-                            />
+                          </template>
                         </div>
-
-                        <div class="pg-field">
-                            <label for="mp-edit-subject-desc" class="pg-field-label">Description</label>
-                            <textarea
-                                id="mp-edit-subject-desc"
-                                class="pg-textarea"
-                                data-field="description"
-                                oninput={handleEditFieldChange}
-                            >{editForm.description}</textarea>
-                        </div>
-
-                        <div class="pg-field">
-                            <label for="mp-edit-subject-obj" class="pg-field-label">Objectives</label>
-                            <textarea
-                                id="mp-edit-subject-obj"
-                                class="pg-textarea"
-                                data-field="objectives"
-                                oninput={handleEditFieldChange}
-                            >{editForm.objectives}</textarea>
-                        </div>
-
-                        <div class="pg-field">
-                            <label for="mp-edit-subject-tech" class="pg-field-label">Technologies &amp; Tools</label>
-                            <textarea
-                                id="mp-edit-subject-tech"
-                                class="pg-textarea"
-                                data-field="technologies"
-                                oninput={handleEditFieldChange}
-                            >{editForm.technologies}</textarea>
-                        </div>
+                      </template>
                     </div>
-                    <div class="pg-modal-footer">
-                        <button type="button" class="pg-btn" disabled={isSubmitting} onclick={handleCloseEdit}>
-                            Cancel
-                        </button>
-                        <button type="button" class="pg-btn pg-btn-primary" disabled={isSubmitting} onclick={handleSaveEdit}>
-                            <template lwc:if={isSubmitting}>Saving...</template>
-                            <template lwc:else>Save Changes</template>
-                        </button>
+                  </template>
+                  <template lwc:if={subj.hasDetails}>
+                    <div class="pg-subject-details">
+                      <template lwc:if={subj.objectives}>
+                        <p class="pg-subject-detail-row">
+                          <span class="pg-subject-detail-label"
+                            >Objectives:</span
+                          >
+                          <span>{subj.objectives}</span>
+                        </p>
+                      </template>
+                      <template lwc:if={subj.Technologies_utilisees__c}>
+                        <p class="pg-subject-detail-row">
+                          <span class="pg-subject-detail-label"
+                            >Technologies:</span
+                          >
+                          <span>{subj.Technologies_utilisees__c}</span>
+                        </p>
+                      </template>
                     </div>
-                </div>
+                  </template>
+                  <div class="pg-subject-actions">
+                    <template lwc:if={subj.canEdit}>
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-primary"
+                        data-id={subj.Id}
+                        onclick={handleOpenEdit}
+                      >
+                        Edit
+                      </button>
+                    </template>
+                    <template lwc:if={subj.canManageStatus}>
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-warning"
+                        data-id={subj.Id}
+                        onclick={handleOpenArchiveConfirm}
+                      >
+                        Archive
+                      </button>
+                      <button
+                        type="button"
+                        class="pg-btn pg-btn-danger"
+                        data-id={subj.Id}
+                        onclick={handleOpenDeleteConfirm}
+                      >
+                        Delete
+                      </button>
+                    </template>
+                  </div>
+                </article>
+              </template>
             </div>
-        </template>
-
-        <!-- ═══════════════  CONFIRM ARCHIVE / DELETE MODAL  ═══════════════ -->
-        <template lwc:if={isConfirmModalOpen}>
-            <div class="pg-modal-backdrop" role="presentation" onclick={handleCloseConfirm}></div>
-            <div class="pg-modal-wrapper" role="dialog" aria-modal="true" aria-labelledby="mp-confirm-title">
-                <div class="pg-modal-card pg-modal-card-sm">
-                    <div class="pg-modal-header">
-                        <h2 id="mp-confirm-title" class="pg-modal-title">{confirmState.title}</h2>
-                        <button type="button" class="pg-modal-close" aria-label="Close modal" onclick={handleCloseConfirm}>
-                            <lightning-icon icon-name="utility:close" size="x-small" class="pg-close-icon"></lightning-icon>
-                        </button>
-                    </div>
-                    <div class="pg-modal-body pg-modal-form">
-                        <template lwc:if={modalErrorMessage}>
-                            <div class="pg-flow-error" role="alert">
-                                <lightning-icon icon-name="utility:error" size="small" class="pg-flow-error-icon"></lightning-icon>
-                                <span>{modalErrorMessage}</span>
-                            </div>
-                        </template>
-                        <p class="pg-proposal-desc">{confirmState.message}</p>
-                    </div>
-                    <div class="pg-modal-footer">
-                        <button type="button" class="pg-btn" disabled={isSubmitting} onclick={handleCloseConfirm}>
-                            Cancel
-                        </button>
-                        <button
-                            type="button"
-                            class={confirmButtonClass}
-                            disabled={isSubmitting}
-                            onclick={handleConfirmAction}
-                        >
-                            {confirmState.confirmLabel}
-                        </button>
-                    </div>
-                </div>
+          </template>
+          <template lwc:else>
+            <div class="pg-empty-state">
+              <div class="pg-empty-icon-wrap">
+                <lightning-icon
+                  icon-name="utility:knowledge_base"
+                  size="medium"
+                  class="pg-empty-icon"
+                ></lightning-icon>
+              </div>
+              <template lwc:if={hasSearchFilter}>
+                <h3 class="pg-empty-title">No matching PFE subjects</h3>
+                <p class="pg-empty-desc">
+                  No published PFE subjects match your search query. Try a
+                  different keyword.
+                </p>
+              </template>
+              <template lwc:else>
+                <h3 class="pg-empty-title">No PFE subjects yet</h3>
+                <p class="pg-empty-desc">
+                  Click &ldquo;Propose New Subject&rdquo; above to publish a new
+                  PFE subject and make it immediately available to students.
+                </p>
+              </template>
             </div>
-        </template>
+          </template>
+        </div>
+      </section>
     </div>
+
+    <!-- ═══════════════  CREATE SUBJECT FLOW MODAL  ═══════════════ -->
+    <template lwc:if={isFlowModalOpen}>
+      <div
+        class="pg-modal-backdrop"
+        role="presentation"
+        onclick={handleCloseFlowModal}
+      ></div>
+
+      <div
+        class="pg-modal-wrapper"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="flow-modal-title"
+      >
+        <div class="pg-modal-card">
+          <div class="pg-modal-header">
+            <div class="pg-modal-header-left">
+              <lightning-icon
+                icon-name="utility:knowledge_base"
+                size="x-small"
+                class="mp-card-header-icon"
+              ></lightning-icon>
+              <h2 id="flow-modal-title" class="pg-modal-title">
+                Propose New Subject
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="pg-modal-close"
+              aria-label="Close modal"
+              onclick={handleCloseFlowModal}
+            >
+              <lightning-icon
+                icon-name="utility:close"
+                size="x-small"
+                class="pg-close-icon"
+              ></lightning-icon>
+            </button>
+          </div>
+
+          <div class="pg-modal-body">
+            <template lwc:if={flowErrorMessage}>
+              <div class="pg-flow-error" role="alert">
+                <lightning-icon
+                  icon-name="utility:error"
+                  size="x-small"
+                  class="pg-flow-error-icon"
+                ></lightning-icon>
+                <span>{flowErrorMessage}</span>
+              </div>
+            </template>
+
+            <lightning-flow
+              flow-api-name={flowApiName}
+              onstatuschange={handleFlowStatusChange}
+            ></lightning-flow>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══════════════  EDIT SUBJECT MODAL  ═══════════════ -->
+    <template lwc:if={isEditModalOpen}>
+      <div
+        class="pg-modal-backdrop"
+        role="presentation"
+        onclick={handleCloseEdit}
+      ></div>
+      <div
+        class="pg-modal-wrapper"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mp-edit-title"
+      >
+        <div class="pg-modal-card">
+          <div class="pg-modal-header">
+            <h2 id="mp-edit-title" class="pg-modal-title">Edit PFE Subject</h2>
+            <button
+              type="button"
+              class="pg-modal-close"
+              aria-label="Close modal"
+              onclick={handleCloseEdit}
+            >
+              <lightning-icon
+                icon-name="utility:close"
+                size="x-small"
+                class="pg-close-icon"
+              ></lightning-icon>
+            </button>
+          </div>
+          <div class="pg-modal-body pg-modal-form">
+            <template lwc:if={modalErrorMessage}>
+              <div class="pg-flow-error" role="alert">
+                <lightning-icon
+                  icon-name="utility:error"
+                  size="small"
+                  class="pg-flow-error-icon"
+                ></lightning-icon>
+                <span>{modalErrorMessage}</span>
+              </div>
+            </template>
+
+            <div class="pg-field">
+              <label for="mp-edit-subject-title" class="pg-field-label"
+                >Subject Title *</label
+              >
+              <input
+                id="mp-edit-subject-title"
+                type="text"
+                class="pg-input"
+                maxlength="80"
+                value={editForm.title}
+                data-field="title"
+                oninput={handleEditFieldChange}
+              />
+            </div>
+
+            <div class="pg-field">
+              <label for="mp-edit-subject-desc" class="pg-field-label"
+                >Description</label
+              >
+              <textarea
+                id="mp-edit-subject-desc"
+                class="pg-textarea"
+                data-field="description"
+                oninput={handleEditFieldChange}
+              >
+{editForm.description}</textarea>
+            </div>
+
+            <div class="pg-field">
+              <label for="mp-edit-subject-obj" class="pg-field-label"
+                >Objectives</label
+              >
+              <textarea
+                id="mp-edit-subject-obj"
+                class="pg-textarea"
+                data-field="objectives"
+                oninput={handleEditFieldChange}
+              >
+{editForm.objectives}</textarea>
+            </div>
+
+            <div class="pg-field">
+              <label for="mp-edit-subject-tech" class="pg-field-label"
+                >Technologies &amp; Tools</label
+              >
+              <textarea
+                id="mp-edit-subject-tech"
+                class="pg-textarea"
+                data-field="technologies"
+                oninput={handleEditFieldChange}
+              >
+{editForm.technologies}</textarea>
+            </div>
+          </div>
+          <div class="pg-modal-footer">
+            <button
+              type="button"
+              class="pg-btn"
+              disabled={isSubmitting}
+              onclick={handleCloseEdit}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="pg-btn pg-btn-primary"
+              disabled={isSubmitting}
+              onclick={handleSaveEdit}
+            >
+              <template lwc:if={isSubmitting}>Saving...</template>
+              <template lwc:else>Save Changes</template>
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══════════════  CONFIRM ARCHIVE / DELETE MODAL  ═══════════════ -->
+    <template lwc:if={isConfirmModalOpen}>
+      <div
+        class="pg-modal-backdrop"
+        role="presentation"
+        onclick={handleCloseConfirm}
+      ></div>
+      <div
+        class="pg-modal-wrapper"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mp-confirm-title"
+      >
+        <div class="pg-modal-card pg-modal-card-sm">
+          <div class="pg-modal-header">
+            <h2 id="mp-confirm-title" class="pg-modal-title">
+              {confirmState.title}
+            </h2>
+            <button
+              type="button"
+              class="pg-modal-close"
+              aria-label="Close modal"
+              onclick={handleCloseConfirm}
+            >
+              <lightning-icon
+                icon-name="utility:close"
+                size="x-small"
+                class="pg-close-icon"
+              ></lightning-icon>
+            </button>
+          </div>
+          <div class="pg-modal-body pg-modal-form">
+            <template lwc:if={modalErrorMessage}>
+              <div class="pg-flow-error" role="alert">
+                <lightning-icon
+                  icon-name="utility:error"
+                  size="small"
+                  class="pg-flow-error-icon"
+                ></lightning-icon>
+                <span>{modalErrorMessage}</span>
+              </div>
+            </template>
+            <p class="pg-proposal-desc">{confirmState.message}</p>
+          </div>
+          <div class="pg-modal-footer">
+            <button
+              type="button"
+              class="pg-btn"
+              disabled={isSubmitting}
+              onclick={handleCloseConfirm}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class={confirmButtonClass}
+              disabled={isSubmitting}
+              onclick={handleConfirmAction}
+            >
+              {confirmState.confirmLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
 </template>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
@@ -20,7 +20,8 @@
     </assignments>
     <choices>
         <name>Choice_Accept</name>
-        <choiceText>&lt;code style=&quot;font-size: 14px; color: rgb(46, 132, 74);&quot;&gt;&lt;strong&gt;Accept&lt;/strong&gt;&lt;/code&gt;</choiceText>
+        <choiceText
+    >&lt;code style=&quot;font-size: 14px; color: rgb(46, 132, 74);&quot;&gt;&lt;strong&gt;Accept&lt;/strong&gt;&lt;/code&gt;</choiceText>
         <dataType>String</dataType>
         <value>
             <stringValue>Accepté</stringValue>
@@ -28,7 +29,8 @@
     </choices>
     <choices>
         <name>Choice_Reject</name>
-        <choiceText>&lt;code style=&quot;font-size: 14px; color: rgb(186, 5, 23);&quot;&gt;&lt;strong&gt;Reject&lt;/strong&gt;&lt;/code&gt;</choiceText>
+        <choiceText
+    >&lt;code style=&quot;font-size: 14px; color: rgb(186, 5, 23);&quot;&gt;&lt;strong&gt;Reject&lt;/strong&gt;&lt;/code&gt;</choiceText>
         <dataType>String</dataType>
         <value>
             <stringValue>Refusé</stringValue>
@@ -36,7 +38,8 @@
     </choices>
     <choices>
         <name>Choice_Request_Modification</name>
-        <choiceText>&lt;code style=&quot;font-size: 14px; color: rgb(221, 122, 1);&quot;&gt;&lt;strong&gt;Request Modification&lt;/strong&gt;&lt;/code&gt;</choiceText>
+        <choiceText
+    >&lt;code style=&quot;font-size: 14px; color: rgb(221, 122, 1);&quot;&gt;&lt;strong&gt;Request Modification&lt;/strong&gt;&lt;/code&gt;</choiceText>
         <dataType>String</dataType>
         <value>
             <stringValue>Modification demandée</stringValue>
@@ -45,7 +48,8 @@
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
-            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
+            <stringValue
+      >{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
         </value>
     </customProperties>
     <decisions>
@@ -94,16 +98,19 @@
                 <leftValueReference>ResponsibleDecision</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <elementReference>Choice_Request_Modification</elementReference>
+                    <elementReference
+          >Choice_Request_Modification</elementReference>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Update_Records_Request_Modification</targetReference>
+                <targetReference
+        >Update_Records_Request_Modification</targetReference>
             </connector>
             <label>Request Modification</label>
         </rules>
     </decisions>
-    <description>Allows the responsible user to accept, reject, or request modifications to a proposed PFE subject</description>
+    <description
+  >Allows the responsible user to accept, reject, or request modifications to a proposed PFE subject</description>
     <ends>
         <name>END_ELEMENT_1</name>
         <locationX>0</locationX>
@@ -128,30 +135,35 @@
     <formulas>
         <name>Acceptance_Notification_Body</name>
         <dataType>String</dataType>
-        <expression>&quot;Your PFE subject proposal has been accepted. &quot; &amp;
+        <expression
+    >&quot;Your PFE subject proposal has been accepted. &quot; &amp;
 BLANKVALUE({!Decision_Comment}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Rejection_Notification_Body</name>
         <dataType>String</dataType>
-        <expression>&quot;Your PFE subject proposal has been rejected. Reason: &quot; &amp;
+        <expression
+    >&quot;Your PFE subject proposal has been rejected. Reason: &quot; &amp;
 BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Rejection_Notification_Body_Modification</name>
         <dataType>String</dataType>
-        <expression>&quot;Your PFE subject proposal requires modifications. Comment: &quot; &amp;
+        <expression
+    >&quot;Your PFE subject proposal requires modifications. Comment: &quot; &amp;
 BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
     </formulas>
     <formulas>
         <name>Student_User_ID</name>
         <dataType>String</dataType>
-        <expression>BLANKVALUE({!Get_Student_Email.Utilisateur_Salesforce__c}, BLANKVALUE({!Get_Student_User.Id}, {!Get_Sujet_PFE.Encadrant__r.Utilisateur_Salesforce__c}))</expression>
+        <expression
+    >BLANKVALUE({!Get_Student_Email.Utilisateur_Salesforce__c}, BLANKVALUE({!Get_Student_User.Id}, {!Get_Sujet_PFE.Encadrant__r.Utilisateur_Salesforce__c}))</expression>
     </formulas>
     <formulas>
         <name>Target_Portal_Url</name>
         <dataType>String</dataType>
-        <expression>IF(NOT(ISBLANK({!Get_Sujet_PFE.Etudiant_proposant__c})), &quot;/plateformePfevforcesite/student-pfe?recordId=&quot; &amp; {!Get_Sujet_PFE.Id}, &quot;/plateformePfevforcesite/my-pfe-subjects?recordId=&quot; &amp; {!Get_Sujet_PFE.Id})</expression>
+        <expression
+    >IF(NOT(ISBLANK({!Get_Sujet_PFE.Etudiant_proposant__c})), &quot;/plateformePfevforcesite/student-pfe?recordId=&quot; &amp; {!Get_Sujet_PFE.Id}, &quot;/plateformePfevforcesite/my-pfe-subjects?recordId=&quot; &amp; {!Get_Sujet_PFE.Id})</expression>
     </formulas>
     <interviewLabel>Subject Decision {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Subject Decision</label>
@@ -179,7 +191,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <label>Get Student Email</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Student_User</targetReference>
         </connector>
@@ -188,7 +201,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Sujet_PFE.Etudiant_proposant__r.Id</elementReference>
+                <elementReference
+        >Get_Sujet_PFE.Etudiant_proposant__r.Id</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -200,7 +214,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <label>Get Student User</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Add_Student_to_Recipients</targetReference>
         </connector>
@@ -221,7 +236,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <label>Get Sujet PFE</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <assignNullValuesIfNoRecordsFound
+    >false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Get_Student_Email</targetReference>
         </connector>
@@ -291,7 +307,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Send_Notification_Request_Modification</targetReference>
+            <targetReference
+      >Send_Notification_Request_Modification</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -382,7 +399,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <object>Sujet_PFE__c</object>
     </recordUpdates>
     <screens>
-        <description>Permet au responsable de choisir une décision concernant un sujet PFE et d&apos;ajouter un commentaire</description>
+        <description
+    >Permet au responsable de choisir une décision concernant un sujet PFE et d&apos;ajouter un commentaire</description>
         <name>Prendre_une_d_cision</name>
         <label>Prendre une décision</label>
         <locationX>0</locationX>
@@ -403,11 +421,13 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
                     <name>ResponsibleDecision</name>
                     <choiceReferences>Choice_Accept</choiceReferences>
                     <choiceReferences>Choice_Reject</choiceReferences>
-                    <choiceReferences>Choice_Request_Modification</choiceReferences>
+                    <choiceReferences
+          >Choice_Request_Modification</choiceReferences>
                     <dataType>String</dataType>
                     <fieldText>Responsible Decision</fieldText>
                     <fieldType>RadioButtons</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>true</isRequired>
                     <styleProperties>
                         <verticalAlignment>
@@ -433,7 +453,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
                     <name>Reason_for_Rejection</name>
                     <fieldText>Reason for Rejection</fieldText>
                     <fieldType>LargeTextArea</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>true</isRequired>
                     <styleProperties>
                         <verticalAlignment>
@@ -446,17 +467,21 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
                     <visibilityRule>
                         <conditionLogic>or</conditionLogic>
                         <conditions>
-                            <leftValueReference>ResponsibleDecision</leftValueReference>
+                            <leftValueReference
+              >ResponsibleDecision</leftValueReference>
                             <operator>EqualTo</operator>
                             <rightValue>
-                                <elementReference>Choice_Request_Modification</elementReference>
+                                <elementReference
+                >Choice_Request_Modification</elementReference>
                             </rightValue>
                         </conditions>
                         <conditions>
-                            <leftValueReference>ResponsibleDecision</leftValueReference>
+                            <leftValueReference
+              >ResponsibleDecision</leftValueReference>
                             <operator>EqualTo</operator>
                             <rightValue>
-                                <elementReference>Choice_Reject</elementReference>
+                                <elementReference
+                >Choice_Reject</elementReference>
                             </rightValue>
                         </conditions>
                     </visibilityRule>
@@ -465,7 +490,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
                     <name>Decision_Comment</name>
                     <fieldText>Decision Comment</fieldText>
                     <fieldType>LargeTextArea</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+                    <inputsOnNextNavToAssocScrn
+          >UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>false</isRequired>
                     <styleProperties>
                         <verticalAlignment>
@@ -478,10 +504,12 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
                     <visibilityRule>
                         <conditionLogic>and</conditionLogic>
                         <conditions>
-                            <leftValueReference>ResponsibleDecision</leftValueReference>
+                            <leftValueReference
+              >ResponsibleDecision</leftValueReference>
                             <operator>EqualTo</operator>
                             <rightValue>
-                                <elementReference>Choice_Accept</elementReference>
+                                <elementReference
+                >Choice_Accept</elementReference>
                             </rightValue>
                         </conditions>
                     </visibilityRule>
@@ -515,7 +543,7 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
             <targetReference>Get_Sujet_PFE</targetReference>
         </connector>
     </start>
-    <status>Active</status>
+    <status>Draft</status>
     <subflows>
         <name>Send_Notification_Accept</name>
         <label>Send Notification - Accept</label>
@@ -528,7 +556,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <inputAssignments>
             <name>notificationMessage</name>
             <value>
-                <elementReference>Acceptance_Notification_Body</elementReference>
+                <elementReference
+        >Acceptance_Notification_Body</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -608,7 +637,8 @@ BLANKVALUE({!Reason_for_Rejection}, &quot;&quot;)</expression>
         <inputAssignments>
             <name>notificationMessage</name>
             <value>
-                <elementReference>Rejection_Notification_Body_Modification</elementReference>
+                <elementReference
+        >Rejection_Notification_Body_Modification</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

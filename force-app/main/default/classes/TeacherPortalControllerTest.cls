@@ -176,7 +176,7 @@ private class TeacherPortalControllerTest {
         WITH USER_MODE
       ];
       System.assertEquals('Test Subject Regression', inserted.Name);
-      System.assertEquals('Approuvé', inserted.Validation_Encadrant__c);
+      System.assertEquals('En attente', inserted.Validation_Encadrant__c);
 
       Flow.Interview flowInterview = Flow.Interview.createInterview(
         'Proposition_Sujet_PFE_Enseignant',
